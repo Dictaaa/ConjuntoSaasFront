@@ -1,0 +1,50 @@
+<section class="card">
+  <header class="card-header head">
+    <h2>Cierres programados</h2>
+    @if (canEdit() && !adding()) {
+      <button type="button" class="btn btn-outline btn-sm" (click)="adding.set(true)">Programar cierre</button>
+    }
+  </header>
+  <div class="card-body">
+    @if (adding()) {
+      <form class="form-grid add" [formGroup]="form" (ngSubmit)="add()" novalidate>
+        <label>
+          <span class="label">Desde *</span>
+          <input type="datetime-local" class="form-control" formControlName="startsAt" />
+        </label>
+        <label>
+          <span class="label">Hasta *</span>
+          <input type="datetime-local" class="form-control" formControlName="endsAt" />
+        </label>
+        <label class="full">
+          <span class="label">Motivo</span>
+          <input type="text" class="form-control" formControlName="reason" maxlength="255" placeholder="Ej. Mantenimiento de la piscina" />
+        </label>
+        <div class="full buttons">
+          <button type="button" class="btn btn-ghost" (click)="adding.set(false)">Cancelar</button>
+          <button type="submit" class="btn btn-primary" [disabled]="saving()">{{ saving() ? 'Guardando…' : 'Programar' }}</button>
+        </div>
+      </form>
+    }
+
+    @if (items() === null) {
+      <p class="muted">Cargando…</p>
+    } @else if (upcoming().length) {
+      <ul class="rows">
+        @for (b of upcoming(); track b.id) {
+          <li>
+            <span>{{ b.startsAt | dateTime: 'datetime' }} – {{ b.endsAt | dateTime: 'datetime' }}</span>
+            <span>{{ b.reason ?? 'Sin motivo' }}</span>
+            @if (canEdit()) {
+              <button type="button" class="btn btn-ghost btn-icon danger" [attr.aria-label]="'Eliminar cierre ' + (b.reason ?? '')" (click)="remove(b)">
+                <span class="material-symbols-outlined">delete</span>
+              </button>
+            }
+          </li>
+        }
+      </ul>
+    } @else if (!adding()) {
+      <p class="muted">Sin cierres programados.</p>
+    }
+  </div>
+</section>

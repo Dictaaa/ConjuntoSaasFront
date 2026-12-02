@@ -1,0 +1,73 @@
+<section class="card">
+  <header class="card-header head">
+    <h2>Disponibilidad</h2>
+    <div class="head-actions">
+      <button type="button" class="btn btn-ghost btn-icon" aria-label="Día anterior" (click)="shift(-1)">
+        <span class="material-symbols-outlined">chevron_left</span>
+      </button>
+      <input type="date" class="form-control" aria-label="Fecha" [value]="date()" (change)="date.set($any($event.target).value)" />
+      <button type="button" class="btn btn-ghost btn-icon" aria-label="Día siguiente" (click)="shift(1)">
+        <span class="material-symbols-outlined">chevron_right</span>
+      </button>
+    </div>
+  </header>
+  <div class="card-body">
+    @if (error()) {
+      <p class="muted">No se pudo consultar la disponibilidad. <button type="button" class="link" (click)="load()">Reintentar</button></p>
+    } @else if (!data()) {
+      <p class="muted">Consultando…</p>
+    } @else if (!data()!.open) {
+      <p class="muted">La zona permanece cerrada este día (revisa el horario semanal).</p>
+    } @else {
+      <p class="muted">Abierta de {{ data()!.open!.from }} a {{ data()!.open!.to }}
+        @if (!data()!.area.exclusive && data()!.area.capacityMax) { · aforo {{ data()!.area.capacityMax }} personas (reservas simultáneas) }
+      </p>
+
+      <h3>Horarios libres</h3>
+      @if (data()!.freeSlots.length) {
+        <ul class="chips">
+          @for (s of data()!.freeSlots; track s.from) {
+            <li>
+              @if (canReserve()) {
+                <a class="chip" [routerLink]="reserveLink" [queryParams]="slotParams(s)" title="Reservar en este horario">{{ s.localFrom }} – {{ s.localTo }}</a>
+              } @else {
+                <span class="chip">{{ s.localFrom }} – {{ s.localTo }}</span>
+              }
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="muted">No quedan horarios libres este día.</p>
+      }
+
+      @if (data()!.reservations.length) {
+        <h3>Reservas del día</h3>
+        <ul class="rows">
+          @for (r of data()!.reservations; track $index) {
+            <li>
+              <span>{{ r.startsAt | dateTime: 'time' }} – {{ r.endsAt | dateTime: 'time' }}</span>
+              <span>@if (r.unit) { {{ r.unit }} · }{{ r.attendeesCount }} asistente(s)</span>
+              @if (r.id) {
+                <a [routerLink]="['/admin/zonas-comunes/reservas', r.id]"><app-status-badge [status]="r.status" domain="reservation" /></a>
+              } @else {
+                <app-status-badge [status]="r.status" domain="reservation" />
+              }
+            </li>
+          }
+        </ul>
+      }
+
+      @if (data()!.blackouts.length) {
+        <h3>Cierres</h3>
+        <ul class="rows">
+          @for (b of data()!.blackouts; track b.startsAt) {
+            <li>
+              <span>{{ b.startsAt | dateTime: 'datetime' }} – {{ b.endsAt | dateTime: 'datetime' }}</span>
+              <span>{{ b.reason ?? 'Sin motivo' }}</span>
+            </li>
+          }
+        </ul>
+      }
+    }
+  </div>
+</section>

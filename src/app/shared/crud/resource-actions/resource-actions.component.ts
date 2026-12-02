@@ -134,6 +134,7 @@ export class ResourceActionsComponent {
   private send(r: ActionRequest): Observable<unknown> {
     switch (r.method) {
       case 'get': return this.api.get(r.path);
+      case 'put': return this.api.put(r.path, r.body);
       case 'patch': return this.api.patch(r.path, r.body);
       case 'delete': return this.api.delete(r.path);
       default: return this.api.post(r.path, r.body);

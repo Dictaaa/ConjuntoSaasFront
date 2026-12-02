@@ -123,7 +123,7 @@ export interface DetailTable<T = any> {
 
 /** Petición HTTP que dispara una acción. */
 export interface ActionRequest {
-  method: 'get' | 'post' | 'patch' | 'delete';
+  method: 'get' | 'post' | 'put' | 'patch' | 'delete';
   path: string;
   body?: unknown;
 }

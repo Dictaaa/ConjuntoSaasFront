@@ -1,9 +1,16 @@
 import { Routes } from '@angular/router';
+import { resourceRoutes } from '../../shared/crud/resource-routes';
+import { COMMON_AREAS_RESOURCE, RESERVATIONS_RESOURCE } from './common-areas.resources';
 
-/** /admin/zonas-comunes */
+/** /admin/zonas-comunes — zonas y reservas salen del motor CRUD (common-areas.resources.ts). */
 export const COMMON_AREAS_ROUTES: Routes = [
-  { path: '', title: 'Zonas comunes', data: { permission: 'common_areas.view' }, loadComponent: () => import('./pages/areas-list/areas-list.component').then((m) => m.AreasListComponent) },
-  { path: 'reservas', title: 'Reservas', data: { permission: 'reservations.view' }, loadComponent: () => import('./pages/reservations-list/reservations-list.component').then((m) => m.ReservationsListComponent) },
-  { path: 'calendario', title: 'Calendario de reservas', data: { permission: 'reservations.view' }, loadComponent: () => import('./pages/reservation-calendar/reservation-calendar.component').then((m) => m.ReservationCalendarComponent) },
-  { path: ':id', title: 'Zona común', data: { permission: 'common_areas.view' }, loadComponent: () => import('./pages/area-detail/area-detail.component').then((m) => m.AreaDetailComponent) },
+  { path: 'reservas', children: resourceRoutes(RESERVATIONS_RESOURCE) },
+  {
+    path: 'agenda',
+    title: 'Agenda de reservas',
+    data: { permission: 'reservations.view' },
+    loadComponent: () => import('./pages/reservations-agenda/reservations-agenda.page').then((m) => m.ReservationsAgendaPage),
+  },
+  { path: 'calendario', redirectTo: 'agenda' },
+  ...resourceRoutes(COMMON_AREAS_RESOURCE),
 ];

@@ -1,0 +1,44 @@
+<app-page-header title="Agenda de reservas" [subtitle]="(date() | dateTime: 'long')">
+  <div class="day">
+    <button type="button" class="btn btn-ghost btn-icon" aria-label="Día anterior" (click)="shift(-1)">
+      <span class="material-symbols-outlined">chevron_left</span>
+    </button>
+    <input type="date" class="form-control" aria-label="Fecha" [value]="date()" (change)="date.set($any($event.target).value)" />
+    <button type="button" class="btn btn-ghost btn-icon" aria-label="Día siguiente" (click)="shift(1)">
+      <span class="material-symbols-outlined">chevron_right</span>
+    </button>
+  </div>
+</app-page-header>
+<app-resource-tabs [tabs]="tabs" />
+
+@if (error()) {
+  <div class="card">
+    <app-empty-state icon="error" tone="danger" title="No se pudo cargar la agenda">
+      <button type="button" class="btn btn-outline" (click)="load()">Reintentar</button>
+    </app-empty-state>
+  </div>
+} @else if (rows() === null) {
+  <div class="card"><app-loading variant="skeleton" [rows]="5" /></div>
+} @else if (!groups().length) {
+  <div class="card"><app-empty-state icon="event_available" title="Sin reservas este día" /></div>
+} @else {
+  <div class="agenda">
+    @for (g of groups(); track g.area) {
+      <section class="card">
+        <header class="card-header"><h2>{{ g.area }}</h2></header>
+        <ul class="card-body items">
+          @for (r of g.items; track r.id) {
+            <li>
+              <a [routerLink]="[base, r.id]" class="time">{{ r.startsAt | dateTime: 'time' }} – {{ r.endsAt | dateTime: 'time' }}</a>
+              <span>
+                <strong>{{ r.unit?.code }}</strong> · {{ r.attendeesCount }} asistente(s)
+                @if (r.purpose) { · {{ r.purpose }} }
+              </span>
+              <app-status-badge [status]="r.status" domain="reservation" />
+            </li>
+          }
+        </ul>
+      </section>
+    }
+  </div>
+}

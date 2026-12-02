@@ -1,0 +1,65 @@
+<section class="card">
+  <header class="card-header head">
+    <h2>Horario semanal</h2>
+    @if (canEdit()) {
+      <button type="button" class="btn btn-outline btn-sm" [disabled]="!!saving()" (click)="saveSchedule()">
+        {{ saving() === 'schedule' ? 'Guardando…' : 'Guardar horario' }}
+      </button>
+    }
+  </header>
+  <div class="card-body">
+    @if (scheduleError()) { <p class="form-alert" role="alert">{{ scheduleError() }}</p> }
+    <ul class="week">
+      @for (d of days(); track d.day; let i = $index) {
+        <li [class.closed]="!d.open">
+          <label class="check">
+            <input type="checkbox" [checked]="d.open" [disabled]="!canEdit()" (change)="patchDay(i, { open: $any($event.target).checked })" />
+            <span>{{ weekdays[d.day] }}</span>
+          </label>
+          @if (d.open) {
+            <input type="time" class="form-control" [attr.aria-label]="'Apertura ' + weekdays[d.day]" [value]="d.from" [disabled]="!canEdit()"
+                   (change)="patchDay(i, { from: $any($event.target).value })" />
+            <span aria-hidden="true">a</span>
+            <input type="time" class="form-control" [attr.aria-label]="'Cierre ' + weekdays[d.day]" [value]="d.to" [disabled]="!canEdit() || d.untilMidnight"
+                   (change)="patchDay(i, { to: $any($event.target).value })" />
+            <label class="check small">
+              <input type="checkbox" [checked]="d.untilMidnight" [disabled]="!canEdit()" (change)="patchDay(i, { untilMidnight: $any($event.target).checked })" />
+              <span>Hasta medianoche</span>
+            </label>
+          } @else {
+            <span class="muted">Cerrada</span>
+          }
+        </li>
+      }
+    </ul>
+  </div>
+</section>
+
+<section class="card">
+  <header class="card-header head">
+    <h2>Restricciones</h2>
+    @if (canEdit()) {
+      <button type="button" class="btn btn-outline btn-sm" [disabled]="!!saving()" (click)="saveRestrictions()">
+        {{ saving() === 'restrictions' ? 'Guardando…' : 'Guardar restricciones' }}
+      </button>
+    }
+  </header>
+  <div class="card-body form-grid">
+    <label>
+      <span class="label">Máximo de asistentes por reserva</span>
+      <input type="number" min="1" class="form-control" inputmode="numeric" [value]="maxAttendees()" [disabled]="!canEdit()"
+             placeholder="Sin límite adicional" (input)="maxAttendees.set($any($event.target).value)" />
+      <small class="hint">Además del aforo de la zona</small>
+    </label>
+    <fieldset class="kinds">
+      <legend class="label">Pueden reservar</legend>
+      @for (k of unitKinds; track k.value) {
+        <label class="check">
+          <input type="checkbox" [checked]="allowedKinds().includes(k.value)" [disabled]="!canEdit()" (change)="toggleKind(k.value, $any($event.target).checked)" />
+          <span>{{ k.label }}</span>
+        </label>
+      }
+      <small class="hint">Sin marcar ninguno, cualquier tipo de inmueble puede reservar</small>
+    </fieldset>
+  </div>
+</section>

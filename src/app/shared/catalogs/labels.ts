@@ -306,3 +306,61 @@ export const RATINGS: Record<string, string> = {
   2: '★★ Mala',
   1: '★ Muy mala',
 };
+
+// ---------- Zonas comunes ----------
+
+export const AREA_TYPES: Record<string, string> = {
+  pool: 'Piscina',
+  social_hall: 'Salón social',
+  event_hall: 'Salón de eventos',
+  gym: 'Gimnasio',
+  sports_court: 'Cancha',
+  bbq: 'Zona BBQ',
+  terrace: 'Terraza',
+  visitor_parking: 'Parqueadero de visitantes',
+  playground: 'Parque infantil',
+  coworking: 'Coworking',
+  sauna_spa: 'Sauna / spa',
+  laundry: 'Lavandería',
+  pet_area: 'Zona de mascotas',
+  other: 'Otra',
+};
+
+export const AREA_STATUSES: Record<string, string> = {
+  available: 'Disponible',
+  maintenance: 'En mantenimiento',
+  closed: 'Cerrada',
+  inactive: 'Inactiva',
+};
+
+export const RESERVATION_STATUSES: Record<string, string> = {
+  pending: 'Por aprobar',
+  approved: 'Aprobada',
+  rejected: 'Rechazada',
+  cancelled: 'Cancelada',
+  in_use: 'En uso',
+  completed: 'Finalizada',
+  no_show: 'No asistió',
+};
+
+export const DEPOSIT_STATUSES: Record<string, string> = {
+  not_required: 'Sin depósito',
+  pending: 'Pendiente',
+  paid: 'Pagado',
+  refunded: 'Devuelto',
+  partially_refunded: 'Devuelto parcial',
+  retained: 'Retenido',
+};
+
+export const DAMAGE_STATUSES: Record<string, string> = {
+  reported: 'Reportado',
+  assessed: 'Evaluado',
+  charged: 'Cobrado',
+  waived: 'Condonado',
+  resolved: 'Resuelto',
+};
+
+/** Días ISO (1 = lunes … 7 = domingo), como day_of_week en common_area_schedules. */
+export const WEEKDAYS: Record<string, string> = {
+  1: 'Lunes', 2: 'Martes', 3: 'Miércoles', 4: 'Jueves', 5: 'Viernes', 6: 'Sábado', 7: 'Domingo',
+};

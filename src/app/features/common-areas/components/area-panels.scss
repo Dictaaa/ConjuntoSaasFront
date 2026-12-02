@@ -1,0 +1,100 @@
+/* Estilos compartidos por los paneles del detalle de una zona común. */
+:host { display: grid; gap: var(--space-5); }
+
+h2 {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  letter-spacing: 0;
+}
+h3 {
+  margin: var(--space-4) 0 var(--space-2);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  color: var(--c-muted);
+  letter-spacing: 0;
+}
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.head-actions { display: flex; align-items: center; gap: var(--space-1); }
+.head-actions input { width: auto; }
+.muted { margin: 0; color: var(--c-muted); }
+.label { display: block; margin-bottom: var(--space-1); font-size: var(--text-sm); font-weight: 600; }
+.hint { color: var(--c-muted); }
+.full { grid-column: 1 / -1; }
+.link { padding: 0; border: 0; background: none; color: var(--c-primary); cursor: pointer; text-decoration: underline; }
+.danger { color: var(--c-danger); }
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.chip {
+  display: inline-block;
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--c-success);
+  border-radius: var(--radius-full);
+  background: var(--c-success-soft);
+  color: var(--c-success);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+}
+a.chip:hover { filter: brightness(0.95); }
+
+.rows {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    padding-bottom: var(--space-2);
+    border-bottom: 1px solid var(--c-line);
+    font-size: var(--text-sm);
+  }
+  li:last-child { border-bottom: 0; }
+}
+
+.week {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  li {
+    display: grid;
+    grid-template-columns: 9rem 8rem auto 8rem auto;
+    align-items: center;
+    gap: var(--space-2);
+  }
+  li.closed { grid-template-columns: 9rem auto; }
+  .small { font-size: var(--text-sm); }
+}
+@media (max-width: 640px) {
+  .week li { grid-template-columns: 1fr 1fr; }
+}
+
+.kinds {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.add { margin-bottom: var(--space-4); }
+.buttons { display: flex; justify-content: flex-end; gap: var(--space-2); }

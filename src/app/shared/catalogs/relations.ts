@@ -43,3 +43,10 @@ export const PQRS_CATEGORIES_SOURCE: RelationSource = {
   params: { isActive: true },
   mode: 'select',
 };
+
+export const COMMON_AREAS_SOURCE: RelationSource = {
+  endpoint: '/common-areas',
+  label: (a) => a.name,
+  params: { isActive: true },
+  mode: 'select',
+};

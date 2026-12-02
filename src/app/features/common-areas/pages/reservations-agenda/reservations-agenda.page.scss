@@ -1,0 +1,28 @@
+.day { display: flex; align-items: center; gap: var(--space-1); }
+.day input { width: auto; }
+
+.agenda {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: var(--space-5);
+}
+h2 {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  letter-spacing: 0;
+}
+.items {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  list-style: none;
+  li {
+    display: grid;
+    grid-template-columns: 8.5rem 1fr auto;
+    align-items: center;
+    gap: var(--space-3);
+    font-size: var(--text-sm);
+  }
+}
+.time { font-weight: 600; font-variant-numeric: tabular-nums; }
