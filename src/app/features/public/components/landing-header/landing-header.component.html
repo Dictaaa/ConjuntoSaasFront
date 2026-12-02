@@ -1,0 +1,42 @@
+
+<header class="landing-header">
+  <div class="landing-header__inner">
+    <a routerLink="/" class="brand" (click)="open.set(false)">
+      <span class="brand__icon">M</span>
+      <span class="brand__name">MiConjunto</span>
+    </a>
+
+    <nav class="desktop-nav" aria-label="Principal">
+      <a routerLink="/" fragment="funciones">Funciones</a>
+      <a routerLink="/" fragment="mapa">Mapa interactivo</a>
+      <a routerLink="/precios" routerLinkActive="active">Precios</a>
+      <a routerLink="/" fragment="preguntas">Preguntas</a>
+    </nav>
+
+    <div class="header-spacer"></div>
+
+    <a routerLink="/auth/login" class="btn-outline header-login">Ingresar</a>
+    <a routerLink="/contacto" class="btn-primary header-demo">Solicitar demo</a>
+
+    <button
+      type="button"
+      class="mobile-menu-button"
+      (click)="open.set(!open())"
+      aria-label="Abrir menú"
+      [attr.aria-expanded]="open()">
+      <span class="material-symbols-outlined">
+        {{ open() ? 'close' : 'menu' }}
+      </span>
+    </button>
+  </div>
+
+  @if (open()) {
+    <nav class="mobile-nav" aria-label="Móvil">
+      <a routerLink="/" fragment="funciones" (click)="open.set(false)">Funciones</a>
+      <a routerLink="/" fragment="mapa" (click)="open.set(false)">Mapa interactivo</a>
+      <a routerLink="/precios" (click)="open.set(false)">Precios</a>
+      <a routerLink="/" fragment="preguntas" (click)="open.set(false)">Preguntas</a>
+      <a routerLink="/auth/login" (click)="open.set(false)" class="mobile-nav__login">Ingresar</a>
+    </nav>
+  }
+</header>

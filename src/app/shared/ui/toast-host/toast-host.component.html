@@ -1,0 +1,5 @@
+<div class="toasts" aria-live="polite">
+  @for (t of toast.items(); track t.id) {
+    <div class="toast" [attr.data-type]="t.type" role="status" (click)="toast.dismiss(t.id)">{{ t.message }}</div>
+  }
+</div>

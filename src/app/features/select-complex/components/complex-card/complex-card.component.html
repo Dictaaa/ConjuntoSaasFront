@@ -1,0 +1,8 @@
+<button type="button" class="card" (click)="picked.emit(membership())">
+  <span class="card__icon"><span class="material-symbols-outlined">apartment</span></span>
+  <span class="card__text">
+    <strong>{{ membership().complex?.name }}</strong>
+    <small>{{ membership().roleName }}</small>
+  </span>
+  <span class="material-symbols-outlined card__go">arrow_forward</span>
+</button>

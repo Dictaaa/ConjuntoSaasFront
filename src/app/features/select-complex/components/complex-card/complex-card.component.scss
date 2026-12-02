@@ -1,0 +1,45 @@
+.card {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  width: 100%;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--c-line, #e7e2d8);
+  border-radius: 1rem;
+  background: #fff;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1), border-color 0.2s, box-shadow 0.25s;
+
+  &:hover {
+    transform: translateY(-2px);
+    border-color: var(--c-primary-dark, #8a7650);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.07);
+
+    .card__go { transform: translateX(4px); }
+  }
+}
+
+.card__icon {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 0.8rem;
+  background: var(--c-primary-soft, #efe6d6);
+  color: var(--c-primary-dark, #8a7650);
+}
+
+.card__text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+
+  small { color: var(--c-muted, #6b665e); }
+}
+
+.card__go {
+  color: var(--c-primary-dark, #8a7650);
+  transition: transform 0.25s;
+}

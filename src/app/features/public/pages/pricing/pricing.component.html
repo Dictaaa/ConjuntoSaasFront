@@ -1,0 +1,196 @@
+
+<!-- HERO DE PRECIOS -->
+<section class="pricing-hero">
+  <div class="container pricing-hero-content">
+
+    <p class="eyebrow">Precios</p>
+
+    <h1>Un plan para cada tamaño de conjunto.</h1>
+
+    <p class="hero-description">
+      Precio por conjunto, sin sorpresas.
+      Elige facturación mensual o anual.
+    </p>
+
+    <!-- Selector de facturación -->
+    <div class="billing-selector" role="group" aria-label="Facturación">
+
+      <button
+        type="button"
+        class="billing-option"
+        [class.active]="billing() === 'mensual'"
+        (click)="billing.set('mensual')">
+        Mensual
+      </button>
+
+      <button
+        type="button"
+        class="billing-option"
+        [class.active]="isAnnual()"
+        (click)="billing.set('anual')">
+
+        Anual
+
+        <span class="discount-badge">
+          2 meses gratis
+        </span>
+
+      </button>
+
+    </div>
+
+  </div>
+</section>
+
+
+<!-- PLANES -->
+<section class="pricing-section">
+
+  <div class="container">
+
+    <div class="plans-grid">
+
+      @for (p of plans; track p.id) {
+
+        <article
+          class="plan-card"
+          [class.plan-featured]="p.highlight">
+
+          @if (p.highlight) {
+            <span class="featured-label">
+              Más elegido
+            </span>
+          }
+
+          <div class="plan-header">
+
+            <h2>{{ p.name }}</h2>
+
+            <p class="plan-description">
+              {{ p.tagline }}
+            </p>
+
+          </div>
+
+          <div class="plan-price">
+
+            <span class="price-value">
+              {{ price(p) }}
+            </span>
+
+            @if (p.monthly !== null) {
+              <span class="price-period">
+                / mes por conjunto
+              </span>
+            }
+
+          </div>
+
+          @if (p.monthly !== null && isAnnual()) {
+            <p class="annual-note">
+              Facturado una vez al año.
+            </p>
+          }
+
+          <a
+            routerLink="/contacto"
+            [queryParams]="{ plan: p.id }"
+            class="btn plan-cta"
+            [class.btn-primary]="p.highlight"
+            [class.btn-outline]="!p.highlight">
+
+            {{ p.cta }}
+
+          </a>
+
+          <div class="plan-divider"></div>
+
+          <p class="features-title">
+            ¿Qué incluye?
+          </p>
+
+          <ul class="features-list">
+
+            @for (f of p.features; track f) {
+
+              <li>
+                <span class="material-symbols-outlined feature-icon">
+                  check_circle
+                </span>
+
+                <span>{{ f }}</span>
+              </li>
+
+            }
+
+          </ul>
+
+        </article>
+
+      }
+
+    </div>
+
+
+    <!-- BENEFICIOS GENERALES -->
+    <div class="included-card">
+
+      <p class="eyebrow">
+        Todos los planes incluyen
+      </p>
+
+      <ul class="included-list">
+
+        @for (item of included; track item) {
+
+          <li>
+            <span class="material-symbols-outlined">
+              verified
+            </span>
+
+            {{ item }}
+          </li>
+
+        }
+
+      </ul>
+
+    </div>
+
+  </div>
+
+</section>
+
+
+<!-- PREGUNTAS FRECUENTES -->
+<section class="faq-section">
+
+  <div class="container faq-container">
+
+    <h2>Preguntas sobre precios</h2>
+
+    <div class="faq-list">
+
+      @for (f of faqs; track f.q) {
+
+        <details class="faq-item">
+
+          <summary>
+            {{ f.q }}
+
+            <span class="material-symbols-outlined">
+              expand_more
+            </span>
+          </summary>
+
+          <p>{{ f.a }}</p>
+
+        </details>
+
+      }
+
+    </div>
+
+  </div>
+
+</section>

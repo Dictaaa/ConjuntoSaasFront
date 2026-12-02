@@ -1,1 +1,451 @@
-/* You can add global styles to this file, and also import other style files */
+
+/* =========================================================
+   1. DESIGN TOKENS — IDENTIDAD VISUAL
+========================================================= */
+
+:root {
+  /* Marca */
+  --c-primary: var(--brand, #A89572);
+  --c-primary-dark: var(--brand-dark, #756448);
+  --c-primary-soft: color-mix(in srgb, var(--c-primary) 14%, white);
+
+  /* Fondos */
+  --c-ivory: #FAF9F6;
+  --c-sand: #EAE3D7;
+  --c-white: #FFFFFF;
+
+  /* Textos */
+  --c-ink: #292820;
+  --c-muted: #858078;
+  --c-muted-light: #A6A198;
+
+  /* Bordes */
+  --c-line: #E8E3DA;
+  --c-line-dark: #D8D0C4;
+
+  /* Estados */
+  --c-success: #5E7C5A;
+  --c-success-soft: #EDF3EA;
+
+  --c-warning: #B7822B;
+  --c-warning-soft: #FBF3E5;
+
+  --c-danger: #A8483E;
+  --c-danger-soft: #F8EBE9;
+
+  --c-info: #587A8C;
+  --c-info-soft: #EAF1F5;
+
+  /* Tipografía */
+  --font-display: "Playfair Display", Georgia, serif;
+  --font-sans: "Inter", system-ui, sans-serif;
+
+  /* Tamaños */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: 1.875rem;
+
+  /* Espaciado */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+
+  /* Bordes redondeados */
+  --radius-sm: 0.375rem;
+  --radius-md: 0.625rem;
+  --radius-lg: 0.875rem;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.25rem;
+  --radius-full: 9999px;
+
+  /* Sombras */
+  --shadow-sm: 0 1px 2px rgba(41, 40, 32, 0.04);
+  --shadow-md: 0 4px 12px rgba(41, 40, 32, 0.06);
+  --shadow-lg: 0 12px 32px rgba(41, 40, 32, 0.08);
+
+  /* Transiciones */
+  --transition-fast: 150ms ease;
+  --transition-normal: 250ms ease;
+
+  /* Capas */
+  --z-dropdown: 100;
+  --z-sticky: 200;
+  --z-modal: 1000;
+  --z-toast: 1100;
+}
+
+
+/* =========================================================
+   2. RESET GLOBAL
+========================================================= */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-size: 16px;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background: var(--c-ivory);
+  color: var(--c-ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  margin-top: 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+}
+
+p {
+  margin-top: 0;
+}
+
+
+/* =========================================================
+   3. ACCESIBILIDAD
+========================================================= */
+
+:focus-visible {
+  outline: 2px solid var(--c-primary-dark);
+  outline-offset: 3px;
+}
+
+::selection {
+  background: var(--c-primary-soft);
+  color: var(--c-ink);
+}
+
+
+/* =========================================================
+   4. CONTENEDORES
+========================================================= */
+
+.container {
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding-inline: var(--space-6);
+}
+
+.page-content {
+  width: 100%;
+  padding: var(--space-6);
+}
+
+
+/* =========================================================
+   5. BOTONES
+========================================================= */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 42px;
+  padding: 0.65rem 1.25rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-lg);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  transition: background var(--transition-fast),
+              color var(--transition-fast),
+              border-color var(--transition-fast),
+              transform var(--transition-fast);
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn-primary {
+  background: var(--c-primary-dark);
+  color: var(--c-white);
+}
+
+.btn-primary:hover {
+  background: var(--c-ink);
+}
+
+.btn-outline {
+  background: var(--c-white);
+  color: var(--c-ink);
+  border-color: var(--c-line);
+}
+
+.btn-outline:hover {
+  background: var(--c-sand);
+}
+
+.btn-danger {
+  background: var(--c-danger);
+  color: var(--c-white);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--c-muted);
+}
+
+.btn-ghost:hover {
+  background: var(--c-sand);
+  color: var(--c-ink);
+}
+
+
+/* =========================================================
+   6. TARJETAS
+========================================================= */
+
+.card {
+  background: var(--c-white);
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius-2xl);
+  box-shadow: var(--shadow-sm);
+}
+
+.card-header {
+  padding: var(--space-5) var(--space-6);
+  border-bottom: 1px solid var(--c-line);
+}
+
+.card-body {
+  padding: var(--space-6);
+}
+
+
+/* =========================================================
+   7. ETIQUETAS Y ESTADOS
+========================================================= */
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0.3rem 0.75rem;
+  border-radius: var(--radius-full);
+  background: var(--c-sand);
+  color: var(--c-ink);
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+
+.badge-success {
+  background: var(--c-success-soft);
+  color: var(--c-success);
+}
+
+.badge-warning {
+  background: var(--c-warning-soft);
+  color: var(--c-warning);
+}
+
+.badge-danger {
+  background: var(--c-danger-soft);
+  color: var(--c-danger);
+}
+
+.badge-info {
+  background: var(--c-info-soft);
+  color: var(--c-info);
+}
+
+
+/* =========================================================
+   8. FORMULARIOS
+========================================================= */
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+
+.form-label {
+  color: var(--c-ink);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.form-control {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid var(--c-line-dark);
+  border-radius: var(--radius-md);
+  background: var(--c-white);
+  color: var(--c-ink);
+  transition: border-color var(--transition-fast),
+              box-shadow var(--transition-fast);
+}
+
+.form-control::placeholder {
+  color: var(--c-muted-light);
+}
+
+.form-control:focus {
+  outline: none;
+  border-color: var(--c-primary);
+  box-shadow: 0 0 0 3px var(--c-primary-soft);
+}
+
+
+/* =========================================================
+   9. TABLAS
+========================================================= */
+
+.table-container {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.table th,
+.table td {
+  padding: 0.9rem 1rem;
+  border-bottom: 1px solid var(--c-line);
+  font-size: var(--text-sm);
+}
+
+.table th {
+  background: var(--c-ivory);
+  color: var(--c-muted);
+  font-weight: 600;
+}
+
+
+/* =========================================================
+   10. UTILIDADES
+========================================================= */
+
+.text-primary {
+  color: var(--c-primary-dark);
+}
+
+.text-muted {
+  color: var(--c-muted);
+}
+
+.text-success {
+  color: var(--c-success);
+}
+
+.text-danger {
+  color: var(--c-danger);
+}
+
+.bg-white {
+  background: var(--c-white);
+}
+
+.bg-ivory {
+  background: var(--c-ivory);
+}
+
+.bg-sand {
+  background: var(--c-sand);
+}
+
+.eyebrow {
+  color: var(--c-primary-dark);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+}
+
+.divider {
+  height: 1px;
+  border: 0;
+  background: var(--c-line);
+  margin-block: var(--space-4);
+}
+
+
+/* =========================================================
+   11. ICONOS MATERIAL SYMBOLS
+========================================================= */
+
+.material-symbols-outlined {
+  font-family: 'Material Symbols Outlined';
+  font-weight: 400;
+  font-style: normal;
+  font-size: 22px;
+  line-height: 1;
+  display: inline-block;
+  white-space: nowrap;
+  font-variation-settings:
+    'FILL' 0,
+    'wght' 400,
+    'GRAD' 0,
+    'opsz' 24;
+}
+
+
+/* =========================================================
+   12. RESPONSIVE
+========================================================= */
+
+@media (max-width: 768px) {
+  .container {
+    padding-inline: var(--space-4);
+  }
+
+  .page-content {
+    padding: var(--space-4);
+  }
+
+  .card-body {
+    padding: var(--space-4);
+  }
+}

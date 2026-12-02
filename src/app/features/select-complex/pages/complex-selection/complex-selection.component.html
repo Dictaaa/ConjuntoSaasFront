@@ -1,0 +1,12 @@
+<h1 class="auth-title">Hola, {{ session.user()?.firstName }}</h1>
+<p class="auth-sub">Elige el conjunto con el que quieres trabajar.</p>
+
+<div class="list">
+  @for (m of ctx.complexMemberships(); track m.membershipId) {
+    <app-complex-card [membership]="m" (picked)="choose($event)" />
+  } @empty {
+    <div class="auth-error">Tu cuenta aún no está asociada a ningún conjunto. Contacta al administrador.</div>
+  }
+</div>
+
+<div class="auth-links"><button type="button" (click)="auth.logout()">Cerrar sesión</button></div>

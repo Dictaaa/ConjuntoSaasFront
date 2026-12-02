@@ -1,0 +1,145 @@
+
+:host {
+  display: block;
+}
+
+.landing-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: rgba(250, 249, 246, 0.92);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--c-line);
+}
+
+.landing-header__inner {
+  max-width: 1152px;
+  min-height: 68px;
+  margin: 0 auto;
+  padding: 12px 20px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--c-text);
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+.brand__icon {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+  background: var(--c-primary-dark);
+  color: white;
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+
+.brand__name {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.desktop-nav {
+  display: none;
+  align-items: center;
+  gap: 4px;
+  margin-left: 20px;
+
+  a {
+    padding: 9px 12px;
+    border-radius: 8px;
+    color: var(--c-text);
+    font-size: 14px;
+    text-decoration: none;
+    transition: background 160ms ease, color 160ms ease;
+
+    &:hover {
+      background: var(--c-sand);
+    }
+
+    &.active {
+      background: var(--c-primary-soft);
+      color: var(--c-primary-dark);
+      font-weight: 600;
+    }
+  }
+}
+
+.header-spacer {
+  flex: 1;
+}
+
+.header-login,
+.header-demo {
+  display: none;
+}
+
+.mobile-menu-button {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--c-text);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--c-sand);
+  }
+}
+
+.mobile-nav {
+  padding: 10px 20px 16px;
+  border-top: 1px solid var(--c-line);
+  background: var(--c-ivory);
+
+  a {
+    display: block;
+    padding: 12px;
+    border-radius: 8px;
+    color: var(--c-text);
+    text-decoration: none;
+
+    &:hover {
+      background: var(--c-sand);
+    }
+  }
+
+  .mobile-nav__login {
+    color: var(--c-primary-dark);
+    font-weight: 700;
+  }
+}
+
+@media (min-width: 768px) {
+  .desktop-nav {
+    display: flex;
+  }
+
+  .header-login,
+  .header-demo {
+    display: inline-flex;
+  }
+
+  .header-login,
+  .header-demo {
+    padding: 9px 14px;
+  }
+
+  .mobile-menu-button,
+  .mobile-nav {
+    display: none;
+  }
+}

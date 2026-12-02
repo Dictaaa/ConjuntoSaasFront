@@ -1,0 +1,43 @@
+<h1 class="auth-title">{{ mfaStep() ? 'Verificación en dos pasos' : 'Iniciar sesión' }}</h1>
+<p class="auth-sub">
+  {{ mfaStep() ? 'Ingresa el código de 6 dígitos de tu app de autenticación.' : 'Accede a la plataforma de tu conjunto.' }}
+</p>
+
+<form class="auth-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  @if (error(); as e) {
+    <div class="auth-error" role="alert">{{ e }}</div>
+  }
+
+  @if (!mfaStep()) {
+    <label class="field">Correo electrónico
+      <input type="email" formControlName="email" autocomplete="username" placeholder="tu@correo.com" />
+      @if (touched('email') && form.controls.email.invalid) {
+        <span class="hint">Ingresa un correo válido</span>
+      }
+    </label>
+
+    <label class="field">Contraseña
+      <input type="password" formControlName="password" autocomplete="current-password" />
+      @if (touched('password') && form.controls.password.invalid) {
+        <span class="hint">Ingresa tu contraseña</span>
+      }
+    </label>
+  } @else {
+    <label class="field">Código de verificación
+      <input type="text" formControlName="mfaCode" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="000000" />
+    </label>
+  }
+
+  <button type="submit" class="btn btn-primary" [disabled]="loading()">
+    {{ loading() ? 'Ingresando…' : mfaStep() ? 'Verificar' : 'Ingresar' }}
+  </button>
+</form>
+
+<div class="auth-links">
+  @if (!mfaStep()) {
+    <a routerLink="/forgot-password">¿Olvidaste tu contraseña?</a>
+    <a routerLink="/contacto">Solicitar demo</a>
+  } @else {
+    <button type="button" (click)="backToCredentials()">← Volver</button>
+  }
+</div>

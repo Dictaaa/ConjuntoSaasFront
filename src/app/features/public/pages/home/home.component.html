@@ -1,0 +1,304 @@
+<div class="page-progress" appScrollProgress aria-hidden="true"></div>
+
+<!-- ============ HERO ============ -->
+<section class="hero" appSpotlight>
+  <div class="hero__bg" aria-hidden="true"><div class="hero__glow"></div></div>
+
+  <div class="container hero__grid">
+    <div class="hero__content">
+      <span class="hero__badge"><i class="dot"></i>Software para propiedad horizontal</span>
+
+      <h1 class="hero__title">
+        <span class="line"><span style="--d: 0">Administra tu conjunto</span></span>
+        <span class="line line--em"><span style="--d: 120">sin cuadernos</span></span>
+        <span class="line"><span style="--d: 240">ni dolores de cabeza.</span></span>
+      </h1>
+
+      <p class="hero__lead">
+        Cuotas, visitas, reservas, comunicados y asambleas en un solo lugar.
+      </p>
+      <p class="hero__for">
+        Hecho para
+        <span class="rotator" aria-live="polite">
+          @for (w of audienceWords; track w; let i = $index) {
+            <span [class.is-active]="i === wordIndex()">{{ w }}</span>
+          }
+        </span>
+      </p>
+
+      <div class="hero__actions">
+        <a routerLink="/contacto" class="btn btn-primary btn--arrow">
+          Solicitar demo <span class="material-symbols-outlined">arrow_forward</span>
+        </a>
+        <a routerLink="/precios" class="btn btn-outline">Ver precios</a>
+      </div>
+
+      <ul class="hero__benefits">
+        <li><span class="material-symbols-outlined">check</span>Datos aislados por conjunto</li>
+        <li><span class="material-symbols-outlined">check</span>Pensado para Colombia</li>
+        <li><span class="material-symbols-outlined">check</span>Funciona en el celular</li>
+      </ul>
+    </div>
+
+    <!-- Panel ilustrativo -->
+    <div class="hero__preview">
+      <div class="tilt" appTilt>
+        <div class="dash">
+          <div class="dash__top">
+            <span class="dots"><i></i><i></i><i></i></span>
+            <span class="dash__title">Torres del Mar · Resumen</span>
+          </div>
+
+          <div class="dash__stats">
+            <div><p>Viviendas</p><strong [appCountUp]="240">240</strong></div>
+            <div><p>Visitantes hoy</p><strong [appCountUp]="38">38</strong></div>
+            <div><p>PQRS</p><strong [appCountUp]="9">9</strong></div>
+          </div>
+
+          <div class="dash__body">
+            <div class="progress__head"><span>Recaudo del mes</span><strong [appCountUp]="86" countSuffix="%">86%</strong></div>
+            <div class="progress__track"><div class="progress__value"></div></div>
+
+            <div class="activity">
+              <div class="activity__item" style="--d: 1100">
+                <span class="material-symbols-outlined">qr_code_2</span>
+                <span>Visita autorizada · Apto 502</span>
+                <em class="pill pill--success">Ingresó</em>
+              </div>
+              <div class="activity__item" style="--d: 1300">
+                <span class="material-symbols-outlined">event_available</span>
+                <span>Reserva salón social</span>
+                <em class="pill pill--warning">Pendiente</em>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="toast">
+        <span class="toast__icon"><span class="material-symbols-outlined">notifications_active</span></span>
+        <span><strong>Paquete en portería</strong><small>Aviso enviado al residente</small></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CARRUSEL DE MÓDULOS ============ -->
+<div class="marquee" aria-hidden="true">
+  <div class="marquee__track">
+    @for (c of marquee; track $index) {
+      <span class="marquee__item">{{ c }}</span>
+    }
+  </div>
+</div>
+
+<!-- ============ FUNCIONES ============ -->
+<section id="funciones" class="section">
+  <div class="heading" appScrollReveal>
+    <p class="eyebrow">Todo en uno</p>
+    <h2>Lo que necesita un conjunto, sin pegar cinco herramientas.</h2>
+    <p class="lead">Cada módulo conversa con los demás: una reserva genera su cobro, una PQRS puede abrir una orden de mantenimiento.</p>
+  </div>
+
+  <div class="features">
+    @for (f of features; track f.title; let i = $index) {
+      <article class="feature" appSpotlight appScrollReveal [revealDelay]="(i % 3) * 90">
+        <span class="feature__num">0{{ i + 1 }}</span>
+        <span class="feature__icon"><span class="material-symbols-outlined">{{ f.icon }}</span></span>
+        <h3>{{ f.title }}</h3>
+        <p>{{ f.text }}</p>
+      </article>
+    }
+  </div>
+</section>
+
+<!-- ============ MAPA INTERACTIVO ============ -->
+<section id="mapa" class="map">
+  <div class="container map__inner">
+    <div class="heading" appScrollReveal>
+      <p class="eyebrow">Lo que nos diferencia</p>
+      <h2>Un mapa de tu conjunto que se construye con clics.</h2>
+      <p class="lead">Dibuja torres, pisos, apartamentos, parqueaderos, piscina y portería sin conocimientos técnicos. Pruébalo: toca cualquier apartamento.</p>
+    </div>
+
+    <div class="map__layout">
+      <div class="board" appScrollReveal="fade">
+        <div class="board__bar">
+          <h3>Torre A</h3>
+          <div class="filters" role="group" aria-label="Filtrar por estado">
+            @for (f of filters; track f.key) {
+              <button type="button" class="filter" [class.is-active]="filter() === f.key" (click)="filter.set(f.key)">
+                <i class="swatch" [attr.data-status]="f.key"></i>{{ f.label }}<b>{{ counts[f.key] }}</b>
+              </button>
+            }
+          </div>
+        </div>
+
+        <div class="cells">
+          @for (u of units; track u.i) {
+            <button type="button" class="cell"
+                    appScrollReveal="scale" [revealDelay]="u.delay"
+                    [attr.data-status]="u.status"
+                    [class.is-selected]="selected() === u.i"
+                    [class.is-dim]="filter() !== 'all' && filter() !== u.status"
+                    [attr.aria-pressed]="selected() === u.i"
+                    [attr.aria-label]="'Apartamento ' + u.code + ', ' + statusLabel[u.status]"
+                    (click)="selected.set(u.i)">
+              <span>{{ u.code }}</span>
+            </button>
+          }
+        </div>
+        <p class="board__note">Vista ilustrativa con datos de ejemplo.</p>
+      </div>
+
+      <aside class="detail-wrap" appScrollReveal="right" [revealDelay]="120">
+        @for (u of [selectedUnit()]; track u.i) {
+          <div class="detail">
+            <p class="eyebrow">Apartamento</p>
+            <h3 class="detail__code">A-{{ u.code }}</h3>
+            <span class="status" [attr.data-status]="u.status">{{ statusLabel[u.status] }}</span>
+
+            <dl class="detail__list">
+              <div><dt><span class="material-symbols-outlined">groups</span>Residentes</dt><dd>{{ u.residents }}</dd></div>
+              <div><dt><span class="material-symbols-outlined">local_parking</span>Parqueadero</dt><dd>{{ u.parking }}</dd></div>
+              <div><dt><span class="material-symbols-outlined">payments</span>Estado de pagos</dt><dd [class.is-bad]="u.payment === 'En mora'">{{ u.payment }}</dd></div>
+              <div><dt><span class="material-symbols-outlined">support_agent</span>Solicitudes abiertas</dt><dd>{{ u.requests }}</dd></div>
+            </dl>
+          </div>
+        }
+        <a routerLink="/contacto" class="btn btn-primary btn--arrow detail__cta">
+          Quiero verlo en acción <span class="material-symbols-outlined">arrow_forward</span>
+        </a>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TRES EXPERIENCIAS ============ -->
+<section class="section">
+  <div class="heading" appScrollReveal>
+    <p class="eyebrow">Una plataforma, tres experiencias</p>
+    <h2>Cada persona ve solo lo que necesita.</h2>
+  </div>
+
+  <div class="tabs" appScrollReveal>
+    <div class="tabs__list" role="tablist">
+      @for (t of tabs; track t.key; let i = $index) {
+        <button type="button" role="tab" class="tab" [class.is-active]="tab() === i" [attr.aria-selected]="tab() === i" (click)="tab.set(i)">
+          <span class="material-symbols-outlined">{{ t.icon }}</span>{{ t.label }}
+        </button>
+      }
+    </div>
+
+    @for (t of [activeTab()]; track t.key) {
+      <div class="panel" role="tabpanel">
+        <div class="panel__text">
+          <h3>{{ t.title }}</h3>
+          <p>{{ t.text }}</p>
+          <ul>
+            @for (p of t.points; track p) {
+              <li><span class="material-symbols-outlined">check</span>{{ p }}</li>
+            }
+          </ul>
+        </div>
+
+        <div class="panel__visual">
+          @switch (t.key) {
+            @case ('admin') {
+              <div class="mock mock--admin">
+                <div class="mock__row"><span>Recaudo</span><i style="--w: 86%"></i></div>
+                <div class="mock__row"><span>Ocupación</span><i style="--w: 88%"></i></div>
+                <div class="mock__row"><span>PQRS resueltas</span><i style="--w: 64%"></i></div>
+                <div class="mock__row"><span>Mantenimientos</span><i style="--w: 40%"></i></div>
+              </div>
+            }
+            @case ('resident') {
+              <div class="phone">
+                <div class="phone__notch"></div>
+                <p class="phone__label">Mi cuenta</p>
+                <p class="phone__amount">$ 385.000</p>
+                <span class="pill pill--warning">Vence en 6 días</span>
+                <div class="phone__grid">
+                  <span><i class="material-symbols-outlined">payments</i>Pagar</span>
+                  <span><i class="material-symbols-outlined">event_available</i>Reservar</span>
+                  <span><i class="material-symbols-outlined">qr_code_2</i>Visita</span>
+                  <span><i class="material-symbols-outlined">support_agent</i>Solicitud</span>
+                </div>
+              </div>
+            }
+            @case ('gate') {
+              <div class="mock mock--gate">
+                <span class="gate-btn gate-btn--main"><i class="material-symbols-outlined">qr_code_scanner</i>Escanear QR</span>
+                <span class="gate-btn"><i class="material-symbols-outlined">groups</i>Quién está adentro</span>
+                <span class="gate-btn"><i class="material-symbols-outlined">inventory_2</i>Registrar paquete</span>
+              </div>
+            }
+          }
+        </div>
+      </div>
+    }
+  </div>
+
+  <div class="multi" appScrollReveal>
+    <span class="multi__icon"><span class="material-symbols-outlined">domain</span></span>
+    <p>
+      <strong>¿Administras varios conjuntos?</strong>
+      Gestiona todos desde una sola cuenta de empresa. Cada conjunto mantiene sus propios datos, usuarios y finanzas, completamente separados.
+    </p>
+  </div>
+</section>
+
+<!-- ============ PASOS ============ -->
+<section class="steps">
+  <div class="container steps__inner">
+    <div class="heading" appScrollReveal>
+      <p class="eyebrow">Cómo empezar</p>
+      <h2>Listo para usar en tres pasos.</h2>
+    </div>
+
+    <ol class="steps__list" appScrollProgress="element">
+      <span class="steps__line" aria-hidden="true"></span>
+      @for (s of steps; track s.n; let i = $index) {
+        <li class="step" appScrollReveal="left" [revealDelay]="i * 80">
+          <span class="step__dot">{{ s.n }}</span>
+          <div>
+            <h3>{{ s.title }}</h3>
+            <p>{{ s.text }}</p>
+          </div>
+        </li>
+      }
+    </ol>
+  </div>
+</section>
+
+<!-- ============ PREGUNTAS ============ -->
+<section id="preguntas" class="section section--narrow">
+  <div class="heading" appScrollReveal>
+    <p class="eyebrow">Preguntas frecuentes</p>
+    <h2>Resolvemos tus dudas.</h2>
+  </div>
+
+  <div class="faq" appScrollReveal>
+    @for (f of faqs; track f.q; let i = $index) {
+      <div class="faq__item" [class.is-open]="openFaq() === i">
+        <button type="button" class="faq__q" [attr.aria-expanded]="openFaq() === i" (click)="toggleFaq(i)">
+          {{ f.q }}
+          <span class="material-symbols-outlined faq__icon">add</span>
+        </button>
+        <div class="faq__a"><div><p>{{ f.a }}</p></div></div>
+      </div>
+    }
+  </div>
+</section>
+
+<!-- ============ CTA FINAL ============ -->
+<section class="cta-wrap">
+  <div class="cta" appSpotlight appScrollReveal="scale">
+    <h2>Lleva tu conjunto al siguiente nivel.</h2>
+    <p>Agenda una demo y te mostramos la plataforma funcionando con datos de ejemplo.</p>
+    <div class="cta__actions">
+      <a routerLink="/contacto" class="btn cta__primary btn--arrow">Solicitar demo <span class="material-symbols-outlined">arrow_forward</span></a>
+      <a routerLink="/precios" class="btn cta__outline">Ver precios</a>
+    </div>
+  </div>
+</section>

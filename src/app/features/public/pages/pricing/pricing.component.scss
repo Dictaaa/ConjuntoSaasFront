@@ -1,0 +1,357 @@
+
+:host {
+  display: block;
+}
+
+/* HERO */
+
+.pricing-hero {
+  background: var(--c-sand);
+  padding: 5rem 0 4rem;
+  text-align: center;
+}
+
+.pricing-hero-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.pricing-hero h1 {
+  max-width: 720px;
+  margin: 0.75rem auto 0;
+  font-size: clamp(2.2rem, 5vw, 3.5rem);
+  line-height: 1.15;
+  color: var(--c-ink);
+}
+
+.hero-description {
+  max-width: 540px;
+  margin: 1.25rem auto 0;
+  color: var(--c-muted);
+}
+
+/* FACTURACIÓN */
+
+.billing-selector {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-top: 2rem;
+  padding: 0.3rem;
+  background: white;
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius-full);
+}
+
+.billing-option {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.65rem 1.25rem;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--c-ink);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  transition: var(--transition-normal);
+}
+
+.billing-option:hover {
+  background: var(--c-ivory);
+}
+
+.billing-option.active {
+  background: var(--c-primary-dark);
+  color: white;
+}
+
+.discount-badge {
+  padding: 0.2rem 0.5rem;
+  border-radius: var(--radius-full);
+  background: var(--c-success-soft);
+  color: var(--c-success);
+  font-size: 0.68rem;
+}
+
+.billing-option.active .discount-badge {
+  background: rgba(255, 255, 255, 0.18);
+  color: white;
+}
+
+/* PLANES */
+
+.pricing-section {
+  padding: 4rem 0 5rem;
+}
+
+.plans-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 1.5rem;
+}
+
+.plan-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 2rem;
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius-2xl);
+  background: white;
+  box-shadow: var(--shadow-sm);
+  transition:
+    transform var(--transition-normal),
+    box-shadow var(--transition-normal);
+}
+
+.plan-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-lg);
+}
+
+.plan-featured {
+  border: 2px solid var(--c-primary-dark);
+  box-shadow: var(--shadow-md);
+}
+
+.featured-label {
+  position: absolute;
+  top: -14px;
+  left: 2rem;
+  padding: 0.4rem 0.85rem;
+  border-radius: var(--radius-full);
+  background: var(--c-primary-dark);
+  color: white;
+  font-size: var(--text-xs);
+  font-weight: 700;
+}
+
+.plan-header h2 {
+  margin-bottom: 0.5rem;
+  font-size: var(--text-2xl);
+}
+
+.plan-description {
+  min-height: 3rem;
+  margin-bottom: 0;
+  color: var(--c-muted);
+  font-size: var(--text-sm);
+}
+
+/* PRECIOS */
+
+.plan-price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.4rem;
+  margin-top: 1.75rem;
+}
+
+.price-value {
+  color: var(--c-ink);
+  font-size: clamp(1.8rem, 3vw, 2.4rem);
+  font-weight: 700;
+  letter-spacing: -0.05em;
+}
+
+.price-period {
+  color: var(--c-muted);
+  font-size: var(--text-xs);
+}
+
+.annual-note {
+  margin: 0.4rem 0 0;
+  color: var(--c-muted);
+  font-size: var(--text-xs);
+}
+
+/* CTA */
+
+.plan-cta {
+  width: 100%;
+  margin-top: 1.75rem;
+  text-align: center;
+}
+
+.plan-divider {
+  height: 1px;
+  margin: 1.75rem 0;
+  background: var(--c-line);
+}
+
+.features-title {
+  margin-bottom: 1rem;
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+
+.features-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.features-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  color: var(--c-ink);
+  font-size: var(--text-sm);
+}
+
+.feature-icon {
+  flex-shrink: 0;
+  color: var(--c-primary-dark);
+  font-size: 20px;
+}
+
+/* BENEFICIOS */
+
+.included-card {
+  margin-top: 3.5rem;
+  padding: 1.75rem;
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius-2xl);
+  background: white;
+}
+
+.included-list {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 1.25rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.included-list li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: var(--text-sm);
+}
+
+.included-list .material-symbols-outlined {
+  color: var(--c-primary-dark);
+  font-size: 19px;
+}
+
+/* PREGUNTAS FRECUENTES */
+
+.faq-section {
+  padding: 0 0 5rem;
+}
+
+.faq-container {
+  max-width: 850px;
+}
+
+.faq-container h2 {
+  margin-bottom: 1.5rem;
+  font-size: var(--text-3xl);
+}
+
+.faq-list {
+  overflow: hidden;
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius-2xl);
+  background: white;
+}
+
+.faq-item {
+  padding: 1.25rem 1.5rem;
+  border-bottom: 1px solid var(--c-line);
+}
+
+.faq-item:last-child {
+  border-bottom: 0;
+}
+
+.faq-item summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  cursor: pointer;
+  font-weight: 600;
+  list-style: none;
+}
+
+.faq-item summary::-webkit-details-marker {
+  display: none;
+}
+
+.faq-item summary span {
+  color: var(--c-primary-dark);
+  transition: transform var(--transition-fast);
+}
+
+.faq-item[open] summary span {
+  transform: rotate(180deg);
+}
+
+.faq-item p {
+  margin: 1rem 0 0;
+  color: var(--c-muted);
+  font-size: var(--text-sm);
+  line-height: 1.7;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 1024px) {
+  .plans-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .plan-featured {
+    order: -1;
+  }
+
+  .included-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .pricing-hero {
+    padding: 3.5rem 0;
+  }
+
+  .pricing-section {
+    padding: 2.5rem 0 3rem;
+  }
+
+  .plans-grid {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+
+  .plan-card {
+    padding: 1.5rem;
+  }
+
+  .plan-featured {
+    order: 0;
+  }
+
+  .included-list {
+    grid-template-columns: 1fr;
+  }
+
+  .billing-option {
+    padding: 0.6rem 0.85rem;
+  }
+
+  .faq-container h2 {
+    font-size: var(--text-2xl);
+  }
+}
