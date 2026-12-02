@@ -1,0 +1,49 @@
+:host {
+  display: block;
+  background: var(--c-ink);
+  color: var(--c-white);
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  max-width: 1280px;
+  height: 68px;
+  margin-inline: auto;
+  padding: 0 var(--space-6);
+}
+
+.where { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
+.logo {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.1);
+}
+.text {
+  display: grid;
+  min-width: 0;
+  line-height: 1.25;
+  strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  small { color: rgba(255, 255, 255, 0.65); font-size: var(--text-xs); text-transform: capitalize; }
+}
+
+.clock {
+  margin-left: auto;
+  font-size: var(--text-xl);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+/* el menú de usuario sobre fondo oscuro */
+app-user-menu { --c-sand: rgba(255, 255, 255, 0.12); }
+:host ::ng-deep app-user-menu .who small { color: rgba(255, 255, 255, 0.65); }
+
+@media (max-width: 640px) {
+  .bar { padding: 0 var(--space-4); }
+  .clock { font-size: var(--text-base); }
+}

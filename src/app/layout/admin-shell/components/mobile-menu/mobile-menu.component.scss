@@ -1,0 +1,19 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  background: rgba(41, 40, 32, 0.35);
+  animation: fade 0.2s ease both;
+}
+
+.drawer {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: calc(var(--z-modal) + 1);
+  width: min(280px, 85vw);
+  box-shadow: var(--shadow-lg);
+  animation: slide 0.25s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes fade { from { opacity: 0; } }
+@keyframes slide { from { transform: translateX(-100%); } }

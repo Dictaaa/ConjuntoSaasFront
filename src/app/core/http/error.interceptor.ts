@@ -25,8 +25,11 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
     catchError((err) => {
       if (!(err instanceof HttpErrorResponse)) return throwError(() => err);
       const apiErr = toApiError(err);
+      if (apiErr.status === 402) {
+        apiErr.message = 'La suscripción no está vigente: el conjunto está en modo solo lectura. Contacta al administrador.';
+      }
       // 400/401/404/409/423... los muestra el componente que hizo la llamada
-      if (apiErr.status === 0 || apiErr.status >= 500 || apiErr.status === 403 || apiErr.status === 429) {
+      if (apiErr.status === 0 || apiErr.status >= 500 || apiErr.status === 402 || apiErr.status === 403 || apiErr.status === 429) {
         toast.error(apiErr.message);
       }
       return throwError(() => apiErr);

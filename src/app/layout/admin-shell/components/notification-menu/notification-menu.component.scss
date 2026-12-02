@@ -1,0 +1,26 @@
+.bell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  color: var(--c-muted);
+  transition: background var(--transition-fast), color var(--transition-fast);
+  &:hover { background: var(--c-sand); color: var(--c-ink); }
+}
+
+.count {
+  position: absolute;
+  top: 4px;
+  right: 2px;
+  min-width: 18px;
+  padding: 0 4px;
+  border-radius: var(--radius-full);
+  background: var(--c-danger);
+  color: var(--c-white);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+}

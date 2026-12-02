@@ -1,1 +1,19 @@
-<p>topbar works!</p>
+<button type="button" class="burger" (click)="menuToggle.emit()" aria-label="Abrir menú">
+  <span class="material-symbols-outlined">menu</span>
+</button>
+
+<div class="context">
+  @if (area() === 'platform') {
+    <strong>Consola de la plataforma</strong>
+  } @else if (ctx.active()) {
+    <strong>{{ ctx.active()?.complex?.name }}</strong>
+    @if (ctx.complexMemberships().length > 1) {
+      <a routerLink="/seleccionar-conjunto" class="switch">Cambiar</a>
+    }
+  }
+</div>
+
+<div class="actions">
+  @if (area() === 'admin') { <app-notification-menu /> }
+  <app-user-menu />
+</div>

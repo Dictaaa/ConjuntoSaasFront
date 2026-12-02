@@ -43,7 +43,7 @@ export class LoginComponent {
     this.auth.login({ email: email.trim(), password, ...(this.mfaStep() ? { mfaCode: mfaCode.trim() } : {}) }).subscribe({
       next: () => {
         this.loading.set(false);
-        // TODO: si res.user.mustChangePassword, redirigir a la pantalla de cambio de contraseña (aún no existe)
+        // Si debe cambiar la contraseña, landingRoute() lo lleva allá (y los guards no lo dejan pasar a otra parte)
         const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
         this.router.navigateByUrl(returnUrl && returnUrl.startsWith('/') ? returnUrl : this.auth.landingRoute());
       },

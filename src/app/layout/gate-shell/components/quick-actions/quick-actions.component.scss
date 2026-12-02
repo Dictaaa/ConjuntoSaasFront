@@ -1,0 +1,43 @@
+:host {
+  display: block;
+  border-bottom: 1px solid var(--c-line);
+  background: var(--c-white);
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--space-3);
+  max-width: 1280px;
+  margin-inline: auto;
+  padding: var(--space-4) var(--space-6);
+
+  a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-height: 56px; /* objetivo táctil grande */
+    padding: var(--space-3);
+    border: 1px solid var(--c-line);
+    border-radius: var(--radius-lg);
+    background: var(--c-ivory);
+    color: var(--c-ink);
+    font-weight: 600;
+    text-align: center;
+    transition: background var(--transition-fast), border-color var(--transition-fast);
+
+    .material-symbols-outlined { font-size: 26px; color: var(--c-primary-dark); }
+    &:hover { border-color: var(--c-primary); }
+    &.is-active {
+      border-color: var(--c-primary-dark);
+      background: var(--c-primary-dark);
+      color: var(--c-white);
+      .material-symbols-outlined { color: var(--c-white); }
+    }
+  }
+}
+
+@media (max-width: 640px) {
+  .actions { grid-template-columns: repeat(2, 1fr); padding: var(--space-3) var(--space-4); }
+}

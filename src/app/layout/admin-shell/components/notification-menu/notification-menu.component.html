@@ -1,1 +1,6 @@
-<p>notification-menu works!</p>
+<a class="bell" [routerLink]="link()" aria-label="Notificaciones">
+  <span class="material-symbols-outlined">notifications</span>
+  @if (unread() > 0) {
+    <span class="count">{{ unread() > 99 ? '99+' : unread() }}</span>
+  }
+</a>

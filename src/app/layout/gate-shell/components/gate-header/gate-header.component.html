@@ -1,1 +1,11 @@
-<p>gate-header works!</p>
+<div class="bar">
+  <div class="where">
+    <span class="logo material-symbols-outlined">shield_person</span>
+    <span class="text">
+      <strong>Portería · {{ ctx.active()?.complex?.name }}</strong>
+      <small>{{ now() | date: "EEEE d 'de' MMMM" }}</small>
+    </span>
+  </div>
+  <span class="clock" aria-label="Hora actual">{{ now() | date: 'h:mm a' }}</span>
+  <app-user-menu />
+</div>

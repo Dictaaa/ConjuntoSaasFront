@@ -1,12 +1,19 @@
-import { Component } from '@angular/core';
+import { Component, computed } from '@angular/core';
+import { RouterOutlet } from '@angular/router';
+import { GATE_ACTIONS } from '../navigation';
+import { injectNavFilter } from '../nav-filter';
+import { GateHeaderComponent } from './components/gate-header/gate-header.component';
+import { QuickActionsComponent } from './components/quick-actions/quick-actions.component';
 
+/** Shell de portería: pensado para tablet/pantalla táctil, botones grandes. */
 @Component({
   selector: 'app-gate-shell',
   standalone: true,
-  imports: [],
+  imports: [RouterOutlet, GateHeaderComponent, QuickActionsComponent],
   templateUrl: './gate-shell.component.html',
-  styleUrl: './gate-shell.component.scss'
+  styleUrl: './gate-shell.component.scss',
 })
 export class GateShellComponent {
-
+  private readonly allowed = injectNavFilter();
+  readonly actions = computed(() => GATE_ACTIONS.filter(this.allowed));
 }

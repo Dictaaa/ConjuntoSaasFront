@@ -1,0 +1,33 @@
+:host { display: none; }
+
+@media (max-width: 768px) {
+  :host {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: var(--z-sticky);
+    display: block;
+    padding-bottom: env(safe-area-inset-bottom);
+    border-top: 1px solid var(--c-line);
+    background: var(--c-white);
+  }
+}
+
+nav { display: flex; }
+
+a {
+  display: grid;
+  flex: 1;
+  justify-items: center;
+  gap: 2px;
+  padding: 0.55rem 0.25rem 0.5rem;
+  color: var(--c-muted);
+  font-size: 0.68rem;
+  font-weight: 500;
+
+  .material-symbols-outlined { font-size: 22px; }
+  &.is-active {
+    color: var(--c-primary-dark);
+    font-weight: 600;
+    .material-symbols-outlined { font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+  }
+}

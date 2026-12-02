@@ -1,1 +1,18 @@
-<p>portal-header works!</p>
+<div class="bar">
+  <a routerLink="/portal" class="brand">
+    <span class="brand__logo material-symbols-outlined">domain</span>
+    <span class="brand__text">
+      <strong>{{ ctx.active()?.complex?.name ?? 'Mi conjunto' }}</strong>
+      <small>Portal de residentes</small>
+    </span>
+  </a>
+  <app-user-menu />
+</div>
+
+<nav class="tabs" aria-label="Menú del portal">
+  @for (i of items(); track i.link) {
+    <a [routerLink]="i.link" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: !!i.exact }">
+      <span class="material-symbols-outlined">{{ i.icon }}</span>{{ i.label }}
+    </a>
+  }
+</nav>

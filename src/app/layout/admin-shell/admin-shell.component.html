@@ -1,1 +1,15 @@
-<p>admin-shell works!</p>
+<aside class="side"><app-sidebar [sections]="sections()" [subtitle]="subtitle()" /></aside>
+<app-mobile-menu [open]="menuOpen()" [sections]="sections()" [subtitle]="subtitle()" (closed)="menuOpen.set(false)" />
+
+<div class="main">
+  <app-topbar [area]="area()" (menuToggle)="menuOpen.set(true)" />
+
+  @if (readOnly()) {
+    <div class="banner" role="status">
+      <span class="material-symbols-outlined">lock</span>
+      La suscripción del conjunto no está vigente: puedes consultar la información, pero no hacer cambios.
+    </div>
+  }
+
+  <main class="page-content"><router-outlet /></main>
+</div>

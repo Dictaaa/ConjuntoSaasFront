@@ -1,1 +1,28 @@
-<p>user-menu works!</p>
+<button type="button" class="trigger" (click)="open.set(!open())" [attr.aria-expanded]="open()" aria-haspopup="menu">
+  <span class="avatar">{{ initials() }}</span>
+  <span class="who">
+    <strong>{{ session.fullName() }}</strong>
+    <small>{{ ctx.active()?.roleName ?? (session.user()?.isPlatformAdmin ? 'Superadministrador' : '') }}</small>
+  </span>
+  <span class="material-symbols-outlined chevron">expand_more</span>
+</button>
+
+@if (open()) {
+  <div class="menu" role="menu">
+    <div class="menu__head">
+      <strong>{{ session.fullName() }}</strong>
+      <small>{{ session.user()?.email }}</small>
+    </div>
+    @if (canSwitchComplex()) {
+      <a role="menuitem" routerLink="/seleccionar-conjunto" (click)="open.set(false)">
+        <span class="material-symbols-outlined">swap_horiz</span>Cambiar de conjunto
+      </a>
+    }
+    <a role="menuitem" [routerLink]="changePasswordUrl" (click)="open.set(false)">
+      <span class="material-symbols-outlined">lock_reset</span>Cambiar contraseña
+    </a>
+    <button type="button" role="menuitem" class="danger" (click)="auth.logout()">
+      <span class="material-symbols-outlined">logout</span>Cerrar sesión
+    </button>
+  </div>
+}

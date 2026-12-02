@@ -1,1 +1,24 @@
-<p>sidebar works!</p>
+<div class="brand">
+  <span class="brand__logo material-symbols-outlined">domain</span>
+  <span class="brand__text">
+    <strong>Conjuntos</strong>
+    @if (subtitle()) { <small>{{ subtitle() }}</small> }
+  </span>
+</div>
+
+<nav class="nav" aria-label="Menú principal">
+  @for (s of visible(); track $index) {
+    @if (s.title) { <p class="nav__title">{{ s.title }}</p> }
+    @for (i of s.items; track i.link) {
+      <a
+        class="nav__link"
+        [routerLink]="i.link"
+        routerLinkActive="is-active"
+        [routerLinkActiveOptions]="{ exact: !!i.exact }"
+        (click)="navigated.emit()"
+      >
+        <span class="material-symbols-outlined">{{ i.icon }}</span>{{ i.label }}
+      </a>
+    }
+  }
+</nav>

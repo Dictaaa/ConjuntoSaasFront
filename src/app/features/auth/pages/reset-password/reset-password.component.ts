@@ -1,12 +1,10 @@
 import { Component, inject, signal } from '@angular/core';
-import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../../core/auth/auth.service';
 import { ToastService } from '../../../../core/notifications/toast.service';
 import { isApiError } from '../../../../shared/models/api-error';
-
-const match = (g: AbstractControl): ValidationErrors | null =>
-  g.get('newPassword')?.value === g.get('confirm')?.value ? null : { mismatch: true };
+import { PASSWORD_HINT, passwordsMatch, strongPassword } from '../../password.validators';
 
 @Component({
   selector: 'app-reset-password',
@@ -21,15 +19,16 @@ export class ResetPasswordComponent {
   private readonly toast = inject(ToastService);
 
   readonly token = inject(ActivatedRoute).snapshot.queryParamMap.get('token');
+  readonly hint = PASSWORD_HINT;
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
 
   readonly form = inject(FormBuilder).nonNullable.group(
     {
-      newPassword: ['', [Validators.required, Validators.minLength(8)]],
+      newPassword: ['', [Validators.required, strongPassword]],
       confirm: ['', Validators.required],
     },
-    { validators: match },
+    { validators: passwordsMatch },
   );
 
   submit(): void {

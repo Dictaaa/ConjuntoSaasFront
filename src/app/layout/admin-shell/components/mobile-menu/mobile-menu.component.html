@@ -1,1 +1,6 @@
-<p>mobile-menu works!</p>
+@if (open()) {
+  <div class="backdrop" (click)="closed.emit()" aria-hidden="true"></div>
+  <aside class="drawer" role="dialog" aria-modal="true" aria-label="Menú">
+    <app-sidebar [sections]="sections()" [subtitle]="subtitle()" (navigated)="closed.emit()" />
+  </aside>
+}

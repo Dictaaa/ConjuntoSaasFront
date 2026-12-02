@@ -6,18 +6,10 @@ import { ComplexContextService } from '../context/complex-context.service';
 import { SessionService } from './session.service';
 import { TokenService } from './token.service';
 import { AuthTokens, LoginRequest, LoginResponse, MeResponse } from './auth.models';
+import { areaForRole } from './roles';
+import { isApiError } from '../../shared/models/api-error';
 
-/**
- * Pantalla de inicio por role_code (tabla `roles` del backend). Lo no listado cae en /admin:
- * complex_admin, company_admin, council_member, accountant.
- * Pendiente de definir: employee y provider (por ahora van a /admin).
- */
-const ROLE_HOME: Record<string, string> = {
-  resident: '/portal',
-  owner: '/portal',
-  security_guard: '/gate',
-  receptionist: '/gate',
-};
+export const CHANGE_PASSWORD_URL = '/cambiar-contrasena';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
@@ -65,8 +57,9 @@ export class AuthService {
         this.ctx.autoSelect();
       }),
       map(() => true),
-      catchError(() => {
-        this.clearLocal();
+      catchError((e: unknown) => {
+        // Sin conexión con el servidor: no borres los tokens, la sesión puede seguir siendo válida
+        if (!(isApiError(e) && e.status === 0)) this.clearLocal();
         return of(false);
       }),
     );
@@ -93,10 +86,18 @@ export class AuthService {
     return this.api.post('/auth/reset-password', { token, newPassword });
   }
 
+  /** El backend conserva esta sesión y cierra las demás. */
+  changePassword(currentPassword: string, newPassword: string): Observable<unknown> {
+    return this.api.post('/auth/change-password', { currentPassword, newPassword }).pipe(
+      tap(() => this.session.user.update((u) => (u ? { ...u, mustChangePassword: false } : u))),
+    );
+  }
+
   // ---------- Navegación post-login ----------
   landingRoute(): string {
+    if (this.session.user()?.mustChangePassword) return CHANGE_PASSWORD_URL;
     const m = this.ctx.active();
-    if (m) return ROLE_HOME[m.roleCode] ?? '/admin';
+    if (m) return '/' + areaForRole(m.roleCode);
     if (this.ctx.complexMemberships().length === 0 && this.session.user()?.isPlatformAdmin) return '/platform';
     return '/seleccionar-conjunto';
   }
