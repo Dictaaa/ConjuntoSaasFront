@@ -67,7 +67,7 @@ export const routes: Routes = [
     loadComponent: () => import('./layout/admin-shell/admin-shell.component').then((m) => m.AdminShellComponent),
     children: [
       { path: '', title: 'Inicio', loadComponent: () => import('./features/dashboard/pages/dashboard/dashboard.component').then((m) => m.DashboardComponent) },
-      { path: 'propiedades', data: { permission: 'units.view' }, loadChildren: () => import('./features/properties/properties.routes').then((m) => m.PROPERTIES_ROUTES) },
+      { path: 'propiedades', data: { permission: ['units.view', 'buildings.view'] }, loadChildren: () => import('./features/properties/properties.routes').then((m) => m.PROPERTIES_ROUTES) },
       { path: 'personas', data: { permission: ['persons.view', 'users.view', 'roles.view'] }, loadChildren: () => import('./features/people/people.routes').then((m) => m.PEOPLE_ROUTES) },
       { path: 'finanzas', data: { permission: ['invoices.view', 'payments.view', 'expenses.view'] }, loadChildren: () => import('./features/finance/finance.routes').then((m) => m.FINANCE_ROUTES) },
       { path: 'porteria', data: { permission: ['visitors.view', 'access.view'] }, loadChildren: () => import('./features/access/access.routes').then((m) => m.ACCESS_ADMIN_ROUTES) },

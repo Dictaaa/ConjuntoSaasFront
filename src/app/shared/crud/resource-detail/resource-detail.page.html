@@ -1,0 +1,61 @@
+@if (error()) {
+  <app-page-header [title]="resource().labels.plural" [backLink]="resource().basePath" />
+  <div class="card">
+    <app-empty-state icon="search_off" tone="danger" title="No disponible" [message]="error()!">
+      <a class="btn btn-outline" [routerLink]="resource().basePath">Volver al listado</a>
+    </app-empty-state>
+  </div>
+} @else if (!row()) {
+  <app-page-header [title]="resource().labels.singular" [backLink]="resource().basePath" />
+  <div class="card"><app-loading variant="skeleton" [rows]="8" /></div>
+} @else {
+  <app-page-header [title]="resource().title(row())" [subtitle]="resource().subtitle?.(row())" [breadcrumbs]="breadcrumbs()"
+                   [backLink]="resource().basePath">
+    @if (access.canDelete()) {
+      <button type="button" class="btn btn-outline danger" (click)="remove()" [disabled]="deleting()">
+        <span class="material-symbols-outlined" aria-hidden="true">delete</span>Eliminar
+      </button>
+    }
+    @if (access.canUpdate()) {
+      <a class="btn btn-primary" [routerLink]="[resource().basePath, row().id, 'editar']">
+        <span class="material-symbols-outlined" aria-hidden="true">edit</span>Editar
+      </a>
+    }
+  </app-page-header>
+
+  @if (resource().status?.(row()); as st) {
+    <div class="status"><app-status-badge [status]="st" /></div>
+  }
+
+  <div class="layout">
+    <div class="sections">
+      @for (s of sections(); track s.title) {
+        <section class="card">
+          <h2 class="card-header">{{ s.title }}</h2>
+          <dl class="card-body">
+            @for (f of s.fields; track f.key) {
+              <div>
+                <dt>{{ f.header }}</dt>
+                <dd>
+                  @if (f.type === 'status') {
+                    <app-status-badge [status]="$any(raw(f))" [domain]="f.statusDomain" />
+                  } @else {
+                    {{ display(f) }}
+                  }
+                </dd>
+              </div>
+            }
+          </dl>
+        </section>
+      }
+    </div>
+
+    @if (resource().detailPanels?.length) {
+      <div class="panels">
+        @for (panel of resource().detailPanels; track $index) {
+          <ng-container *ngComponentOutlet="panel; inputs: panelInputs()" />
+        }
+      </div>
+    }
+  </div>
+}

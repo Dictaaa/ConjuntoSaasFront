@@ -1,0 +1,53 @@
+<app-page-header [title]="resource().labels.plural" [subtitle]="subtitle()">
+  @if (store.rows().length) {
+    <button type="button" class="btn btn-outline" (click)="exportCsv()">
+      <span class="material-symbols-outlined" aria-hidden="true">download</span>Exportar
+    </button>
+  }
+  @if (access.canCreate()) {
+    <a class="btn btn-primary" routerLink="nuevo">
+      <span class="material-symbols-outlined" aria-hidden="true">add</span>{{ resource().labels.create }}
+    </a>
+  }
+</app-page-header>
+
+<app-resource-tabs [tabs]="resource().tabs ?? []" />
+
+<app-data-table [store]="store" [columns]="columns()" [rowLink]="detailLink" [caption]="resource().labels.plural"
+                [emptyIcon]="resource().icon" [emptyTitle]="'Aún no hay ' + resource().labels.plural.toLowerCase()"
+                [emptyMessage]="resource().emptyMessage">
+  <app-search-bar toolbar [placeholder]="resource().searchPlaceholder ?? 'Buscar…'" [value]="store.query().search ?? ''"
+                  (search)="store.setSearch($event)" />
+
+  @for (f of resource().filters ?? []; track f.key) {
+    <label toolbar class="filter">
+      <span class="sr-only">{{ f.label }}</span>
+      <select class="form-control" [value]="filterValue(f)" (change)="onFilter(f, $any($event.target).value)">
+        <option value="">{{ f.label }}: todos</option>
+        @for (o of filterOptions()[f.key] ?? []; track o.value) {
+          <option [value]="o.value" [selected]="filterValue(f) === '' + o.value">{{ o.label }}</option>
+        }
+      </select>
+    </label>
+  }
+
+  @if (access.canCreate()) {
+    <a empty class="btn btn-primary" routerLink="nuevo">{{ resource().labels.create }}</a>
+  }
+
+  <ng-template appCell="actions" [appCellOf]="store.rows()" let-row>
+    <div class="row-actions">
+      @if (access.canUpdate()) {
+        <a class="btn btn-ghost btn-icon" [routerLink]="[resource().basePath, row.id, 'editar']" [attr.aria-label]="'Editar ' + resource().title(row)">
+          <span class="material-symbols-outlined">edit</span>
+        </a>
+      }
+      @if (access.canDelete()) {
+        <button type="button" class="btn btn-ghost btn-icon danger" (click)="remove(row)" [disabled]="deleting() === row.id"
+                [attr.aria-label]="'Eliminar ' + resource().title(row)">
+          <span class="material-symbols-outlined">delete</span>
+        </button>
+      }
+    </div>
+  </ng-template>
+</app-data-table>

@@ -1,0 +1,173 @@
+import { ACTIVE_FILTER, ResourceConfig, ResourceTab, optionsOf } from '../../shared/crud/resource.models';
+import { BUILDINGS_SOURCE } from '../../shared/catalogs/relations';
+import { BUILDING_TYPES, OCCUPANCY_STATUSES, UNIT_KINDS, activeStatus } from '../../shared/catalogs/labels';
+import { UnitOwnersPanelComponent } from './components/unit-owners-panel/unit-owners-panel.component';
+
+const BASE = '/admin/propiedades';
+
+export const PROPERTIES_TABS: ResourceTab[] = [
+  { label: 'Inmuebles', link: BASE, permission: 'units.view', exact: true },
+  { label: 'Torres y bloques', link: `${BASE}/torres`, permission: 'buildings.view' },
+];
+
+/** Inmuebles (backend: /units · units.service.js · units.validator.js). */
+export const UNITS_RESOURCE: ResourceConfig = {
+  endpoint: '/units',
+  permission: 'units',
+  icon: 'apartment',
+  basePath: BASE,
+  tabs: PROPERTIES_TABS,
+  labels: { singular: 'inmueble', plural: 'Inmuebles', withArticle: 'el inmueble', create: 'Nuevo inmueble' },
+  searchPlaceholder: 'Buscar por código, número o matrícula',
+  emptyMessage: 'Registra los apartamentos, casas y locales del conjunto para empezar a facturar y gestionar residentes.',
+  exportName: 'inmuebles',
+  defaultSort: { field: 'code', direction: 'asc' },
+
+  columns: [
+    { key: 'code', header: 'Código', sortable: true, primary: true },
+    { key: 'building.name', header: 'Torre / bloque' },
+    { key: 'kind', header: 'Tipo', labels: UNIT_KINDS, hideOnMobile: true },
+    { key: 'occupancyStatus', header: 'Ocupación', type: 'status', sortable: true },
+    { key: 'coefficient', header: 'Coeficiente', type: 'number', suffix: ' %', sortable: true },
+    { key: 'status', header: 'Estado', type: 'status', value: activeStatus, hideOnMobile: true },
+  ],
+  filters: [
+    { key: 'buildingId', label: 'Torre', type: 'relation', relation: BUILDINGS_SOURCE },
+    { key: 'kind', label: 'Tipo', type: 'select', options: optionsOf(UNIT_KINDS) },
+    { key: 'occupancyStatus', label: 'Ocupación', type: 'select', options: optionsOf(OCCUPANCY_STATUSES) },
+    ACTIVE_FILTER,
+  ],
+
+  form: [
+    {
+      title: 'Identificación',
+      fields: [
+        { key: 'code', label: 'Código', type: 'text', required: true, maxLength: 40, placeholder: 'Ej. T1-502', hint: 'Identificador único del inmueble en el conjunto' },
+        { key: 'number', label: 'Número', type: 'text', maxLength: 20, placeholder: 'Ej. 502' },
+        { key: 'buildingId', label: 'Torre / bloque', type: 'relation', relation: BUILDINGS_SOURCE },
+        { key: 'kind', label: 'Tipo de inmueble', type: 'select', options: optionsOf(UNIT_KINDS), default: 'apartment' },
+        { key: 'occupancyStatus', label: 'Ocupación', type: 'select', options: optionsOf(OCCUPANCY_STATUSES) },
+      ],
+    },
+    {
+      title: 'Copropiedad',
+      description: 'El coeficiente define la participación en expensas y votaciones (Ley 675 de 2001).',
+      fields: [
+        { key: 'coefficient', label: 'Coeficiente de copropiedad', type: 'decimal', min: 0, max: 100, suffix: '%', default: 0 },
+        { key: 'expenseCoefficient', label: 'Módulo de contribución', type: 'decimal', min: 0, max: 100, suffix: '%', hint: 'Solo si es distinto al coeficiente' },
+        { key: 'realEstateRegistration', label: 'Matrícula inmobiliaria', type: 'text', maxLength: 50 },
+        { key: 'cadastralNumber', label: 'Cédula catastral', type: 'text', maxLength: 50 },
+        { key: 'deliveryDate', label: 'Fecha de entrega', type: 'date' },
+      ],
+    },
+    {
+      title: 'Características',
+      fields: [
+        { key: 'builtAreaM2', label: 'Área construida', type: 'decimal', min: 0, max: 100000, suffix: 'm²' },
+        { key: 'privateAreaM2', label: 'Área privada', type: 'decimal', min: 0, max: 100000, suffix: 'm²' },
+        { key: 'terraceAreaM2', label: 'Área de terraza', type: 'decimal', min: 0, max: 100000, suffix: 'm²' },
+        { key: 'bedrooms', label: 'Habitaciones', type: 'number', min: 0, max: 50 },
+        { key: 'bathrooms', label: 'Baños', type: 'number', min: 0, max: 50 },
+        { key: 'stratum', label: 'Estrato', type: 'select', options: [1, 2, 3, 4, 5, 6].map((n) => ({ value: n, label: `Estrato ${n}` })) },
+      ],
+    },
+    {
+      title: 'Estado',
+      fields: [
+        { key: 'isActive', label: 'Inmueble activo (se factura y aparece en los listados)', type: 'boolean', default: true },
+        { key: 'notes', label: 'Notas internas', type: 'textarea', maxLength: 2000 },
+      ],
+    },
+  ],
+
+  title: (u) => u.code,
+  subtitle: (u) => [UNIT_KINDS[u.kind], u.building?.name].filter(Boolean).join(' · ') || null,
+  status: (u) => u.occupancyStatus,
+  detail: [
+    {
+      title: 'Identificación',
+      fields: [
+        { key: 'number', header: 'Número' },
+        { key: 'building.name', header: 'Torre / bloque' },
+        { key: 'kind', header: 'Tipo', labels: UNIT_KINDS },
+        { key: 'status', header: 'Estado', type: 'status', value: activeStatus },
+      ],
+    },
+    {
+      title: 'Copropiedad',
+      fields: [
+        { key: 'coefficient', header: 'Coeficiente', type: 'number', suffix: ' %' },
+        { key: 'expenseCoefficient', header: 'Módulo de contribución', type: 'number', suffix: ' %' },
+        { key: 'realEstateRegistration', header: 'Matrícula inmobiliaria' },
+        { key: 'cadastralNumber', header: 'Cédula catastral' },
+        { key: 'deliveryDate', header: 'Fecha de entrega', type: 'date' },
+      ],
+    },
+    {
+      title: 'Características',
+      fields: [
+        { key: 'builtAreaM2', header: 'Área construida', type: 'number', suffix: ' m²' },
+        { key: 'privateAreaM2', header: 'Área privada', type: 'number', suffix: ' m²' },
+        { key: 'terraceAreaM2', header: 'Área de terraza', type: 'number', suffix: ' m²' },
+        { key: 'bedrooms', header: 'Habitaciones', type: 'number' },
+        { key: 'bathrooms', header: 'Baños', type: 'number' },
+        { key: 'stratum', header: 'Estrato' },
+        { key: 'notes', header: 'Notas' },
+      ],
+    },
+  ],
+  detailPanels: [UnitOwnersPanelComponent],
+};
+
+/** Torres, bloques, sectores (backend: /buildings · buildings.routes.js). */
+export const BUILDINGS_RESOURCE: ResourceConfig = {
+  endpoint: '/buildings',
+  permission: 'buildings',
+  icon: 'domain',
+  basePath: `${BASE}/torres`,
+  tabs: PROPERTIES_TABS,
+  labels: { singular: 'torre o bloque', plural: 'Torres y bloques', withArticle: 'la torre', create: 'Nueva torre o bloque' },
+  searchPlaceholder: 'Buscar por código o nombre',
+  emptyMessage: 'Crea las torres, bloques o sectores para agrupar los inmuebles.',
+  exportName: 'torres-y-bloques',
+
+  columns: [
+    { key: 'code', header: 'Código', sortable: true, primary: true },
+    { key: 'name', header: 'Nombre', sortable: true },
+    { key: 'buildingType', header: 'Tipo', labels: BUILDING_TYPES },
+    { key: 'floorsCount', header: 'Pisos', type: 'number', hideOnMobile: true },
+    { key: 'hasElevator', header: 'Ascensor', type: 'boolean', hideOnMobile: true },
+    { key: 'status', header: 'Estado', type: 'status', value: activeStatus },
+  ],
+  filters: [
+    { key: 'buildingType', label: 'Tipo', type: 'select', options: optionsOf(BUILDING_TYPES) },
+    ACTIVE_FILTER,
+  ],
+
+  form: [
+    {
+      title: 'Datos generales',
+      fields: [
+        { key: 'buildingType', label: 'Tipo', type: 'select', options: optionsOf(BUILDING_TYPES), default: 'tower' },
+        { key: 'code', label: 'Código', type: 'text', required: true, maxLength: 30, placeholder: 'Ej. T1' },
+        { key: 'name', label: 'Nombre', type: 'text', required: true, maxLength: 150, placeholder: 'Ej. Torre 1' },
+        { key: 'parentId', label: 'Pertenece a', type: 'relation', relation: BUILDINGS_SOURCE, hint: 'Para torres dentro de un sector o etapa' },
+        { key: 'sortOrder', label: 'Orden en los listados', type: 'number', default: 0 },
+      ],
+    },
+    {
+      title: 'Características',
+      fields: [
+        { key: 'floorsCount', label: 'Número de pisos', type: 'number', min: 0, max: 200 },
+        { key: 'basementsCount', label: 'Sótanos', type: 'number', min: 0, max: 20, default: 0 },
+        { key: 'hasElevator', label: 'Tiene ascensor', type: 'boolean', default: false },
+        { key: 'elevatorsCount', label: 'Número de ascensores', type: 'number', min: 1, max: 50, default: 1, visibleWhen: (v) => !!v['hasElevator'], requiredWhen: (v) => !!v['hasElevator'] },
+        { key: 'description', label: 'Descripción', type: 'textarea', maxLength: 2000 },
+        { key: 'isActive', label: 'Activa', type: 'boolean', default: true },
+      ],
+    },
+  ],
+
+  title: (b) => b.name || b.code,
+  subtitle: (b) => [BUILDING_TYPES[b.buildingType], b.code].filter(Boolean).join(' · '),
+};

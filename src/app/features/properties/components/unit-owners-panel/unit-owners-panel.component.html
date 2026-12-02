@@ -1,0 +1,112 @@
+<section class="card">
+  <header class="card-header head">
+    <h2>Propietarios</h2>
+    @if (canTransfer()) {
+      <div class="head-actions">
+        @if (owners().length && ownersTotal() < 100) {
+          <button type="button" class="btn btn-ghost btn-sm" (click)="openTransfer(true)">Agregar copropietario</button>
+        }
+        <button type="button" class="btn btn-outline btn-sm" (click)="openTransfer()">
+          {{ owners().length ? 'Registrar traspaso' : 'Asignar propietario' }}
+        </button>
+      </div>
+    }
+  </header>
+  <div class="card-body">
+    @if (owners().length) {
+      <ul class="people">
+        @for (o of owners(); track o.id) {
+          <li>
+            <div class="who">
+              <a [routerLink]="personLink(o.person)">{{ o.person.fullName }}</a>
+              <span class="meta">{{ o.person.documentType }} {{ o.person.documentNumber }}@if (o.person.mobile) { · {{ o.person.mobile }} }</span>
+            </div>
+            <div class="right">
+              <strong>{{ +o.ownershipPercentage }} %</strong>
+              @if (o.isPrimary) { <span class="chip">Principal</span> }
+            </div>
+          </li>
+        }
+      </ul>
+      @if (ownersTotal() !== 100) {
+        <p class="warn"><span class="material-symbols-outlined" aria-hidden="true">warning</span>Los porcentajes suman {{ ownersTotal() }} %, no 100 %.</p>
+      }
+    } @else {
+      <app-empty-state compact icon="person_off" title="Sin propietario registrado" message="Asigna el propietario para facturarle la administración." />
+    }
+
+    <button type="button" class="link" (click)="toggleHistory()">{{ historyOpen() ? 'Ocultar historial' : 'Ver historial de propietarios' }}</button>
+    @if (historyOpen()) {
+      @if (history() === null) {
+        <p class="meta">Cargando…</p>
+      } @else if (!history()!.length) {
+        <p class="meta">Sin registros anteriores.</p>
+      } @else {
+        <ul class="history">
+          @for (h of history(); track h.id) {
+            <li>
+              <a [routerLink]="personLink(h.person)">{{ h.person.fullName }}</a> · {{ +h.ownershipPercentage }} %
+              <span class="meta">{{ h.startDate | dateTime }} — {{ h.endDate ? (h.endDate | dateTime) : 'hoy' }}@if (h.deedNumber) { · Escritura {{ h.deedNumber }} }</span>
+            </li>
+          }
+        </ul>
+      }
+    }
+  </div>
+</section>
+
+<section class="card">
+  <header class="card-header"><h2>Residentes</h2></header>
+  <div class="card-body">
+    @if (residents().length) {
+      <ul class="people">
+        @for (r of residents(); track r.id) {
+          <li>
+            <div class="who">
+              <a [routerLink]="personLink(r.person)">{{ r.person.fullName }}</a>
+              <span class="meta">{{ residentTypes[r.residentType] ?? r.residentType }}@if (r.person.mobile) { · {{ r.person.mobile }} }</span>
+            </div>
+            @if (r.isPrimaryContact) { <span class="chip">Contacto principal</span> }
+          </li>
+        }
+      </ul>
+    } @else {
+      <app-empty-state compact icon="family_restroom" title="Sin residentes registrados" />
+    }
+  </div>
+</section>
+
+<app-modal [(open)]="transferOpen" [heading]="form.controls.replaceCurrent.value ? 'Registrar traspaso' : 'Agregar copropietario'" [locked]="saving()">
+  <form id="transfer-form" [formGroup]="form" (ngSubmit)="submitTransfer()" novalidate class="form-grid">
+    @if (transferError()) { <div class="form-alert full" role="alert">{{ transferError() }}</div> }
+
+    <app-form-field label="Nuevo propietario" for="tr-person" full>
+      <app-relation-select formControlName="personId" [source]="personsSource" inputId="tr-person" placeholder="Buscar por nombre o documento" />
+    </app-form-field>
+
+    <label class="check full">
+      <input type="checkbox" formControlName="replaceCurrent" />
+      Reemplaza a los propietarios actuales (venta). Si no, se agrega como copropietario.
+    </label>
+
+    <app-form-field label="Porcentaje de propiedad" for="tr-pct">
+      <input id="tr-pct" class="form-control" type="number" min="0.01" max="100" step="0.01" formControlName="ownershipPercentage" />
+    </app-form-field>
+    <app-form-field label="Fecha de inicio" for="tr-start">
+      <input id="tr-start" class="form-control" type="date" formControlName="startDate" />
+    </app-form-field>
+    <app-form-field label="Número de escritura" for="tr-deed">
+      <input id="tr-deed" class="form-control" formControlName="deedNumber" maxlength="60" />
+    </app-form-field>
+    <app-form-field label="Fecha de escritura" for="tr-deed-date">
+      <input id="tr-deed-date" class="form-control" type="date" formControlName="deedDate" />
+    </app-form-field>
+    <app-form-field label="Notaría" for="tr-notary" full>
+      <input id="tr-notary" class="form-control" formControlName="notary" maxlength="100" />
+    </app-form-field>
+  </form>
+  <ng-container footer>
+    <button type="button" class="btn btn-outline" (click)="transferOpen.set(false)" [disabled]="saving()">Cancelar</button>
+    <button type="submit" form="transfer-form" class="btn btn-primary" [disabled]="saving()">{{ saving() ? 'Guardando…' : 'Guardar' }}</button>
+  </ng-container>
+</app-modal>

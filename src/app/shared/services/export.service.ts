@@ -1,8 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { ComplexContextService } from '../../core/context/complex-context.service';
-import { formatDate, formatPercent, toNumber } from '../format/format';
-import { statusDef } from '../ui/status-badge/status-catalog';
-import { TableColumn, cellValue } from '../ui/data-table/table.models';
+import { toNumber } from '../format/format';
+import { TableColumn, cellValue, formatCell } from '../ui/data-table/table.models';
 import { DownloadService } from './download.service';
 
 /** Escapa un valor para CSV: comillas dobles si trae separador, comillas o saltos de línea. */
@@ -30,12 +29,11 @@ export function toCsv<T>(rows: readonly T[], columns: readonly TableColumn<T>[],
         const n = toNumber(v);
         return n === null ? '' : String(n).replace('.', ',');
       }
-      case 'percent': return formatPercent(v);
-      case 'date': return formatDate(v, 'date', timeZone);
-      case 'datetime': return formatDate(v, 'datetime', timeZone);
-      case 'status': return v ? statusDef(String(v), col.statusDomain).label : '';
-      case 'boolean': return v === true ? 'Sí' : v === false ? 'No' : '';
-      default: return v === null || v === undefined ? '' : neutralizeFormula(String(v));
+      default: {
+        // Mismo texto que en pantalla (fechas, estados, enums traducidos), sin el "—" de vacío.
+        const s = formatCell(row, col, timeZone);
+        return s === '—' ? '' : neutralizeFormula(s);
+      }
     }
   };
   const lines = [

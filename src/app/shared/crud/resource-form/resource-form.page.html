@@ -1,0 +1,42 @@
+<app-page-header [title]="title()" [breadcrumbs]="breadcrumbs()" [backLink]="backLink()" />
+
+@if (loadError()) {
+  <div class="card">
+    <app-empty-state icon="error" tone="danger" title="No se pudo abrir el formulario" [message]="loadError()!">
+      <a class="btn btn-outline" [routerLink]="resource().basePath">Volver al listado</a>
+    </app-empty-state>
+  </div>
+} @else if (!form()) {
+  <div class="card"><app-loading variant="skeleton" [rows]="8" /></div>
+} @else {
+  <form [formGroup]="form()!.group" (ngSubmit)="submit()" novalidate>
+    @if (generalErrors().length) {
+      <div class="form-alert" role="alert" tabindex="-1">
+        @for (m of generalErrors(); track $index) { <p>{{ m }}</p> }
+      </div>
+    }
+
+    @for (section of form()!.visibleSections(); track section.title) {
+      <section class="card">
+        <header class="card-header">
+          <h2>{{ section.title }}</h2>
+          @if (section.description) { <p>{{ section.description }}</p> }
+        </header>
+        <div class="card-body form-grid">
+          @for (f of section.fields; track f.key) {
+            @if (form()!.isVisible(f)) {
+              <app-dynamic-field [field]="f" [control]="control(f)" [required]="form()!.isRequired(f)" [exclude]="exclude(f)" />
+            }
+          }
+        </div>
+      </section>
+    }
+
+    <div class="actions">
+      <a class="btn btn-outline" [routerLink]="backLink()">Cancelar</a>
+      <button type="submit" class="btn btn-primary" [disabled]="saving()">
+        {{ saving() ? 'Guardando…' : isEdit() ? 'Guardar cambios' : 'Crear ' + resource().labels.singular }}
+      </button>
+    </div>
+  </form>
+}

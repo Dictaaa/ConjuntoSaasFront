@@ -1,0 +1,30 @@
+:host { display: block; max-width: 980px; }
+
+form { display: grid; gap: var(--space-5); }
+
+.card-header h2 {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  letter-spacing: 0;
+}
+.card-header p {
+  margin: var(--space-1) 0 0;
+  color: var(--c-muted);
+  font-size: var(--text-sm);
+}
+.form-alert p { margin: 0; }
+
+.actions {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  padding: var(--space-3) 0;
+  background: linear-gradient(to top, var(--c-ivory) 70%, transparent);
+}
+
+@media (max-width: 640px) {
+  .actions .btn { flex: 1; }
+}

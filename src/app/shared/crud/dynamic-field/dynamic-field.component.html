@@ -1,0 +1,41 @@
+@if (field().type === 'boolean') {
+  <label class="check toggle">
+    <input type="checkbox" [formControl]="control()" [attr.id]="id" />
+    <span>{{ field().label }}</span>
+  </label>
+} @else {
+  <label class="label" [attr.for]="id">
+    {{ field().label }}@if (required()) {<span class="req" aria-hidden="true"> *</span>}
+  </label>
+
+  <div class="control" [class.has-suffix]="!!field().suffix">
+    @switch (field().type) {
+      @case ('textarea') {
+        <textarea class="form-control" [formControl]="control()" [attr.id]="id" [attr.maxlength]="field().maxLength ?? null"
+                  [placeholder]="field().placeholder ?? ''" rows="4"></textarea>
+      }
+      @case ('select') {
+        <select class="form-control" [formControl]="control()" [attr.id]="id">
+          <option value="">{{ required() ? 'Selecciona…' : '— Sin definir —' }}</option>
+          @for (o of field().options ?? []; track o.value) { <option [ngValue]="o.value">{{ o.label }}</option> }
+        </select>
+      }
+      @case ('relation') {
+        <app-relation-select [formControl]="control()" [source]="field().relation!" [inputId]="id" [exclude]="exclude()"
+                             [placeholder]="field().placeholder ?? 'Buscar…'" />
+      }
+      @default {
+        <input class="form-control" [type]="inputType()" [formControl]="control()" [attr.id]="id"
+               [attr.inputmode]="inputMode()" [attr.maxlength]="field().maxLength ?? null" [placeholder]="field().placeholder ?? ''"
+               [attr.autocomplete]="field().type === 'email' ? 'email' : field().type === 'tel' ? 'tel' : 'off'" />
+      }
+    }
+    @if (field().suffix) { <span class="suffix" aria-hidden="true">{{ field().suffix }}</span> }
+  </div>
+}
+
+@if (invalid) {
+  <app-form-error [control]="control()" [messages]="field().messages ?? {}" />
+} @else if (field().hint) {
+  <small class="hint">{{ field().hint }}</small>
+}

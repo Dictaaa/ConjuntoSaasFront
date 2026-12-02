@@ -1,0 +1,27 @@
+:host { display: block; }
+
+.filter select {
+  width: auto;
+  min-width: 160px;
+  max-width: 240px;
+}
+
+.row-actions {
+  display: inline-flex;
+  gap: var(--space-1);
+}
+.danger:hover { color: var(--c-danger); }
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .filter { flex: 1 1 45%; }
+  .filter select { width: 100%; max-width: none; }
+}

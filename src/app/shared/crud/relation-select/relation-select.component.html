@@ -1,0 +1,53 @@
+@if (mode() === 'select') {
+  <select class="form-control" [attr.id]="inputId()" [disabled]="disabled() || loading()"
+          (change)="onSelect($any($event.target).value)" (blur)="close()">
+    <option value="" [selected]="!value()">{{ loading() ? 'Cargando…' : emptyLabel() }}</option>
+    @for (o of visibleOptions(); track o.value) {
+      <option [value]="o.value" [selected]="o.value === value()">{{ o.label }}</option>
+    }
+    <!-- Valor actual que no vino en el catálogo (inactivo o fuera de los 100 primeros) -->
+    @if (missingValue()) { <option [value]="value()" selected>(valor actual)</option> }
+  </select>
+} @else {
+  <div class="combo" [class.open]="open()">
+    <span class="material-symbols-outlined icon" aria-hidden="true">search</span>
+    <input
+      type="text"
+      class="form-control"
+      role="combobox"
+      autocomplete="off"
+      [attr.id]="inputId()"
+      [attr.aria-expanded]="open()"
+      [attr.aria-controls]="listId"
+      [attr.aria-activedescendant]="active() >= 0 ? listId + '-' + active() : null"
+      [placeholder]="placeholder()"
+      [value]="term()"
+      [disabled]="disabled()"
+      (input)="onType($any($event.target).value)"
+      (focus)="onFocus()"
+      (keydown)="onKey($event)"
+    />
+    @if (value() && !disabled()) {
+      <button type="button" class="clear" (click)="clear()" aria-label="Quitar selección">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+    }
+    @if (open()) {
+      <ul class="list" role="listbox" [attr.id]="listId">
+        @if (loading()) {
+          <li class="note">Buscando…</li>
+        } @else {
+          @for (o of visibleOptions(); track o.value; let i = $index) {
+            <li role="option" [attr.id]="listId + '-' + i" [class.active]="i === active()" [attr.aria-selected]="o.value === value()"
+                (mousedown)="$event.preventDefault(); pick(o)" (mouseenter)="active.set(i)">
+              <span class="label">{{ o.label }}</span>
+              @if (o.description) { <span class="desc">{{ o.description }}</span> }
+            </li>
+          } @empty {
+            <li class="note">{{ term() ? 'Sin coincidencias' : 'Escribe para buscar' }}</li>
+          }
+        }
+      </ul>
+    }
+  </div>
+}

@@ -3,7 +3,6 @@ import { ChangeDetectionStrategy, Component, TemplateRef, computed, contentChild
 import { Router, RouterLink } from '@angular/router';
 import { ComplexContextService } from '../../../core/context/complex-context.service';
 import { ListStore } from '../../data/list-store';
-import { formatDate, formatMoney, formatNumber, formatPercent } from '../../format/format';
 import { ApiError } from '../../models/api-error';
 import { PageMeta, SortState } from '../../models/pagination';
 import { EmptyStateComponent } from '../empty-state/empty-state.component';
@@ -11,7 +10,7 @@ import { LoadingComponent } from '../loading/loading.component';
 import { PaginatorComponent } from '../paginator/paginator.component';
 import { StatusBadgeComponent } from '../status-badge/status-badge.component';
 import { CellContext, CellTemplateDirective } from './cell-template.directive';
-import { TableColumn, cellValue } from './table.models';
+import { TableColumn, cellValue, formatCell } from './table.models';
 
 /**
  * Tabla de listados con orden y paginación en el backend, estados de carga/vacío/error
@@ -94,16 +93,7 @@ export class DataTableComponent<T = any> {
 
   /** Texto de la celda según el tipo de columna. */
   display(row: T, col: TableColumn<T>): string {
-    const v = cellValue(row, col);
-    switch (col.type) {
-      case 'money': return formatMoney(v) || '—';
-      case 'number': return formatNumber(v) || '—';
-      case 'percent': return formatPercent(v) || '—';
-      case 'date': return formatDate(v, 'date', this.ctx.timezone()) || '—';
-      case 'datetime': return formatDate(v, 'datetime', this.ctx.timezone()) || '—';
-      case 'boolean': return v === true ? 'Sí' : v === false ? 'No' : '—';
-      default: return v === null || v === undefined || v === '' ? '—' : String(v);
-    }
+    return formatCell(row, col, this.ctx.timezone());
   }
 
   align(col: TableColumn<T>): string {
