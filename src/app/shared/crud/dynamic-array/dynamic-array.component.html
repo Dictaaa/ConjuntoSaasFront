@@ -1,0 +1,31 @@
+<div class="head">
+  <span class="label">{{ field().label }}@if (field().minItems) {<span class="req" aria-hidden="true"> *</span>}</span>
+  @if (field().hint) { <small class="hint">{{ field().hint }}</small> }
+</div>
+
+<ol class="rows">
+  @for (row of rows; track row; let i = $index) {
+    <li class="row">
+      <span class="num" aria-hidden="true">{{ i + 1 }}</span>
+      <div class="fields">
+        @for (sub of field().itemFields ?? []; track sub.key) {
+          <app-dynamic-field [field]="sub" [control]="control(row, sub)" [required]="!!sub.required" />
+        }
+      </div>
+      <button type="button" class="btn btn-ghost btn-icon remove" (click)="remove(i)" [disabled]="!canRemove()"
+              [attr.aria-label]="'Quitar fila ' + (i + 1)">
+        <span class="material-symbols-outlined">delete</span>
+      </button>
+    </li>
+  }
+</ol>
+
+<div class="foot">
+  @if (canAdd) {
+    <button type="button" class="btn btn-outline btn-sm" (click)="add()">
+      <span class="material-symbols-outlined" aria-hidden="true">add</span>{{ field().addLabel ?? 'Agregar' }}
+    </button>
+  }
+  @if (summary) { <strong class="summary">{{ summary }}</strong> }
+</div>
+<app-form-error [control]="array()" [force]="array().touched" />

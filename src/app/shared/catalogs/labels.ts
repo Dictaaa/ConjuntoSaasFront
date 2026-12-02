@@ -63,3 +63,79 @@ export const RESIDENT_TYPES: Record<string, string> = {
 
 /** Activo/inactivo como estado traducido (para columnas type 'status'). */
 export const activeStatus = (row: { isActive?: boolean | null }) => (row.isActive === false ? 'inactive' : 'active');
+
+// ---------- Finanzas ----------
+
+export const INVOICE_TYPES: Record<string, string> = {
+  administration: 'Administración',
+  extraordinary: 'Cuota extraordinaria',
+  service: 'Servicio',
+  fine: 'Multa',
+  interest: 'Intereses de mora',
+  agreement: 'Acuerdo de pago',
+  credit_note: 'Nota crédito',
+  other: 'Otro',
+};
+
+export const INVOICE_STATUSES: Record<string, string> = {
+  draft: 'Borrador',
+  issued: 'Emitida',
+  partially_paid: 'Abonada',
+  paid: 'Pagada',
+  overdue: 'Vencida',
+  void: 'Anulada',
+  written_off: 'Castigada',
+  in_agreement: 'En acuerdo de pago',
+};
+
+export const PAYMENT_METHODS: Record<string, string> = {
+  bank_transfer: 'Transferencia',
+  bank_deposit: 'Consignación',
+  cash: 'Efectivo',
+  pse: 'PSE',
+  nequi: 'Nequi',
+  daviplata: 'Daviplata',
+  debit_card: 'Tarjeta débito',
+  credit_card: 'Tarjeta crédito',
+  check: 'Cheque',
+  online_gateway: 'Pasarela en línea',
+  credit_balance: 'Saldo a favor',
+  other: 'Otro',
+};
+
+export const PAYMENT_STATUSES: Record<string, string> = {
+  pending: 'Por confirmar',
+  confirmed: 'Confirmado',
+  rejected: 'Rechazado',
+  reversed: 'Reversado',
+};
+
+export const FEE_CONCEPT_TYPES: Record<string, string> = {
+  ordinary_admin: 'Administración ordinaria',
+  extraordinary: 'Cuota extraordinaria',
+  parking: 'Parqueadero',
+  common_area: 'Zona común',
+  reservation: 'Reserva',
+  fine: 'Multa',
+  late_interest: 'Interés de mora',
+  payment_agreement: 'Acuerdo de pago',
+  utilities: 'Servicios públicos',
+  damage: 'Daños',
+  moving_fee: 'Trasteo',
+  discount: 'Descuento',
+  adjustment: 'Ajuste',
+  other: 'Otro',
+};
+
+export const CALCULATION_METHODS: Record<string, string> = {
+  fixed: 'Valor fijo',
+  by_coefficient: 'Por coeficiente de copropiedad',
+  by_area: 'Por área privada (m²)',
+  by_unit_kind: 'Por tipo de inmueble',
+  manual: 'Manual',
+};
+
+export const MONTHS: Record<string, string> = {
+  1: 'Enero', 2: 'Febrero', 3: 'Marzo', 4: 'Abril', 5: 'Mayo', 6: 'Junio',
+  7: 'Julio', 8: 'Agosto', 9: 'Septiembre', 10: 'Octubre', 11: 'Noviembre', 12: 'Diciembre',
+};

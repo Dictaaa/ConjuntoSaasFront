@@ -1,0 +1,49 @@
+<app-page-header [title]="settings().title" [subtitle]="settings().subtitle" />
+<app-resource-tabs [tabs]="settings().tabs ?? []" />
+
+@if (error()) {
+  <div class="card">
+    <app-empty-state icon="error" tone="danger" title="No disponible" [message]="error()!">
+      <button type="button" class="btn btn-outline" (click)="error.set(null); load()">Reintentar</button>
+    </app-empty-state>
+  </div>
+} @else if (!form()) {
+  <div class="card"><app-loading variant="skeleton" [rows]="8" /></div>
+} @else {
+  <form [formGroup]="form()!.group" (ngSubmit)="save()" novalidate>
+    @if (!canEdit()) {
+      <p class="form-alert" role="status">Estás viendo la configuración en modo de solo lectura.</p>
+    }
+    @if (generalErrors().length) {
+      <div class="form-alert" role="alert">
+        @for (m of generalErrors(); track $index) { <p>{{ m }}</p> }
+      </div>
+    }
+    @for (section of form()!.visibleSections(); track section.title) {
+      <section class="card">
+        <header class="card-header">
+          <h2>{{ section.title }}</h2>
+          @if (section.description) { <p>{{ section.description }}</p> }
+        </header>
+        <div class="card-body form-grid">
+          @for (f of section.fields; track f.key) {
+            @if (form()!.isVisible(f)) {
+              @if (f.type === 'array') {
+                <app-dynamic-array [field]="f" [array]="form()!.array(f)" />
+              } @else {
+                <app-dynamic-field [field]="f" [control]="control(f)" [required]="form()!.isRequired(f)" />
+              }
+            }
+          }
+        </div>
+      </section>
+    }
+    @if (canEdit()) {
+      <div class="actions">
+        <button type="submit" class="btn btn-primary" [disabled]="saving() || !form()!.group.dirty">
+          {{ saving() ? 'Guardando…' : 'Guardar cambios' }}
+        </button>
+      </div>
+    }
+  </form>
+}

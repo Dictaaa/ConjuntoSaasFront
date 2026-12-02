@@ -11,12 +11,13 @@
 } @else {
   <app-page-header [title]="resource().title(row())" [subtitle]="resource().subtitle?.(row())" [breadcrumbs]="breadcrumbs()"
                    [backLink]="resource().basePath">
-    @if (access.canDelete()) {
+    <app-resource-actions [resource]="resource()" scope="row" [row]="row()" (done)="load()" />
+    @if (access.canDelete(row())) {
       <button type="button" class="btn btn-outline danger" (click)="remove()" [disabled]="deleting()">
         <span class="material-symbols-outlined" aria-hidden="true">delete</span>Eliminar
       </button>
     }
-    @if (access.canUpdate()) {
+    @if (access.canUpdate(row())) {
       <a class="btn btn-primary" [routerLink]="[resource().basePath, row().id, 'editar']">
         <span class="material-symbols-outlined" aria-hidden="true">edit</span>Editar
       </a>
@@ -48,11 +49,48 @@
           </dl>
         </section>
       }
+
+      @for (t of resource().detailTables ?? []; track t.title) {
+        <section class="card">
+          <h2 class="card-header">{{ t.title }}</h2>
+          @if (t.rows(row())?.length) {
+            <div class="table-container">
+              <table class="table">
+                <thead>
+                  <tr>@for (c of t.columns; track c.key) { <th [class.end]="isNumeric(c)">{{ c.header }}</th> }</tr>
+                </thead>
+                <tbody>
+                  @for (r of t.rows(row()); track $index) {
+                    <tr>
+                      @for (c of t.columns; track c.key) {
+                        <td [class.end]="isNumeric(c)">
+                          @if (c.type === 'status') { <app-status-badge [status]="$any(cell(r, c, true))" [domain]="c.statusDomain" /> }
+                          @else if (c.link?.(r)) { <a class="cell-link" [routerLink]="c.link!(r)">{{ cell(r, c) }}</a> }
+                          @else { {{ cell(r, c) }} }
+                        </td>
+                      }
+                    </tr>
+                  }
+                </tbody>
+                @if (t.footer) {
+                  <tfoot>
+                    @for (f of t.footer(row()); track f.label) {
+                      <tr><td [attr.colspan]="t.columns.length - 1" class="end">{{ f.label }}</td><td class="end">{{ f.value }}</td></tr>
+                    }
+                  </tfoot>
+                }
+              </table>
+            </div>
+          } @else {
+            <p class="card-body muted">{{ t.emptyMessage ?? 'Sin registros.' }}</p>
+          }
+        </section>
+      }
     </div>
 
-    @if (resource().detailPanels?.length) {
+    @if (panels().length) {
       <div class="panels">
-        @for (panel of resource().detailPanels; track $index) {
+        @for (panel of panels(); track $index) {
           <ng-container *ngComponentOutlet="panel; inputs: panelInputs()" />
         }
       </div>

@@ -36,7 +36,9 @@ export type FieldType =
   | 'number' | 'decimal'
   | 'date'
   | 'select' | 'relation'
-  | 'boolean';
+  | 'boolean'
+  /** Lista repetible de sub-campos (ej. ítems de una factura). Valor: arreglo de objetos. */
+  | 'array';
 
 /** Valores actuales del formulario, para reglas que dependen de otros campos. */
 export type FormValues = Record<string, any>;
@@ -70,6 +72,17 @@ export interface FieldDef {
   full?: boolean;
   /** Mensajes propios por error: { pattern: 'Solo números' }. */
   messages?: Record<string, string>;
+  /** Solo se muestra (y envía) si el usuario tiene este permiso (ej. autoConfirm → payments.confirm). */
+  permission?: string;
+
+  // type 'array'
+  itemFields?: FieldDef[];
+  minItems?: number;
+  maxItems?: number;
+  /** Texto del botón para agregar una fila. */
+  addLabel?: string;
+  /** Resumen bajo la lista (ej. total de la factura). */
+  summary?: (items: FormValues[]) => string;
 }
 
 export interface FormSection {
@@ -91,6 +104,68 @@ export interface FilterDef {
 export interface DetailSection<T = any> {
   title: string;
   fields: TableColumn<T>[];
+}
+
+/** Tabla de registros hijos en el detalle (ítems de factura, imputaciones de un pago). */
+export interface DetailTable<T = any> {
+  title: string;
+  rows: (row: T) => any[] | null | undefined;
+  columns: TableColumn<any>[];
+  emptyMessage?: string;
+  /** Fila resumen al pie (ej. totales). */
+  footer?: (row: T) => { label: string; value: string }[];
+}
+
+/** Petición HTTP que dispara una acción. */
+export interface ActionRequest {
+  method: 'get' | 'post' | 'patch' | 'delete';
+  path: string;
+  body?: unknown;
+}
+
+/** Resultado para mostrar en un modal tras una acción (resúmenes de procesos masivos). */
+export interface ActionResult {
+  title: string;
+  lines: string[];
+  /** Advertencias o detalles (se listan aparte). */
+  warnings?: string[];
+  /** Tabla simple de resultados (ej. valor por inmueble en la vista previa de una tarifa). */
+  items?: { label: string; value: string }[];
+}
+
+/**
+ * Acción declarativa sobre un registro ('row', en el detalle) o sobre el recurso ('list', en el listado):
+ * emitir/anular factura, confirmar/reversar pago, facturación masiva… Puede pedir confirmación
+ * o un formulario corto (motivo, periodo) antes de llamar al backend.
+ */
+export interface ResourceAction<T = any> {
+  key: string;
+  label: string;
+  icon?: string;
+  scope: 'row' | 'list';
+  permission: string | string[];
+  /** Solo para algunas filas (ej. "Emitir" solo en borrador). */
+  visible?: (row: T) => boolean;
+  tone?: 'primary' | 'danger' | 'default';
+  /** Pregunta antes de ejecutar (si no hay formulario). */
+  confirm?: (row: T) => { title: string; message?: string; confirmLabel?: string };
+  /** Formulario en un modal (ej. motivo de anulación). */
+  form?: FormSection[];
+  /** Título del modal del formulario. */
+  formTitle?: string;
+  submitLabel?: string;
+  /** Escribe en el backend (se oculta en modo solo lectura). Por defecto sí. */
+  writes?: boolean;
+  request: (row: T, body: Record<string, unknown>) => ActionRequest;
+  successMessage?: (result: any, row: T) => string;
+  /** Si se define, muestra el resultado en un modal en lugar de solo un aviso. */
+  result?: (result: any, row: T) => ActionResult;
+}
+
+export interface DetailPanelDef {
+  component: Type<unknown>;
+  /** Solo se muestra con este permiso (con varios basta uno). */
+  permission?: string | string[];
 }
 
 /** Panel propio del detalle (relaciones, acciones especiales). Recibe la fila y puede pedir recargarla. */
@@ -124,6 +199,8 @@ export interface ResourceConfig<T = any> {
   endpoint: string;
   /** Módulo de permisos: 'units' → units.view, units.create, units.update, units.delete. */
   permission: string;
+  /** Permisos distintos al patrón <permission>.<acción> (ej. tasas de usura: escritura solo plataforma). */
+  permissions?: Partial<Record<CrudAction, string>>;
   /** Funcionalidad del plan requerida (si aplica). */
   feature?: FeatureKey;
   labels: ResourceLabels;
@@ -138,12 +215,25 @@ export interface ResourceConfig<T = any> {
   filters?: FilterDef[];
   defaultSort?: SortState;
   searchPlaceholder?: string;
+  /** false = el endpoint no admite búsqueda (se oculta el buscador). */
+  searchable?: boolean;
   emptyMessage?: string;
   /** Nombre del CSV exportado (sin extensión). */
   exportName?: string;
+  /** Link de cada fila. Por defecto el detalle; null = filas sin link (reportes). */
+  rowLink?: ((row: T) => string | unknown[]) | null;
+  /** Acciones del recurso (scope 'list') y de cada registro (scope 'row'). */
+  actions?: ResourceAction<T>[];
 
   // Formulario
+  /** Formulario de creación (y de edición si no hay editForm). Vacío = no se puede crear. */
   form: FormSection[];
+  /** Formulario de edición cuando el backend acepta otros campos al editar (ej. factura: solo vencimiento y notas). */
+  editForm?: FormSection[];
+  /** false = no se crea desde el front (ej. pagos solo por recibo, reportes). */
+  creatable?: boolean;
+  /** Se puede editar este registro (ej. facturas solo en borrador). false = nunca. */
+  editable?: boolean | ((row: T) => boolean);
 
   // Detalle
   /** Título del registro (detalle, confirmaciones, migas). */
@@ -152,13 +242,21 @@ export interface ResourceConfig<T = any> {
   /** Estado que se muestra junto al título. */
   status?: (row: T) => string | null | undefined;
   detail?: DetailSection<T>[];
+  /** Tablas de registros hijos en el detalle. */
+  detailTables?: DetailTable<T>[];
   /** Componentes extra del detalle: reciben DetailPanelInputs como inputs. */
-  detailPanels?: Type<unknown>[];
-  /** Permitir eliminar (por defecto sí, si tiene el permiso). */
-  deletable?: boolean;
+  detailPanels?: (Type<unknown> | DetailPanelDef)[];
+  /** Permitir eliminar (por defecto sí, si tiene el permiso). Puede depender del registro. */
+  deletable?: boolean | ((row: T) => boolean);
 }
 
-export const permissionOf = (r: ResourceConfig, action: 'view' | 'create' | 'update' | 'delete') => `${r.permission}.${action}`;
+export type CrudAction = 'view' | 'create' | 'update' | 'delete';
+
+export const permissionOf = (r: ResourceConfig, action: CrudAction) => r.permissions?.[action] ?? `${r.permission}.${action}`;
+
+/** Evalúa una bandera que puede ser booleana o depender del registro. */
+export const flag = <T>(v: boolean | ((row: T) => boolean) | undefined, row: T | null, fallback = true): boolean =>
+  v === undefined ? fallback : typeof v === 'function' ? (row ? v(row) : true) : v;
 
 /** Convierte un diccionario de etiquetas en opciones de select: { CC: 'Cédula' } → [{ value: 'CC', label: 'Cédula' }]. */
 export const optionsOf = (labels: Record<string, string>): FieldOption[] =>

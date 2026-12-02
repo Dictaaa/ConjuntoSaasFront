@@ -1,0 +1,62 @@
+@for (a of actions(); track a.key) {
+  <button type="button" class="btn" [class.btn-primary]="a.tone === 'primary'" [class.btn-outline]="a.tone !== 'primary'"
+          [class.danger]="a.tone === 'danger'" [disabled]="!!running()" (click)="run(a)">
+    @if (a.icon) { <span class="material-symbols-outlined" aria-hidden="true">{{ a.icon }}</span> }
+    {{ running() === a.key ? 'Procesando…' : a.label }}
+  </button>
+}
+
+<app-modal [(open)]="formOpen" [heading]="current()?.formTitle ?? current()?.label" [locked]="!!running()" size="md">
+  @if (form(); as df) {
+    <form id="action-form" [formGroup]="df.group" (ngSubmit)="submitForm()" novalidate class="form-grid">
+      @if (formError()) { <div class="form-alert full" role="alert">{{ formError() }}</div> }
+      @for (section of df.visibleSections(); track section.title) {
+        @if (section.description) { <p class="desc full">{{ section.description }}</p> }
+        @for (f of section.fields; track f.key) {
+          @if (df.isVisible(f)) {
+            @if (f.type === 'array') {
+              <app-dynamic-array [field]="f" [array]="df.array(f)" />
+            } @else {
+              <app-dynamic-field [field]="f" [control]="control(f)" [required]="df.isRequired(f)" />
+            }
+          }
+        }
+      }
+    </form>
+  }
+  <ng-container footer>
+    <button type="button" class="btn btn-outline" (click)="formOpen.set(false)" [disabled]="!!running()">Cancelar</button>
+    <button type="submit" form="action-form" class="btn" [class.btn-danger]="current()?.tone === 'danger'"
+            [class.btn-primary]="current()?.tone !== 'danger'" [disabled]="!!running()">
+      {{ running() ? 'Procesando…' : current()?.submitLabel ?? current()?.label }}
+    </button>
+  </ng-container>
+</app-modal>
+
+<app-modal [(open)]="resultOpen" [heading]="result()?.title" size="md">
+  @if (result(); as r) {
+    <ul class="lines">
+      @for (l of r.lines; track $index) { <li>{{ l }}</li> }
+    </ul>
+    @if (r.items?.length) {
+      <div class="items">
+        <table class="table">
+          <tbody>
+            @for (it of r.items; track $index) { <tr><td>{{ it.label }}</td><td class="end">{{ it.value }}</td></tr> }
+          </tbody>
+        </table>
+      </div>
+    }
+    @if (r.warnings?.length) {
+      <div class="warnings">
+        <strong>Advertencias ({{ r.warnings!.length }})</strong>
+        <ul>
+          @for (w of r.warnings; track $index) { <li>{{ w }}</li> }
+        </ul>
+      </div>
+    }
+  }
+  <ng-container footer>
+    <button type="button" class="btn btn-primary" (click)="resultOpen.set(false)">Entendido</button>
+  </ng-container>
+</app-modal>

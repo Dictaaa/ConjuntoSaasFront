@@ -1,0 +1,96 @@
+@if (error()) {
+  <section class="card">
+    <app-empty-state icon="error" tone="danger" title="No se pudo cargar el estado de cuenta" compact>
+      <button type="button" class="btn btn-outline btn-sm" (click)="load()">Reintentar</button>
+    </app-empty-state>
+  </section>
+} @else if (!data()) {
+  <section class="card"><app-loading variant="skeleton" [rows]="compact() ? 3 : 6" /></section>
+} @else {
+  @if (compact()) {
+    <section class="card">
+      <header class="card-header head">
+        <h2>Estado de cuenta</h2>
+        <div class="head-actions">
+          @if (canPay()) {
+            <a class="btn btn-ghost btn-sm" [routerLink]="[base, 'pagos', 'nuevo']" [queryParams]="{ unitId: unitId() }">Registrar pago</a>
+          }
+          <a class="btn btn-outline btn-sm" [routerLink]="[base, 'estado-cuenta', unitId()]">Ver completo</a>
+        </div>
+      </header>
+      <div class="card-body summary">
+        <div><span>Saldo total</span><strong>{{ data()!.receivable?.total_balance ?? 0 | cop }}</strong></div>
+        <div [class.danger]="overdue() > 0"><span>Vencido</span><strong>{{ overdue() | cop }}</strong></div>
+        <div><span>Saldo a favor</span><strong>{{ credit() | cop }}</strong></div>
+        <div><span>Facturas abiertas</span><strong>{{ data()!.openInvoices.length }}</strong></div>
+      </div>
+    </section>
+  } @else {
+    <div class="stats">
+      <app-stat-card label="Saldo total" icon="account_balance_wallet" [value]="(data()!.receivable?.total_balance ?? 0) | cop" />
+      <app-stat-card
+        label="Vencido"
+        icon="warning"
+        [tone]="overdue() > 0 ? 'danger' : 'success'"
+        [value]="overdue() | cop"
+        [hint]="data()!.receivable?.oldest_overdue_date ? 'Desde ' + (data()!.receivable!.oldest_overdue_date | dateTime) : null"
+      />
+      <app-stat-card label="Por vencer" icon="schedule" [value]="(data()!.receivable?.current_balance ?? 0) | cop" />
+      <app-stat-card label="Saldo a favor" icon="savings" [tone]="credit() > 0 ? 'info' : 'neutral'" [value]="credit() | cop" />
+    </div>
+
+    <section class="card">
+      <header class="card-header"><h2>Facturas abiertas</h2></header>
+      @if (data()!.openInvoices.length) {
+        <div class="table-container">
+          <table class="table">
+            <thead>
+              <tr><th>Número</th><th>Tipo</th><th>Vence</th><th>Estado</th><th class="end">Total</th><th class="end">Saldo</th></tr>
+            </thead>
+            <tbody>
+              @for (i of data()!.openInvoices; track i.id) {
+                <tr>
+                  <td>
+                    @if (canSeeInvoices()) { <a [routerLink]="[base, 'facturas', i.id]">{{ i.invoiceNumber }}</a> } @else { {{ i.invoiceNumber }} }
+                  </td>
+                  <td>{{ invoiceTypes[i.invoiceType] ?? i.invoiceType }}</td>
+                  <td>{{ i.dueDate | dateTime }}</td>
+                  <td><app-status-badge [status]="i.status" domain="invoice" /></td>
+                  <td class="end">{{ i.total | cop }}</td>
+                  <td class="end">{{ i.balance | cop }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <app-empty-state icon="task_alt" title="Al día" message="El inmueble no tiene facturas pendientes." compact />
+      }
+    </section>
+
+    <section class="card">
+      <header class="card-header"><h2>Últimos pagos</h2></header>
+      @if (data()!.recentPayments.length) {
+        <div class="table-container">
+          <table class="table">
+            <thead><tr><th>Recibo</th><th>Fecha</th><th>Medio</th><th class="end">Valor</th></tr></thead>
+            <tbody>
+              @for (p of data()!.recentPayments; track p.id) {
+                <tr>
+                  <td>
+                    @if (canSeePayments()) { <a [routerLink]="[base, 'pagos', p.id]">{{ p.receiptNumber }}</a> } @else { {{ p.receiptNumber }} }
+                  </td>
+                  <td>{{ p.paymentDate | dateTime }}</td>
+                  <td>{{ methods[p.paymentMethod] ?? p.paymentMethod }}</td>
+                  <td class="end">{{ p.amount | cop }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <app-empty-state icon="payments" title="Sin pagos confirmados" compact />
+      }
+    </section>
+  }
+}

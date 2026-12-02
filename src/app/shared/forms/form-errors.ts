@@ -15,6 +15,8 @@ export const DEFAULT_ERROR_MESSAGES: Record<string, Message> = {
   pattern: 'El formato no es válido',
   strongPassword: 'Mínimo 10 caracteres, con mayúsculas, minúsculas y números',
   mismatch: 'Los valores no coinciden',
+  minItems: (e) => (e.min === 1 ? 'Agrega al menos una fila' : `Agrega al menos ${e.min} filas`),
+  maxItems: (e) => `Máximo ${e.max} filas`,
   // Error que viene del backend (applyServerErrors): el mensaje va en el propio error.
   server: (e) => String(e),
 };

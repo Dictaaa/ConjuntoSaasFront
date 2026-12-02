@@ -1,0 +1,37 @@
+<app-page-header title="Finanzas" subtitle="Facturación, recaudo y cartera del conjunto">
+  <app-resource-actions [resource]="invoices" scope="list" (done)="ngOnInit()" />
+  @if (canRegisterPayment()) {
+    <a class="btn btn-primary" [routerLink]="[base, 'pagos', 'nuevo']">Registrar pago</a>
+  }
+</app-page-header>
+<app-resource-tabs [tabs]="tabs" />
+
+<div class="stats">
+  @if (canReceivables()) {
+    <app-stat-card label="Cartera total" icon="account_balance_wallet" [value]="money(totalBalance())" [loading]="receivables() === null" [link]="[base, 'cartera']" />
+    <app-stat-card
+      label="Cartera vencida"
+      icon="warning"
+      [tone]="(overdueBalance() ?? 0) > 0 ? 'danger' : 'success'"
+      [value]="money(overdueBalance())"
+      [hint]="unitsInArrears() !== null ? unitsInArrears() + ' inmuebles en mora' : null"
+      [loading]="receivables() === null"
+      [link]="[base, 'cartera']"
+    />
+    <app-stat-card label="Mora de más de 90 días" icon="hourglass_bottom" [tone]="(over90() ?? 0) > 0 ? 'warning' : 'neutral'" [value]="money(over90())" [loading]="receivables() === null" />
+  }
+  @if (canPayments()) {
+    <app-stat-card
+      label="Pagos por confirmar"
+      icon="pending_actions"
+      [tone]="(pendingPayments() ?? 0) > 0 ? 'warning' : 'neutral'"
+      [value]="pendingPayments()"
+      [loading]="pendingPayments() === null"
+      [link]="[base, 'pagos']"
+    />
+  }
+  @if (canInvoices()) {
+    <app-stat-card label="Borradores por emitir" icon="edit_note" [value]="draftInvoices()" [loading]="draftInvoices() === null" [link]="[base, 'facturas']" />
+    <app-stat-card label="Facturas vencidas" icon="event_busy" [tone]="(overdueInvoices() ?? 0) > 0 ? 'danger' : 'neutral'" [value]="overdueInvoices()" [loading]="overdueInvoices() === null" [link]="[base, 'facturas']" />
+  }
+</div>

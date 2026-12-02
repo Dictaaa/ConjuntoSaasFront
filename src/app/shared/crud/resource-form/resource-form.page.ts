@@ -1,6 +1,6 @@
 import { Component, DestroyRef, OnInit, computed, inject, input, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ApiService } from '../../../core/http/api.service';
 import { ToastService } from '../../../core/notifications/toast.service';
 import { applyServerErrors } from '../../forms/form-errors';
@@ -8,17 +8,19 @@ import { isApiError } from '../../models/api-error';
 import { EmptyStateComponent } from '../../ui/empty-state/empty-state.component';
 import { LoadingComponent } from '../../ui/loading/loading.component';
 import { PageHeaderComponent } from '../../ui/page-header/page-header.component';
+import { PermissionsService } from '../../../core/context/permissions.service';
+import { DynamicArrayComponent } from '../dynamic-array/dynamic-array.component';
 import { DynamicFieldComponent } from '../dynamic-field/dynamic-field.component';
 import { DynamicForm } from '../dynamic-form';
 import { LookupService } from '../lookup.service';
 import { HasPendingChanges } from '../resource-routes';
-import { FieldDef, ResourceConfig } from '../resource.models';
+import { FieldDef, ResourceConfig, flag } from '../resource.models';
 
 /** Formulario genérico de creación (sin id) o edición (con id) a partir de ResourceConfig.form. */
 @Component({
   selector: 'app-resource-form-page',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink, PageHeaderComponent, DynamicFieldComponent, LoadingComponent, EmptyStateComponent],
+  imports: [ReactiveFormsModule, RouterLink, PageHeaderComponent, DynamicFieldComponent, DynamicArrayComponent, LoadingComponent, EmptyStateComponent],
   templateUrl: './resource-form.page.html',
   styleUrl: './resource-form.page.scss',
 })
@@ -28,6 +30,9 @@ export class ResourceFormPage implements OnInit, HasPendingChanges {
   private readonly toast = inject(ToastService);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly perms = inject(PermissionsService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly formOpts = { can: (p: string) => this.perms.can(p) };
 
   readonly resource = input.required<ResourceConfig>();
   /** Parámetro :id de la ruta (ausente al crear). */
@@ -60,16 +65,35 @@ export class ResourceFormPage implements OnInit, HasPendingChanges {
   ngOnInit(): void {
     const r = this.resource();
     if (!this.isEdit()) {
-      this.form.set(new DynamicForm(r.form, 'create', null, this.destroyRef));
+      this.form.set(new DynamicForm(r.form, 'create', this.prefill(r), this.destroyRef, this.formOpts));
       return;
     }
     this.api.get<any>(`${r.endpoint}/${this.id()}`).subscribe({
       next: (row) => {
         this.row.set(row);
-        this.form.set(new DynamicForm(r.form, 'edit', row, this.destroyRef));
+        // Ej. una factura emitida ya no se edita: se informa en lugar de mostrar un formulario que el backend rechazaría.
+        if (!flag(r.editable, row)) {
+          this.loadError.set(`Este registro ya no se puede editar en su estado actual.`);
+          return;
+        }
+        this.form.set(new DynamicForm(r.editForm ?? r.form, 'edit', row, this.destroyRef, this.formOpts));
       },
       error: (e) => this.loadError.set(isApiError(e) && e.status === 404 ? 'No encontramos este registro. Puede que haya sido eliminado.' : 'No se pudo cargar la información.'),
     });
+  }
+
+  /**
+   * Valores iniciales al crear: los default de cada campo, sobrescritos por query params con el mismo
+   * nombre (ej. /admin/finanzas/pagos/nuevo?unitId=… desde el estado de cuenta).
+   */
+  private prefill(r: ResourceConfig): Record<string, unknown> {
+    const qp = this.route.snapshot?.queryParamMap;
+    const out: Record<string, unknown> = {};
+    for (const f of r.form.flatMap((s) => s.fields)) {
+      const fromUrl = f.type !== 'array' ? qp?.get(f.key) : null;
+      out[f.key] = fromUrl ?? f.default;
+    }
+    return out;
   }
 
   control(f: FieldDef): FormControl {

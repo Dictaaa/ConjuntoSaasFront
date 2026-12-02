@@ -13,14 +13,15 @@ import { PageHeaderComponent } from '../../ui/page-header/page-header.component'
 import { StatusBadgeComponent } from '../../ui/status-badge/status-badge.component';
 import { LookupService } from '../lookup.service';
 import { injectResourceAccess } from '../resource-access';
-import { DetailSection, FieldDef, ResourceConfig } from '../resource.models';
+import { ResourceActionsComponent } from '../resource-actions/resource-actions.component';
+import { DetailPanelDef, DetailSection, FieldDef, ResourceConfig } from '../resource.models';
 
 /** Si el recurso no define `detail`, se arma a partir de las secciones del formulario. */
 function detailFromForm(r: ResourceConfig): DetailSection[] {
   return r.form.map((s) => ({
     title: s.title,
     fields: s.fields
-      .filter((f) => f.type !== 'relation')
+      .filter((f) => f.type !== 'relation' && f.type !== 'array')
       .map((f: FieldDef): TableColumn => ({
         key: f.key,
         header: f.label,
@@ -35,7 +36,7 @@ function detailFromForm(r: ResourceConfig): DetailSection[] {
 @Component({
   selector: 'app-resource-detail-page',
   standalone: true,
-  imports: [NgComponentOutlet, RouterLink, PageHeaderComponent, StatusBadgeComponent, LoadingComponent, EmptyStateComponent],
+  imports: [NgComponentOutlet, RouterLink, PageHeaderComponent, StatusBadgeComponent, LoadingComponent, EmptyStateComponent, ResourceActionsComponent],
   templateUrl: './resource-detail.page.html',
   styleUrl: './resource-detail.page.scss',
 })
@@ -56,6 +57,13 @@ export class ResourceDetailPage {
   readonly deleting = signal(false);
 
   readonly sections = computed(() => this.resource().detail ?? detailFromForm(this.resource()));
+  /** Paneles propios permitidos para este usuario. */
+  readonly panels = computed(() =>
+    (this.resource().detailPanels ?? [])
+      .map((p): DetailPanelDef => ('component' in p ? p : { component: p }))
+      .filter((p) => this.access.allowed(p.permission))
+      .map((p) => p.component),
+  );
   readonly breadcrumbs = computed(() => {
     const r = this.resource();
     return [{ label: r.labels.plural, link: r.basePath }, { label: this.row() ? r.title(this.row()) : '…' }];
@@ -77,6 +85,15 @@ export class ResourceDetailPage {
       next: (row) => { this.row.set(row); this.error.set(null); },
       error: (e) => this.error.set(isApiError(e) && e.status === 404 ? 'No encontramos este registro. Puede que haya sido eliminado.' : 'No se pudo cargar la información.'),
     });
+  }
+
+  /** Celda de una tabla hija (raw = valor sin formato, para estados). */
+  cell(r: unknown, col: TableColumn, raw = false): unknown {
+    return raw ? cellValue(r, col) : formatCell(r, col, this.ctx.timezone());
+  }
+
+  isNumeric(col: TableColumn): boolean {
+    return col.type === 'money' || col.type === 'number' || col.type === 'percent' || col.align === 'end';
   }
 
   raw(col: TableColumn): unknown {

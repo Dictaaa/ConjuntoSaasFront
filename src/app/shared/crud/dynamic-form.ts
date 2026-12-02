@@ -1,5 +1,5 @@
 import { DestroyRef } from '@angular/core';
-import { AbstractControl, FormControl, FormGroup, ValidatorFn, Validators } from '@angular/forms';
+import { AbstractControl, FormArray, FormControl, FormGroup, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
 import { FieldDef, FormSection, FormValues } from './resource.models';
 
 export type FormMode = 'create' | 'edit';
@@ -22,6 +22,32 @@ function validatorsFor(f: FieldDef, required: boolean): ValidatorFn[] {
   return v;
 }
 
+/** Mínimo/máximo de filas de una lista repetible. */
+const itemsCount = (min?: number, max?: number): ValidatorFn => (c: AbstractControl): ValidationErrors | null => {
+  const n = (c as FormArray).length;
+  if (min && n < min) return { minItems: { min } };
+  if (max && n > max) return { maxItems: { max } };
+  return null;
+};
+
+/** Grupo de una fila de una lista repetible. */
+export function buildItem(f: FieldDef, raw?: Record<string, unknown> | null): FormGroup {
+  const controls: Record<string, AbstractControl> = {};
+  for (const sub of f.itemFields ?? []) {
+    controls[sub.key] = new FormControl(toControlValue(sub, raw ? raw[sub.key] : sub.default), validatorsFor(sub, !!sub.required));
+  }
+  return new FormGroup(controls);
+}
+
+function buildControl(f: FieldDef, raw: unknown): AbstractControl {
+  if (f.type === 'array') {
+    const rows = Array.isArray(raw) ? raw : [];
+    const items = rows.length ? rows.map((r) => buildItem(f, r)) : Array.from({ length: f.minItems ?? 0 }, () => buildItem(f));
+    return new FormArray(items, itemsCount(f.minItems, f.maxItems));
+  }
+  return new FormControl(toControlValue(f, raw), validatorsFor(f, !!f.required));
+}
+
 /** Valor del backend → valor del control. */
 function toControlValue(f: FieldDef, raw: unknown): unknown {
   if (raw === undefined || raw === null) return f.type === 'boolean' ? false : '';
@@ -32,6 +58,16 @@ function toControlValue(f: FieldDef, raw: unknown): unknown {
 
 /** Valor del control → valor para el backend ('' → null, números como número). */
 function toPayloadValue(f: FieldDef, v: unknown): unknown {
+  if (f.type === 'array') {
+    return (v as Record<string, unknown>[]).map((item) => {
+      const out: Record<string, unknown> = {};
+      for (const sub of f.itemFields ?? []) {
+        const pv = toPayloadValue(sub, item[sub.key]);
+        if (pv !== null) out[sub.key] = pv;
+      }
+      return out;
+    });
+  }
   if (f.type === 'boolean') return !!v;
   if (v === '' || v === undefined || v === null) return null;
   if (NUMERIC.has(f.type)) {
@@ -49,17 +85,24 @@ export const isLocked = (f: FieldDef, mode: FormMode) => mode === 'edit' && !!f.
  * los campos con visibleWhen se habilitan/deshabilitan (un control deshabilitado no se valida
  * ni se envía) y los requiredWhen ganan o pierden el Validators.required.
  */
+export interface DynamicFormOptions {
+  /** Para campos con `permission`: sin el permiso el campo no se muestra ni se envía. */
+  can?: (permission: string) => boolean;
+}
+
 export class DynamicForm {
   readonly group: FormGroup;
   readonly fields: FieldDef[];
   private readonly visible = new Map<string, boolean>();
+  private readonly can: (permission: string) => boolean;
 
-  constructor(readonly sections: FormSection[], readonly mode: FormMode, initial: Record<string, unknown> | null, destroyRef?: DestroyRef) {
+  constructor(readonly sections: FormSection[], readonly mode: FormMode, initial: Record<string, unknown> | null, destroyRef?: DestroyRef, opts: DynamicFormOptions = {}) {
+    this.can = opts.can ?? (() => true);
     this.fields = allFields(sections);
     const controls: Record<string, AbstractControl> = {};
     for (const f of this.fields) {
       const raw = initial ? initial[f.key] : f.default;
-      controls[f.key] = new FormControl(toControlValue(f, raw), validatorsFor(f, !!f.required));
+      controls[f.key] = buildControl(f, raw);
       if (isLocked(f, mode)) controls[f.key].disable({ emitEvent: false });
     }
     this.group = new FormGroup(controls);
@@ -71,6 +114,10 @@ export class DynamicForm {
   /** Valores actuales incluyendo deshabilitados (para evaluar reglas). */
   values(): FormValues {
     return this.group.getRawValue();
+  }
+
+  array(f: FieldDef): FormArray<FormGroup> {
+    return this.group.get(f.key) as FormArray<FormGroup>;
   }
 
   isVisible(f: FieldDef): boolean {
@@ -108,7 +155,7 @@ export class DynamicForm {
     const values = this.values();
     for (const f of this.fields) {
       const c = this.group.get(f.key)!;
-      const show = f.visibleWhen ? f.visibleWhen(values) : true;
+      const show = (!f.permission || this.can(f.permission)) && (f.visibleWhen ? f.visibleWhen(values) : true);
       this.visible.set(f.key, show);
       const shouldEnable = show && !isLocked(f, this.mode);
       if (shouldEnable && c.disabled) c.enable({ emitEvent: false });

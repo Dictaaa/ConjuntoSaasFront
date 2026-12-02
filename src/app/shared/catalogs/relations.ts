@@ -22,3 +22,10 @@ export const UNITS_SOURCE: RelationSource = {
   description: (u) => u.building?.name ?? null,
   mode: 'search',
 };
+
+export const FEE_CONCEPTS_SOURCE: RelationSource = {
+  endpoint: '/fee-concepts',
+  label: (c) => `${c.code} · ${c.name}`,
+  params: { isActive: true },
+  mode: 'select',
+};

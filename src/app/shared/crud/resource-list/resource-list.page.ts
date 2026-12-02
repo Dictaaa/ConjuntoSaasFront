@@ -15,6 +15,7 @@ import { PageHeaderComponent } from '../../ui/page-header/page-header.component'
 import { SearchBarComponent } from '../../ui/search-bar/search-bar.component';
 import { LookupService } from '../lookup.service';
 import { injectResourceAccess } from '../resource-access';
+import { ResourceActionsComponent } from '../resource-actions/resource-actions.component';
 import { ResourceTabsComponent } from '../resource-tabs/resource-tabs.component';
 import { FieldOption, FilterDef, ResourceConfig } from '../resource.models';
 
@@ -22,7 +23,7 @@ import { FieldOption, FilterDef, ResourceConfig } from '../resource.models';
 @Component({
   selector: 'app-resource-list-page',
   standalone: true,
-  imports: [RouterLink, PageHeaderComponent, ResourceTabsComponent, DataTableComponent, CellTemplateDirective, SearchBarComponent],
+  imports: [RouterLink, PageHeaderComponent, ResourceTabsComponent, DataTableComponent, CellTemplateDirective, SearchBarComponent, ResourceActionsComponent],
   templateUrl: './resource-list.page.html',
   styleUrl: './resource-list.page.scss',
 })
@@ -45,7 +46,7 @@ export class ResourceListPage implements OnInit {
 
   readonly columns = computed<TableColumn<any>[]>(() => {
     const cols = this.resource().columns;
-    const withActions = this.access.canUpdate() || this.access.canDelete();
+    const withActions = this.access.canUpdateAny() || this.access.canDeleteAny();
     return withActions ? [...cols, { key: 'actions', header: '', align: 'end', width: '96px' }] : cols;
   });
 
@@ -56,7 +57,12 @@ export class ResourceListPage implements OnInit {
     return `${formatNumber(m.total)} ${m.total === 1 ? r.labels.singular : r.labels.plural.toLowerCase()}`;
   });
 
-  readonly detailLink = (row: { id: string }) => [this.resource().basePath, row.id];
+  /** Link de cada fila: el del recurso (rowLink) o el detalle; null = sin link. */
+  readonly detailLink = computed(() => {
+    const r = this.resource();
+    if (r.rowLink === null) return null;
+    return r.rowLink ?? ((row: { id: string }) => [r.basePath, row.id]);
+  });
 
   ngOnInit(): void {
     const r = this.resource();

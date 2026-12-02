@@ -4,6 +4,7 @@
       <span class="material-symbols-outlined" aria-hidden="true">download</span>Exportar
     </button>
   }
+  <app-resource-actions [resource]="resource()" scope="list" (done)="store.reload()" />
   @if (access.canCreate()) {
     <a class="btn btn-primary" routerLink="nuevo">
       <span class="material-symbols-outlined" aria-hidden="true">add</span>{{ resource().labels.create }}
@@ -13,11 +14,13 @@
 
 <app-resource-tabs [tabs]="resource().tabs ?? []" />
 
-<app-data-table [store]="store" [columns]="columns()" [rowLink]="detailLink" [caption]="resource().labels.plural"
+<app-data-table [store]="store" [columns]="columns()" [rowLink]="detailLink()" [caption]="resource().labels.plural"
                 [emptyIcon]="resource().icon" [emptyTitle]="'Aún no hay ' + resource().labels.plural.toLowerCase()"
                 [emptyMessage]="resource().emptyMessage">
+  @if (resource().searchable !== false) {
   <app-search-bar toolbar [placeholder]="resource().searchPlaceholder ?? 'Buscar…'" [value]="store.query().search ?? ''"
                   (search)="store.setSearch($event)" />
+  }
 
   @for (f of resource().filters ?? []; track f.key) {
     <label toolbar class="filter">
@@ -37,12 +40,12 @@
 
   <ng-template appCell="actions" [appCellOf]="store.rows()" let-row>
     <div class="row-actions">
-      @if (access.canUpdate()) {
+      @if (access.canUpdate(row)) {
         <a class="btn btn-ghost btn-icon" [routerLink]="[resource().basePath, row.id, 'editar']" [attr.aria-label]="'Editar ' + resource().title(row)">
           <span class="material-symbols-outlined">edit</span>
         </a>
       }
-      @if (access.canDelete()) {
+      @if (access.canDelete(row)) {
         <button type="button" class="btn btn-ghost btn-icon danger" (click)="remove(row)" [disabled]="deleting() === row.id"
                 [attr.aria-label]="'Eliminar ' + resource().title(row)">
           <span class="material-symbols-outlined">delete</span>

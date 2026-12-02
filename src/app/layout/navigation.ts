@@ -47,9 +47,9 @@ export const ADMIN_NAV: NavSection[] = [
       { label: 'Resumen', icon: 'monitoring', link: '/admin/finanzas', permission: ['invoices.view', 'payments.view'], exact: true },
       { label: 'Facturas', icon: 'receipt_long', link: '/admin/finanzas/facturas', permission: 'invoices.view' },
       { label: 'Pagos', icon: 'payments', link: '/admin/finanzas/pagos', permission: 'payments.view' },
-      { label: 'Cartera', icon: 'account_balance_wallet', link: '/admin/finanzas/cartera', permission: 'invoices.view' },
+      { label: 'Cartera', icon: 'account_balance_wallet', link: '/admin/finanzas/cartera', permission: 'invoices.create' },
+      { label: 'Conceptos y tarifas', icon: 'request_quote', link: '/admin/finanzas/conceptos', permission: 'invoices.view' },
       { label: 'Gastos', icon: 'shopping_cart', link: '/admin/finanzas/gastos', permission: 'expenses.view' },
-      { label: 'Cuotas', icon: 'request_quote', link: '/admin/finanzas/cuotas', permission: 'invoices.view' },
     ],
   },
   {

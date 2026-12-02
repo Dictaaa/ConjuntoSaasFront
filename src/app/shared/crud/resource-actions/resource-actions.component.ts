@@ -1,0 +1,128 @@
+import { Component, DestroyRef, computed, inject, input, output, signal } from '@angular/core';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { Observable } from 'rxjs';
+import { ApiService } from '../../../core/http/api.service';
+import { PermissionsService } from '../../../core/context/permissions.service';
+import { ToastService } from '../../../core/notifications/toast.service';
+import { applyServerErrors } from '../../forms/form-errors';
+import { isApiError } from '../../models/api-error';
+import { ConfirmService } from '../../ui/confirm-dialog/confirm.service';
+import { ModalComponent } from '../../ui/modal/modal.component';
+import { DynamicArrayComponent } from '../dynamic-array/dynamic-array.component';
+import { DynamicFieldComponent } from '../dynamic-field/dynamic-field.component';
+import { DynamicForm } from '../dynamic-form';
+import { LookupService } from '../lookup.service';
+import { injectResourceAccess } from '../resource-access';
+import { ActionRequest, ActionResult, FieldDef, ResourceAction, ResourceConfig } from '../resource.models';
+
+/**
+ * Botones de las acciones declarativas de un recurso (ResourceConfig.actions) y su ejecución:
+ * confirmación o formulario en modal → petición al backend → aviso o modal de resultado.
+ *   <app-resource-actions [resource]="r" scope="row" [row]="row" (done)="reload()" />
+ */
+@Component({
+  selector: 'app-resource-actions',
+  standalone: true,
+  imports: [ReactiveFormsModule, ModalComponent, DynamicFieldComponent, DynamicArrayComponent],
+  templateUrl: './resource-actions.component.html',
+  styleUrl: './resource-actions.component.scss',
+})
+export class ResourceActionsComponent {
+  private readonly api = inject(ApiService);
+  private readonly toast = inject(ToastService);
+  private readonly confirmSvc = inject(ConfirmService);
+  private readonly lookup = inject(LookupService);
+  private readonly perms = inject(PermissionsService);
+  private readonly destroyRef = inject(DestroyRef);
+
+  readonly resource = input.required<ResourceConfig>();
+  readonly scope = input<'row' | 'list'>('row');
+  readonly row = input<any>(null);
+  /** Tras ejecutar una acción con éxito (para recargar). */
+  readonly done = output<{ action: ResourceAction; result: unknown }>();
+
+  readonly access = injectResourceAccess(this.resource);
+  readonly actions = computed(() =>
+    (this.resource().actions ?? []).filter((a) => a.scope === this.scope() && this.access.canRun(a, this.scope() === 'row' ? this.row() : {})),
+  );
+
+  readonly running = signal<string | null>(null);
+  // Formulario de la acción
+  readonly current = signal<ResourceAction | null>(null);
+  readonly form = signal<DynamicForm | null>(null);
+  readonly formOpen = signal(false);
+  readonly formError = signal<string | null>(null);
+  // Resultado
+  readonly result = signal<ActionResult | null>(null);
+  readonly resultOpen = signal(false);
+
+  async run(a: ResourceAction): Promise<void> {
+    if (this.running()) return;
+    const row = this.row();
+    if (a.form?.length) {
+      this.current.set(a);
+      this.formError.set(null);
+      this.form.set(new DynamicForm(a.form, 'create', null, this.destroyRef, { can: (p) => this.perms.can(p) }));
+      this.formOpen.set(true);
+      return;
+    }
+    if (a.confirm) {
+      const c = a.confirm(row);
+      const ok = await this.confirmSvc.ask({ title: c.title, message: c.message, confirmLabel: c.confirmLabel ?? a.label, tone: a.tone === 'danger' ? 'danger' : 'primary' });
+      if (!ok) return;
+    }
+    this.execute(a, {});
+  }
+
+  submitForm(): void {
+    const a = this.current();
+    const df = this.form();
+    if (!a || !df) return;
+    df.group.markAllAsTouched();
+    if (df.group.invalid) return;
+    this.execute(a, df.payload());
+  }
+
+  control(f: FieldDef): FormControl {
+    return this.form()!.group.get(f.key) as FormControl;
+  }
+
+  private execute(a: ResourceAction, body: Record<string, unknown>): void {
+    const row = this.row();
+    const req = a.request(row, body);
+    this.running.set(a.key);
+    this.formError.set(null);
+    this.send(req).subscribe({
+      next: (res) => {
+        this.running.set(null);
+        this.formOpen.set(false);
+        this.lookup.invalidate(this.resource().endpoint);
+        if (a.result) {
+          this.result.set(a.result(res, row));
+          this.resultOpen.set(true);
+        } else {
+          this.toast.success(a.successMessage?.(res, row) ?? 'Listo');
+        }
+        this.done.emit({ action: a, result: res });
+      },
+      error: (e) => {
+        this.running.set(null);
+        const df = this.form();
+        const rest = df && this.formOpen() ? applyServerErrors(df.group, e) : [];
+        const msg = rest[0] ?? (isApiError(e) ? e.message : 'No se pudo completar la acción');
+        if (this.formOpen()) this.formError.set(msg);
+        // 5xx/403/402 ya los avisa el interceptor
+        else if (!isApiError(e) || (e.status < 500 && e.status !== 403 && e.status !== 402)) this.toast.error(msg);
+      },
+    });
+  }
+
+  private send(r: ActionRequest): Observable<unknown> {
+    switch (r.method) {
+      case 'get': return this.api.get(r.path);
+      case 'patch': return this.api.patch(r.path, r.body);
+      case 'delete': return this.api.delete(r.path);
+      default: return this.api.post(r.path, r.body);
+    }
+  }
+}

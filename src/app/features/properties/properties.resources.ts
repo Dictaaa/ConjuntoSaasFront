@@ -2,6 +2,7 @@ import { ACTIVE_FILTER, ResourceConfig, ResourceTab, optionsOf } from '../../sha
 import { BUILDINGS_SOURCE } from '../../shared/catalogs/relations';
 import { BUILDING_TYPES, OCCUPANCY_STATUSES, UNIT_KINDS, activeStatus } from '../../shared/catalogs/labels';
 import { UnitOwnersPanelComponent } from './components/unit-owners-panel/unit-owners-panel.component';
+import { UnitStatementPanelComponent } from '../finance/components/unit-statement-panel/unit-statement-panel.component';
 
 const BASE = '/admin/propiedades';
 
@@ -116,7 +117,7 @@ export const UNITS_RESOURCE: ResourceConfig = {
       ],
     },
   ],
-  detailPanels: [UnitOwnersPanelComponent],
+  detailPanels: [UnitOwnersPanelComponent, { component: UnitStatementPanelComponent, permission: 'invoices.view' }],
 };
 
 /** Torres, bloques, sectores (backend: /buildings · buildings.routes.js). */

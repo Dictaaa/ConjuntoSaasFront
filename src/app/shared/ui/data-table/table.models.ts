@@ -27,6 +27,8 @@ export interface TableColumn<T = unknown> {
   hideOnMobile?: boolean;
   /** Sufijo tras el número (ej. ' m²', ' %'). */
   suffix?: string;
+  /** En tablas del detalle: la celda es un enlace. */
+  link?: (row: T) => string | unknown[] | null;
 }
 
 /** Lee `a.b.c` de un objeto. */

@@ -2,7 +2,7 @@
 
 @if (loadError()) {
   <div class="card">
-    <app-empty-state icon="error" tone="danger" title="No se pudo abrir el formulario" [message]="loadError()!">
+    <app-empty-state icon="error" tone="danger" [title]="row() ? 'Edición no disponible' : 'No se pudo abrir el formulario'" [message]="loadError()!">
       <a class="btn btn-outline" [routerLink]="resource().basePath">Volver al listado</a>
     </app-empty-state>
   </div>
@@ -25,7 +25,11 @@
         <div class="card-body form-grid">
           @for (f of section.fields; track f.key) {
             @if (form()!.isVisible(f)) {
-              <app-dynamic-field [field]="f" [control]="control(f)" [required]="form()!.isRequired(f)" [exclude]="exclude(f)" />
+              @if (f.type === 'array') {
+                <app-dynamic-array [field]="f" [array]="form()!.array(f)" />
+              } @else {
+                <app-dynamic-field [field]="f" [control]="control(f)" [required]="form()!.isRequired(f)" [exclude]="exclude(f)" />
+              }
             }
           }
         </div>
