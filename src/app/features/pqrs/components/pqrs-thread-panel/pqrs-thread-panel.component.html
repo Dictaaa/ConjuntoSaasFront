@@ -1,0 +1,76 @@
+<section class="card">
+  <header class="card-header"><h2>Seguimiento</h2></header>
+  <div class="card-body">
+    @if (thread().length) {
+      <ol class="thread">
+        @for (e of thread(); track e.id) {
+          @switch (e.kind) {
+            @case ('status') {
+              <li class="status">
+                <span class="material-symbols-outlined" aria-hidden="true">sync_alt</span>
+                <span>{{ e.text }}</span>
+                <time>{{ e.at | dateTime: 'datetime' }}</time>
+              </li>
+            }
+            @case ('response') {
+              <li class="msg response">
+                <header>
+                  <strong>{{ e.who }}</strong>
+                  <span class="tag">{{ $any(e).final ? 'Respuesta final' : 'Respuesta oficial' }}</span>
+                  <time>{{ e.at | dateTime: 'datetime' }}</time>
+                </header>
+                <p>{{ e.text }}</p>
+              </li>
+            }
+            @case ('comment') {
+              <li class="msg" [class.internal]="$any(e).internal" [class.mine]="$any(e).mine">
+                <header>
+                  <strong>{{ e.who }}</strong>
+                  @if ($any(e).internal) { <span class="tag">Nota interna</span> }
+                  <time>{{ e.at | dateTime: 'datetime' }}</time>
+                </header>
+                <p>{{ e.text }}</p>
+              </li>
+            }
+          }
+        }
+      </ol>
+    } @else {
+      <p class="muted">Aún no hay respuestas ni comentarios.</p>
+    }
+
+    @if (isOpen() && writable() && canComment()) {
+      <div class="compose">
+        <label class="sr-only" for="pqrs-compose">Mensaje</label>
+        <textarea id="pqrs-compose" class="form-control" rows="4" maxlength="10000" [formControl]="text"
+                  [placeholder]="canRespond() ? 'Escribe la respuesta al solicitante o una nota interna…' : 'Escribe un comentario para la administración…'"></textarea>
+        <div class="compose-actions">
+          @if (canRespond()) {
+            <label class="check">
+              <input type="checkbox" [formControl]="final" />
+              <span>Respuesta final (marca la solicitud como resuelta)</span>
+            </label>
+          }
+          <div class="buttons">
+            @if (canNote()) {
+              <button type="button" class="btn btn-ghost" [disabled]="!!sending()" (click)="send('internal')">
+                {{ sending() === 'internal' ? 'Guardando…' : 'Nota interna' }}
+              </button>
+            }
+            @if (canRespond()) {
+              <button type="button" class="btn btn-primary" [disabled]="!!sending()" (click)="send('response')">
+                {{ sending() === 'response' ? 'Enviando…' : 'Responder' }}
+              </button>
+            } @else {
+              <button type="button" class="btn btn-primary" [disabled]="!!sending()" (click)="send('comment')">
+                {{ sending() === 'comment' ? 'Enviando…' : 'Comentar' }}
+              </button>
+            }
+          </div>
+        </div>
+      </div>
+    } @else if (!isOpen()) {
+      <p class="muted closed">La solicitud está {{ row().status === 'rejected' ? 'rechazada' : 'cerrada' }}. Reábrela para seguir la conversación.</p>
+    }
+  </div>
+</section>

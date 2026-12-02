@@ -33,6 +33,15 @@ const RES: ResourceConfig = {
       request: (r, body) => ({ method: 'post', path: `/docs/${r.id}/void`, body }),
     },
     {
+      key: 'rename', label: 'Renombrar', scope: 'row', permission: 'docs.update',
+      initial: (r) => ({ code: r.code }),
+      form: (r) => [{ title: 'Nombre', fields: [
+        { key: 'code', label: 'Código', type: 'text', required: true },
+        { key: 'kind', label: r.status === 'draft' ? 'Tipo (borrador)' : 'Tipo', type: 'text', default: 'x' },
+      ] }],
+      request: (r, body, ctx) => ({ method: 'patch', path: `/docs/${r.id}`, body: { ...body, by: ctx?.userId } }),
+    },
+    {
       key: 'stats', label: 'Resumen', scope: 'list', permission: 'docs.view', writes: false,
       request: () => ({ method: 'get', path: '/docs/stats' }),
       result: (res) => ({ title: 'Resumen', lines: [`Total: ${res.total}`] }),
@@ -71,8 +80,8 @@ describe('ResourceActionsComponent', () => {
 
   it('muestra solo las acciones permitidas y visibles para el registro', () => {
     ctx.access.set(access(['docs.update']));
-    expect(create('row', { id: 'd1', status: 'draft' }).componentInstance.actions().map((a) => a.key)).toEqual(['approve']);
-    expect(create('row', { id: 'd1', status: 'done' }).componentInstance.actions()).toEqual([]);
+    expect(create('row', { id: 'd1', status: 'draft' }).componentInstance.actions().map((a) => a.key)).toEqual(['approve', 'rename']);
+    expect(create('row', { id: 'd1', status: 'done' }).componentInstance.actions().map((a) => a.key)).toEqual(['rename']);
   });
 
   it('confirma, ejecuta y avisa; emite done para recargar', async () => {
@@ -104,6 +113,18 @@ describe('ResourceActionsComponent', () => {
     expect(req.request.body).toEqual({ reason: 'Duplicada por error' });
     req.flush({ data: {} });
     expect(c.formOpen()).toBeFalse();
+  });
+
+  it('formulario según el registro: valores iniciales, defaults y usuario actual en la petición', async () => {
+    ctx.access.set(access(['docs.update']));
+    const c = create('row', { id: 'd1', status: 'draft', code: 'A-1' }).componentInstance;
+    await c.run(c.actions().find((a) => a.key === 'rename')!);
+    expect(c.form()!.group.getRawValue()).toEqual({ code: 'A-1', kind: 'x' });
+    expect(c.form()!.fields[1].label).toBe('Tipo (borrador)');
+    c.submitForm();
+    const req = http.expectOne((r) => r.method === 'PATCH' && r.url.endsWith('/docs/d1'));
+    expect(req.request.body).toEqual({ code: 'A-1', kind: 'x', by: 'u' });
+    req.flush({ data: {} });
   });
 
   it('acción de solo lectura: disponible en modo solo lectura y muestra el resultado', async () => {

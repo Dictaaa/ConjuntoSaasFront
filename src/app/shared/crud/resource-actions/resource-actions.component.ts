@@ -13,7 +13,7 @@ import { DynamicFieldComponent } from '../dynamic-field/dynamic-field.component'
 import { DynamicForm } from '../dynamic-form';
 import { LookupService } from '../lookup.service';
 import { injectResourceAccess } from '../resource-access';
-import { ActionRequest, ActionResult, FieldDef, ResourceAction, ResourceConfig } from '../resource.models';
+import { ActionRequest, ActionResult, FieldDef, FormSection, ResourceAction, ResourceConfig } from '../resource.models';
 
 /**
  * Botones de las acciones declarativas de un recurso (ResourceConfig.actions) y su ejecución:
@@ -63,10 +63,13 @@ export class ResourceActionsComponent {
   async run(a: ResourceAction): Promise<void> {
     if (this.running()) return;
     const row = this.row();
-    if (a.form?.length) {
+    const sections = typeof a.form === 'function' ? a.form(row) : a.form;
+    if (sections?.length) {
       this.current.set(a);
       this.formError.set(null);
-      this.form.set(new DynamicForm(a.form, 'create', null, this.destroyRef, { can: (p) => this.perms.can(p) }));
+      this.form.set(new DynamicForm(sections, 'create', a.initial ? this.withDefaults(sections, a.initial(row)) : null, this.destroyRef, {
+        can: (p) => this.perms.can(p),
+      }));
       this.formOpen.set(true);
       return;
     }
@@ -87,13 +90,20 @@ export class ResourceActionsComponent {
     this.execute(a, df.payload());
   }
 
+  /** Valores iniciales: los del registro y, si faltan, los `default` de cada campo. */
+  private withDefaults(sections: FormSection[], initial: Record<string, unknown>): Record<string, unknown> {
+    const out: Record<string, unknown> = {};
+    for (const f of sections.flatMap((s) => s.fields)) out[f.key] = initial[f.key] ?? f.default;
+    return out;
+  }
+
   control(f: FieldDef): FormControl {
     return this.form()!.group.get(f.key) as FormControl;
   }
 
   private execute(a: ResourceAction, body: Record<string, unknown>): void {
     const row = this.row();
-    const req = a.request(row, body);
+    const req = a.request(row, body, this.access.actionContext());
     this.running.set(a.key);
     this.formError.set(null);
     this.send(req).subscribe({

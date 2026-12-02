@@ -44,6 +44,9 @@ export class ResourceListPage implements OnInit {
   readonly filterOptions = signal<Partial<Record<string, FieldOption[]>>>({});
   readonly deleting = signal<string | null>(null);
 
+  /** Filtros que el usuario puede usar (algunos solo para el personal). */
+  readonly filters = computed(() => (this.resource().filters ?? []).filter((f) => this.access.allowed(f.permission)));
+
   readonly columns = computed<TableColumn<any>[]>(() => {
     const cols = this.resource().columns;
     const inList = (this.resource().actions ?? []).some((a) => a.scope === 'row' && a.inList);

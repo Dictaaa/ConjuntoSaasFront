@@ -22,7 +22,7 @@
                   (search)="store.setSearch($event)" />
   }
 
-  @for (f of resource().filters ?? []; track f.key) {
+  @for (f of filters(); track f.key) {
     <!-- Un solo elemento raíz por filtro: así se proyecta en la barra [toolbar] de la tabla. -->
     <label toolbar class="filter" [class.filter-date]="f.type === 'date'">
       @if (f.type === 'date') {

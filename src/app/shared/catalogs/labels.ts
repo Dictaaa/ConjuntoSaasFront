@@ -240,3 +240,69 @@ export const ALERT_SEVERITIES: Record<string, string> = {
   high: 'Alta',
   critical: 'Crítica',
 };
+
+// ---------- PQRS ----------
+
+export const PQRS_TYPES: Record<string, string> = {
+  petition: 'Petición',
+  complaint: 'Queja',
+  claim: 'Reclamo',
+  suggestion: 'Sugerencia',
+  damage_report: 'Reporte de daño',
+  coexistence_report: 'Convivencia',
+  administrative_request: 'Solicitud administrativa',
+  document_request: 'Solicitud de documento',
+  compliment: 'Felicitación',
+  other: 'Otro',
+};
+
+export const PQRS_STATUSES: Record<string, string> = {
+  new: 'Nueva',
+  in_review: 'En revisión',
+  in_progress: 'En curso',
+  waiting_requester: 'Esperando respuesta',
+  escalated: 'Escalada',
+  resolved: 'Resuelta',
+  closed: 'Cerrada',
+  rejected: 'Rechazada',
+  reopened: 'Reabierta',
+};
+
+/** Estados a los que puede pasar un ticket desde cada estado (igual que TRANSITIONS en pqrs.service.js). */
+export const PQRS_TRANSITIONS: Record<string, string[]> = {
+  new: ['in_review', 'in_progress', 'resolved', 'rejected', 'escalated'],
+  in_review: ['in_progress', 'waiting_requester', 'resolved', 'rejected', 'escalated'],
+  in_progress: ['waiting_requester', 'resolved', 'rejected', 'escalated'],
+  waiting_requester: ['in_progress', 'resolved', 'closed'],
+  escalated: ['in_progress', 'resolved', 'rejected'],
+  resolved: ['closed', 'reopened'],
+  closed: ['reopened'],
+  rejected: ['reopened'],
+  reopened: ['in_review', 'in_progress', 'resolved', 'rejected', 'escalated'],
+};
+
+export const PRIORITIES: Record<string, string> = {
+  low: 'Baja',
+  medium: 'Media',
+  high: 'Alta',
+  urgent: 'Urgente',
+  emergency: 'Emergencia',
+};
+
+export const CONTACT_CHANNELS: Record<string, string> = {
+  app: 'App',
+  web: 'Web',
+  email: 'Correo',
+  phone: 'Teléfono',
+  in_person: 'En persona',
+  whatsapp: 'WhatsApp',
+  other: 'Otro',
+};
+
+export const RATINGS: Record<string, string> = {
+  5: '★★★★★ Excelente',
+  4: '★★★★ Buena',
+  3: '★★★ Regular',
+  2: '★★ Mala',
+  1: '★ Muy mala',
+};

@@ -36,3 +36,10 @@ export const ACCESS_POINTS_SOURCE: RelationSource = {
   params: { isActive: true },
   mode: 'select',
 };
+
+export const PQRS_CATEGORIES_SOURCE: RelationSource = {
+  endpoint: '/pqrs/categories',
+  label: (c) => c.name,
+  params: { isActive: true },
+  mode: 'select',
+};

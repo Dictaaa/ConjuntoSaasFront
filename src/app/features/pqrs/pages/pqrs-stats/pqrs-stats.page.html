@@ -1,0 +1,58 @@
+<app-page-header title="Indicadores de PQRS" subtitle="Volumen, cumplimiento de plazos y satisfacción">
+  <label class="range">
+    <span>Desde</span>
+    <input type="date" class="form-control" [value]="from()" (change)="setRange('from', $any($event.target).value)" />
+  </label>
+  <label class="range">
+    <span>Hasta</span>
+    <input type="date" class="form-control" [value]="to()" (change)="setRange('to', $any($event.target).value)" />
+  </label>
+</app-page-header>
+<app-resource-tabs [tabs]="tabs()" />
+
+@if (error()) {
+  <div class="card">
+    <app-empty-state icon="error" tone="danger" title="No se pudieron cargar los indicadores">
+      <button type="button" class="btn btn-outline" (click)="load()">Reintentar</button>
+    </app-empty-state>
+  </div>
+} @else {
+  <div class="stats">
+    <app-stat-card label="Solicitudes" icon="inbox" [value]="stats()?.total ?? null" [loading]="!stats()" />
+    <app-stat-card label="Abiertas" icon="pending" [value]="stats()?.open ?? null" [loading]="!stats()" />
+    <app-stat-card label="Vencidas" icon="alarm" [tone]="(stats()?.overdue ?? 0) > 0 ? 'danger' : 'success'" [value]="stats()?.overdue ?? null" [loading]="!stats()" />
+    <app-stat-card label="Resueltas a tiempo" icon="verified" [value]="pct(stats()?.slaCompliancePct ?? null)" [loading]="!stats()" />
+    <app-stat-card label="Primera respuesta (promedio)" icon="reply" [value]="hours(stats()?.avgFirstResponseHours ?? null)" [loading]="!stats()" />
+    <app-stat-card label="Resolución (promedio)" icon="timer" [value]="hours(stats()?.avgResolutionHours ?? null)" [loading]="!stats()" />
+    <app-stat-card label="Satisfacción" icon="star" [value]="rating(stats()?.avgRating ?? null)" [loading]="!stats()" />
+  </div>
+
+  @if (stats(); as s) {
+    <div class="breakdown">
+      <section class="card">
+        <header class="card-header"><h2>Por estado</h2></header>
+        <ul class="card-body bars">
+          @for (b of s.byStatus; track b.status) {
+            <li>
+              <span>{{ statuses[b.status] ?? b.status }}</span>
+              <span class="bar"><span [style.width.%]="(b.n / maxStatus()) * 100"></span></span>
+              <strong>{{ b.n }}</strong>
+            </li>
+          } @empty { <li class="muted">Sin solicitudes en el periodo.</li> }
+        </ul>
+      </section>
+      <section class="card">
+        <header class="card-header"><h2>Por categoría</h2></header>
+        <ul class="card-body bars">
+          @for (b of s.byCategory; track b.category) {
+            <li>
+              <span>{{ b.category }}</span>
+              <span class="bar"><span [style.width.%]="(b.n / maxCategory()) * 100"></span></span>
+              <strong>{{ b.n }}</strong>
+            </li>
+          } @empty { <li class="muted">Sin solicitudes en el periodo.</li> }
+        </ul>
+      </section>
+    </div>
+  }
+}

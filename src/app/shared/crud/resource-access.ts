@@ -1,7 +1,8 @@
 import { Signal, computed, inject } from '@angular/core';
 import { PermissionsService } from '../../core/context/permissions.service';
 import { PlanFeaturesService } from '../../core/context/plan-features.service';
-import { ResourceAction, ResourceConfig, flag, permissionOf } from './resource.models';
+import { SessionService } from '../../core/auth/session.service';
+import { ActionContext, ResourceAction, ResourceConfig, flag, permissionOf } from './resource.models';
 
 export type ResourceAccess = ReturnType<typeof injectResourceAccess>;
 
@@ -12,6 +13,8 @@ export type ResourceAccess = ReturnType<typeof injectResourceAccess>;
 export function injectResourceAccess(resource: Signal<ResourceConfig>) {
   const perms = inject(PermissionsService);
   const plan = inject(PlanFeaturesService);
+  const session = inject(SessionService);
+  const actionContext = (): ActionContext => ({ userId: session.user()?.id ?? null, can: (p) => perms.can(p) });
   const can = (action: 'create' | 'update' | 'delete') =>
     computed(() => !plan.isReadOnly() && perms.can(permissionOf(resource(), action)));
 
@@ -28,7 +31,8 @@ export function injectResourceAccess(resource: Signal<ResourceConfig>) {
     canUpdate: (row: unknown) => updatePerm() && flag(resource().editable, row),
     canDelete: (row: unknown) => deletePerm() && flag(resource().deletable, row),
     canRun: (a: ResourceAction, row: unknown) =>
-      (a.writes === false || !plan.isReadOnly()) && perms.can(a.permission) && (!a.visible || (row !== null && a.visible(row))),
+      (a.writes === false || !plan.isReadOnly()) && perms.can(a.permission) && (!a.visible || (row !== null && a.visible(row, actionContext()))),
+    actionContext,
     allowed: (permission?: string | string[]) => perms.can(permission),
   };
 }

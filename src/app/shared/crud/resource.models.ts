@@ -102,6 +102,8 @@ export interface FilterDef {
   relation?: RelationSource;
   /** Valor inicial del filtro. */
   default?: FilterValue;
+  /** Solo se muestra con este permiso (ej. "Asignadas a mí" para el personal). */
+  permission?: string | string[];
 }
 
 export interface DetailSection<T = any> {
@@ -141,6 +143,12 @@ export interface ActionResult {
  * emitir/anular factura, confirmar/reversar pago, facturación masiva… Puede pedir confirmación
  * o un formulario corto (motivo, periodo) antes de llamar al backend.
  */
+/** Contexto del usuario para reglas de acciones (ej. "Asignarme", "Calificar" solo el solicitante). */
+export interface ActionContext {
+  userId: string | null;
+  can: (permission: string | string[]) => boolean;
+}
+
 export interface ResourceAction<T = any> {
   key: string;
   label: string;
@@ -149,19 +157,21 @@ export interface ResourceAction<T = any> {
   permission: string | string[];
   /** Acción de fila que también se muestra en cada fila del listado (ej. "Registrar salida"). */
   inList?: boolean;
-  /** Solo para algunas filas (ej. "Emitir" solo en borrador). */
-  visible?: (row: T) => boolean;
+  /** Solo para algunas filas (ej. "Emitir" solo en borrador). ctx: usuario actual y sus permisos. */
+  visible?: (row: T, ctx?: ActionContext) => boolean;
   tone?: 'primary' | 'danger' | 'default';
   /** Pregunta antes de ejecutar (si no hay formulario). */
   confirm?: (row: T) => { title: string; message?: string; confirmLabel?: string };
-  /** Formulario en un modal (ej. motivo de anulación). */
-  form?: FormSection[];
+  /** Formulario en un modal (ej. motivo de anulación). Puede depender del registro (ej. estados permitidos). */
+  form?: FormSection[] | ((row: T) => FormSection[]);
+  /** Valores iniciales del formulario (ej. editar una categoría desde el listado). Por defecto, los `default`. */
+  initial?: (row: T) => Record<string, unknown>;
   /** Título del modal del formulario. */
   formTitle?: string;
   submitLabel?: string;
   /** Escribe en el backend (se oculta en modo solo lectura). Por defecto sí. */
   writes?: boolean;
-  request: (row: T, body: Record<string, unknown>) => ActionRequest;
+  request: (row: T, body: Record<string, unknown>, ctx?: ActionContext) => ActionRequest;
   successMessage?: (result: any, row: T) => string;
   /** Si se define, muestra el resultado en un modal en lugar de solo un aviso. */
   result?: (result: any, row: T) => ActionResult;
