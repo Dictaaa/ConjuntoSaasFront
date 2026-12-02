@@ -1,3 +1,6 @@
+/* Sin caja propia: el fondo y el panel son fixed; así no ocupa una celda del grid del shell. */
+:host { display: contents; }
+
 .backdrop {
   position: fixed;
   inset: 0;

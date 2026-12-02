@@ -49,5 +49,7 @@ h1 {
 @media (max-width: 640px) {
   h1 { font-size: var(--text-xl); }
   .actions { width: 100%; }
-  .actions > ::ng-deep .btn { flex: 1; }
+  /* Botones directos y los de app-resource-actions (host display: contents); no los de sus modales. */
+  .actions > ::ng-deep .btn,
+  .actions > ::ng-deep app-resource-actions > .btn { flex: 1; justify-content: center; }
 }

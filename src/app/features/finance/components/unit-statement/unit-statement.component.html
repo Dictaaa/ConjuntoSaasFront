@@ -1,6 +1,6 @@
 @if (error()) {
   <section class="card">
-    <app-empty-state icon="error" tone="danger" title="No se pudo cargar el estado de cuenta" compact>
+    <app-empty-state icon="error" tone="danger" title="No se pudo cargar el estado de cuenta" [compact]="true">
       <button type="button" class="btn btn-outline btn-sm" (click)="load()">Reintentar</button>
     </app-empty-state>
   </section>
@@ -64,7 +64,7 @@
           </table>
         </div>
       } @else {
-        <app-empty-state icon="task_alt" title="Al día" message="El inmueble no tiene facturas pendientes." compact />
+        <app-empty-state icon="task_alt" title="Al día" message="El inmueble no tiene facturas pendientes." [compact]="true" />
       }
     </section>
 
@@ -89,7 +89,7 @@
           </table>
         </div>
       } @else {
-        <app-empty-state icon="payments" title="Sin pagos confirmados" compact />
+        <app-empty-state icon="payments" title="Sin pagos confirmados" [compact]="true" />
       }
     </section>
   }

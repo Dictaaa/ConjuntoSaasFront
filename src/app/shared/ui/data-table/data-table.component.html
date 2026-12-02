@@ -6,16 +6,16 @@
   @if (pending()) {
     <app-loading variant="skeleton" [rows]="6" />
   } @else if (viewError()) {
-    <app-empty-state icon="cloud_off" tone="danger" title="No pudimos cargar la información" [message]="viewError()?.message" compact>
+    <app-empty-state icon="cloud_off" tone="danger" title="No pudimos cargar la información" [message]="viewError()?.message" [compact]="true">
       <button type="button" class="btn btn-outline" (click)="onRetry()">Reintentar</button>
     </app-empty-state>
   } @else if (!viewRows().length) {
     @if (viewFiltered()) {
-      <app-empty-state icon="search_off" title="Sin resultados" message="Ningún registro coincide con la búsqueda o los filtros." compact>
+      <app-empty-state icon="search_off" title="Sin resultados" message="Ningún registro coincide con la búsqueda o los filtros." [compact]="true">
         <button type="button" class="btn btn-outline" (click)="onClearFilters()">Limpiar filtros</button>
       </app-empty-state>
     } @else {
-      <app-empty-state [icon]="emptyIcon()" [title]="emptyTitle()" [message]="emptyMessage()" compact>
+      <app-empty-state [icon]="emptyIcon()" [title]="emptyTitle()" [message]="emptyMessage()" [compact]="true">
         <ng-content select="[empty]" />
       </app-empty-state>
     }

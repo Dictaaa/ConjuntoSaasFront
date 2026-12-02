@@ -32,7 +32,7 @@
         <p class="warn"><span class="material-symbols-outlined" aria-hidden="true">warning</span>Los porcentajes suman {{ ownersTotal() }} %, no 100 %.</p>
       }
     } @else {
-      <app-empty-state compact icon="person_off" title="Sin propietario registrado" message="Asigna el propietario para facturarle la administración." />
+      <app-empty-state [compact]="true" icon="person_off" title="Sin propietario registrado" message="Asigna el propietario para facturarle la administración." />
     }
 
     <button type="button" class="link" (click)="toggleHistory()">{{ historyOpen() ? 'Ocultar historial' : 'Ver historial de propietarios' }}</button>
@@ -71,7 +71,7 @@
         }
       </ul>
     } @else {
-      <app-empty-state compact icon="family_restroom" title="Sin residentes registrados" />
+      <app-empty-state [compact]="true" icon="family_restroom" title="Sin residentes registrados" />
     }
   </div>
 </section>

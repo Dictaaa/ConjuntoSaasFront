@@ -31,7 +31,7 @@ interface UnitRef { id: string; code: string }
             }
           </ul>
         } @else {
-          <app-empty-state compact icon="home" title="Sin inmuebles asociados"
+          <app-empty-state [compact]="true" icon="home" title="Sin inmuebles asociados"
                            message="Asígnala como propietaria desde el detalle del inmueble." />
         }
       </div>

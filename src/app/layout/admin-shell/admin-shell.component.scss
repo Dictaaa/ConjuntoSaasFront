@@ -1,17 +1,21 @@
+/* Áreas explícitas: el menú móvil (app-mobile-menu) también es hijo del host y no debe ocupar una celda. */
 :host {
   display: grid;
   grid-template-columns: 260px minmax(0, 1fr);
+  grid-template-areas: 'side main';
   min-height: 100vh;
+  min-height: 100dvh;
   background: var(--c-ivory);
 }
 
 .side {
+  grid-area: side;
   position: sticky;
   top: 0;
   height: 100vh;
 }
 
-.main { display: flex; flex-direction: column; min-width: 0; }
+.main { grid-area: main; display: flex; flex-direction: column; min-width: 0; }
 
 .banner {
   display: flex;
@@ -28,7 +32,7 @@
 }
 
 @media (max-width: 1024px) {
-  :host { grid-template-columns: minmax(0, 1fr); }
+  :host { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'main'; }
   .side { display: none; }
   .banner { margin-inline: var(--space-4); }
 }
