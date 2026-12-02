@@ -1,0 +1,128 @@
+<app-page-header title="Mantenimiento" subtitle="Alertas del día e indicadores">
+  @if (canReport()) {
+    <a class="btn btn-primary" [routerLink]="[base, 'solicitudes', 'nuevo']">
+      <span class="material-symbols-outlined">add</span>Reportar daño
+    </a>
+  }
+</app-page-header>
+<app-resource-tabs [tabs]="tabs" />
+
+<h2 class="section-title">Alertas</h2>
+@if (alertsError()) {
+  <div class="card">
+    <app-empty-state icon="error" tone="danger" title="No se pudieron cargar las alertas" [compact]="true">
+      <button type="button" class="btn btn-outline btn-sm" (click)="loadAlerts()">Reintentar</button>
+    </app-empty-state>
+  </div>
+} @else {
+  <div class="stats">
+    <app-stat-card label="Planes vencidos" icon="event_busy" [tone]="(alerts()?.plansOverdue?.length ?? 0) > 0 ? 'danger' : 'success'" [value]="alerts()?.plansOverdue?.length ?? null" [loading]="!alerts()" />
+    <app-stat-card label="Planes en los próximos 30 días" icon="event_upcoming" [value]="alerts()?.plansDue?.length ?? null" [loading]="!alerts()" />
+    <app-stat-card label="Órdenes atrasadas" icon="alarm" [tone]="(alerts()?.workOrdersOverdue ?? 0) > 0 ? 'danger' : 'success'" [value]="alerts()?.workOrdersOverdue ?? null" [loading]="!alerts()" [link]="[base, 'ordenes']" />
+    <app-stat-card label="Equipos fuera de servicio" icon="build_circle" [tone]="(alerts()?.assetsOutOfService?.length ?? 0) > 0 ? 'warning' : 'success'" [value]="alerts()?.assetsOutOfService?.length ?? null" [loading]="!alerts()" />
+    <app-stat-card label="Garantías por vencer" icon="verified_user" [value]="alerts()?.warrantiesExpiring?.length ?? null" [loading]="!alerts()" />
+  </div>
+
+  @if (alerts(); as a) {
+    @if (a.plansOverdue.length || a.plansDue.length || a.assetsOutOfService.length || a.warrantiesExpiring.length) {
+      <div class="grid">
+        @if (a.plansOverdue.length || a.plansDue.length) {
+          <section class="card">
+            <header class="card-header"><h3>Planes preventivos</h3></header>
+            <ul class="card-body list">
+              @for (p of a.plansOverdue; track p.id) {
+                <li><a [routerLink]="[base, 'planes', p.id]">{{ p.title }}</a><span class="danger">Vencido · {{ p.next_due_date | dateTime: 'date' }}</span></li>
+              }
+              @for (p of a.plansDue; track p.id) {
+                <li><a [routerLink]="[base, 'planes', p.id]">{{ p.title }}</a><span class="muted">{{ p.next_due_date | dateTime: 'date' }}</span></li>
+              }
+            </ul>
+          </section>
+        }
+        @if (a.assetsOutOfService.length || a.warrantiesExpiring.length) {
+          <section class="card">
+            <header class="card-header"><h3>Equipos</h3></header>
+            <ul class="card-body list">
+              @for (e of a.assetsOutOfService; track e.id) {
+                <li><a [routerLink]="[base, 'equipos', e.id]">{{ e.code }} · {{ e.name }}</a><span class="danger">Fuera de servicio</span></li>
+              }
+              @for (e of a.warrantiesExpiring; track e.id) {
+                <li><a [routerLink]="[base, 'equipos', e.id]">{{ e.code }} · {{ e.name }}</a><span class="muted">Garantía hasta {{ e.warranty_until | dateTime: 'date' }}</span></li>
+              }
+            </ul>
+          </section>
+        }
+      </div>
+    }
+  }
+}
+
+@if (canStats()) {
+  <div class="section-head">
+    <h2 class="section-title">Indicadores de órdenes</h2>
+    <div class="range-group">
+      <label class="range">
+        <span>Desde</span>
+        <input type="date" class="form-control" [value]="from()" (change)="setRange('from', $any($event.target).value)" />
+      </label>
+      <label class="range">
+        <span>Hasta</span>
+        <input type="date" class="form-control" [value]="to()" (change)="setRange('to', $any($event.target).value)" />
+      </label>
+    </div>
+  </div>
+
+  @if (statsError()) {
+    <div class="card">
+      <app-empty-state icon="error" tone="danger" title="No se pudieron cargar los indicadores" [compact]="true">
+        <button type="button" class="btn btn-outline btn-sm" (click)="loadStats()">Reintentar</button>
+      </app-empty-state>
+    </div>
+  } @else {
+    <div class="stats">
+      <app-stat-card label="Órdenes" icon="assignment" [value]="stats()?.total ?? null" [loading]="!stats()" />
+      <app-stat-card label="Abiertas" icon="pending" [value]="stats()?.open ?? null" [loading]="!stats()" />
+      <app-stat-card label="Preventivas" icon="event_repeat" [value]="pct(stats()?.preventivePct ?? null)" hint="Del total de preventivas y correctivas" [loading]="!stats()" />
+      <app-stat-card label="Tiempo de reparación (promedio)" icon="timer" [value]="hours(stats()?.mttrHours ?? null)" [loading]="!stats()" />
+      <app-stat-card label="Costo total" icon="payments" [value]="stats() ? money(stats()!.totalCost) : null" [loading]="!stats()" />
+      <app-stat-card label="Satisfacción" icon="star" [value]="rating(stats()?.avgRating ?? null)" [loading]="!stats()" />
+    </div>
+
+    @if (stats(); as s) {
+      <div class="grid">
+        <section class="card">
+          <header class="card-header"><h3>Por estado</h3></header>
+          <ul class="card-body bars">
+            @for (b of statusBars(); track b.label) {
+              <li><span>{{ b.label }}</span><span class="bar"><span [style.width.%]="b.pct"></span></span><strong>{{ b.value }}</strong></li>
+            } @empty { <li class="muted">Sin órdenes en el periodo.</li> }
+          </ul>
+        </section>
+        <section class="card">
+          <header class="card-header"><h3>Costo por categoría</h3></header>
+          <ul class="card-body bars">
+            @for (b of categoryBars(); track b.label) {
+              <li><span>{{ b.label }}</span><span class="bar"><span [style.width.%]="b.pct"></span></span><strong>{{ money(b.value) }}</strong></li>
+            } @empty { <li class="muted">Sin órdenes completadas en el periodo.</li> }
+          </ul>
+        </section>
+        <section class="card">
+          <header class="card-header"><h3>Costo por mes</h3></header>
+          <ul class="card-body bars">
+            @for (b of monthBars(); track b.label) {
+              <li><span>{{ b.label }}</span><span class="bar"><span [style.width.%]="b.pct"></span></span><strong>{{ money(b.value) }}</strong></li>
+            } @empty { <li class="muted">Sin órdenes completadas en el periodo.</li> }
+          </ul>
+        </section>
+        <section class="card">
+          <header class="card-header"><h3>Equipos con más costo</h3></header>
+          <ul class="card-body list">
+            @for (e of s.topAssetsByCost; track e.code) {
+              <li><span>{{ e.code }} · {{ e.name }}</span><span class="muted">{{ e.orders }} orden(es) · {{ money(e.cost) }}</span></li>
+            } @empty { <li class="muted">Sin datos en el periodo.</li> }
+          </ul>
+        </section>
+      </div>
+    }
+  }
+}

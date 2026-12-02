@@ -1,10 +1,25 @@
 import { Routes } from '@angular/router';
+import { resourceRoutes } from '../../shared/crud/resource-routes';
+import {
+  ASSETS_RESOURCE,
+  MAINTENANCE_CATEGORIES_RESOURCE,
+  MAINTENANCE_PLANS_RESOURCE,
+  MAINTENANCE_REQUESTS_RESOURCE,
+  WORK_ORDERS_RESOURCE,
+} from './maintenance.resources';
 
-/** /admin/mantenimiento */
+/** /admin/mantenimiento — todo sale del motor CRUD (maintenance.resources.ts) salvo el resumen. */
 export const MAINTENANCE_ROUTES: Routes = [
-  { path: '', title: 'Mantenimiento', data: { permission: 'maintenance.view' }, loadComponent: () => import('./pages/maintenance-dashboard/maintenance-dashboard.component').then((m) => m.MaintenanceDashboardComponent) },
-  { path: 'solicitudes', title: 'Solicitudes de mantenimiento', data: { permission: 'maintenance.view' }, loadComponent: () => import('./pages/maintenance-requests/maintenance-requests.component').then((m) => m.MaintenanceRequestsComponent) },
-  { path: 'ordenes', title: 'Órdenes de trabajo', data: { permission: 'work_orders.view' }, loadComponent: () => import('./pages/work-orders/work-orders.component').then((m) => m.WorkOrdersComponent) },
-  { path: 'equipos', title: 'Equipos y activos', data: { permission: 'assets.view' }, loadComponent: () => import('./pages/equipment-list/equipment-list.component').then((m) => m.EquipmentListComponent) },
-  { path: 'planes', title: 'Planes preventivos', data: { permission: 'maintenance.view' }, loadComponent: () => import('./pages/maintenance-plans/maintenance-plans.component').then((m) => m.MaintenancePlansComponent) },
+  {
+    path: '',
+    pathMatch: 'full',
+    title: 'Mantenimiento',
+    data: { permission: 'maintenance.view' },
+    loadComponent: () => import('./pages/maintenance-dashboard/maintenance-dashboard.page').then((m) => m.MaintenanceDashboardPage),
+  },
+  { path: 'solicitudes', children: resourceRoutes(MAINTENANCE_REQUESTS_RESOURCE) },
+  { path: 'ordenes', children: resourceRoutes(WORK_ORDERS_RESOURCE) },
+  { path: 'equipos', children: resourceRoutes(ASSETS_RESOURCE) },
+  { path: 'planes', children: resourceRoutes(MAINTENANCE_PLANS_RESOURCE) },
+  { path: 'categorias', children: resourceRoutes(MAINTENANCE_CATEGORIES_RESOURCE) },
 ];

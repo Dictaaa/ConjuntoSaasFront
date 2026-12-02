@@ -25,7 +25,7 @@
   </app-page-header>
 
   @if (resource().status?.(row()); as st) {
-    <div class="status"><app-status-badge [status]="st" /></div>
+    <div class="status"><app-status-badge [status]="st" [domain]="resource().statusDomain" /></div>
   }
 
   <div class="layout">
@@ -40,6 +40,8 @@
                 <dd>
                   @if (f.type === 'status') {
                     <app-status-badge [status]="$any(raw(f))" [domain]="f.statusDomain" />
+                  } @else if (f.link && f.link(row())) {
+                    <a class="cell-link" [routerLink]="f.link(row())">{{ display(f) }}</a>
                   } @else {
                     {{ display(f) }}
                   }

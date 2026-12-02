@@ -209,6 +209,7 @@ export function accessResources(base: string, opts: { scanner?: boolean } = {}):
     title: (r) => r.visitor?.fullName ?? 'Visita',
     subtitle: (r) => [VISIT_TYPES[r.visitType], r.unit?.code && `hacia ${r.unit.code}`].filter(Boolean).join(' · ') || null,
     status: (r) => r.status,
+    statusDomain: 'visit',
     detail: [
       {
         title: 'Visitante',

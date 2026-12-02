@@ -422,3 +422,60 @@ export const NOTIFICATION_TYPES: Record<string, string> = {
   system: 'Sistema',
   other: 'Otras',
 };
+
+// Mantenimiento (maintenance_requests, work_orders, assets, maintenance_plans)
+export const MAINTENANCE_REQUEST_STATUSES: Record<string, string> = {
+  open: 'Abierta',
+  approved: 'Aprobada',
+  converted: 'En orden de trabajo',
+  rejected: 'Rechazada',
+  cancelled: 'Cancelada',
+  closed: 'Cerrada',
+};
+
+export const WORK_ORDER_STATUSES: Record<string, string> = {
+  draft: 'Borrador',
+  scheduled: 'Programada',
+  assigned: 'Asignada',
+  in_progress: 'En curso',
+  on_hold: 'En pausa',
+  completed: 'Completada',
+  verified: 'Verificada',
+  cancelled: 'Cancelada',
+};
+
+export const WORK_ORDER_TYPES: Record<string, string> = {
+  corrective: 'Correctiva',
+  preventive: 'Preventiva',
+  predictive: 'Predictiva',
+  improvement: 'Mejora',
+  inspection: 'Inspección',
+  emergency: 'Emergencia',
+};
+
+export const WORK_ORDER_COST_TYPES: Record<string, string> = {
+  labor: 'Mano de obra',
+  material: 'Materiales',
+  service: 'Servicio',
+  transport: 'Transporte',
+  other: 'Otro',
+};
+
+export const ASSIGNEE_ROLES: Record<string, string> = {
+  lead: 'Responsable',
+  assistant: 'Apoyo',
+};
+
+export const ASSET_STATUSES: Record<string, string> = {
+  operational: 'Operativo',
+  under_maintenance: 'En mantenimiento',
+  out_of_service: 'Fuera de servicio',
+  decommissioned: 'Dado de baja',
+};
+
+export const INTERVAL_UNITS: Record<string, string> = {
+  day: 'Días',
+  week: 'Semanas',
+  month: 'Meses',
+  year: 'Años',
+};

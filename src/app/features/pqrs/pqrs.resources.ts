@@ -129,6 +129,7 @@ export function pqrsResources(base: string, opts: { staffTabs?: boolean } = {}):
     title: (r) => r.subject,
     subtitle: (r) => [r.ticketNumber, PQRS_TYPES[r.requestType], r.unit?.code].filter(Boolean).join(' · '),
     status: (r) => r.status,
+    statusDomain: 'pqrs',
     detail: [
       {
         title: 'Solicitud',

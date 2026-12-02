@@ -100,6 +100,11 @@ const COMMON: Record<string, StatusDef> = {
   urgent: { label: 'Urgente', tone: 'danger' },
   emergency: { label: 'Emergencia', tone: 'danger' },
   critical: { label: 'Crítica', tone: 'danger' },
+  // Equipos de mantenimiento
+  operational: { label: 'Operativo', tone: 'success' },
+  under_maintenance: { label: 'En mantenimiento', tone: 'warning' },
+  out_of_service: { label: 'Fuera de servicio', tone: 'danger' },
+  decommissioned: { label: 'Dado de baja', tone: 'neutral' },
   // Asistencia
   present: { label: 'Presente', tone: 'success' },
   late: { label: 'Tarde', tone: 'warning' },
@@ -155,6 +160,21 @@ const DOMAIN_STATUS: Record<string, StatusDef> = {
   'visit.cancelled': { label: 'Cancelada', tone: 'neutral' },
   'visit.preauthorized': { label: 'Preautorizada', tone: 'info' },
   'visit.expected': { label: 'Esperada', tone: 'info' },
+  // Solicitudes de mantenimiento (femenino)
+  'mreq.open': { label: 'Abierta', tone: 'warning' },
+  'mreq.reviewed': { label: 'Revisada', tone: 'info' },
+  'mreq.approved': { label: 'Aprobada', tone: 'info' },
+  'mreq.converted': { label: 'En orden de trabajo', tone: 'info' },
+  'mreq.rejected': { label: 'Rechazada', tone: 'danger' },
+  'mreq.cancelled': { label: 'Cancelada', tone: 'neutral' },
+  'mreq.closed': { label: 'Cerrada', tone: 'success' },
+  // Órdenes de trabajo (femenino)
+  'wo.scheduled': { label: 'Programada', tone: 'info' },
+  'wo.assigned': { label: 'Asignada', tone: 'info' },
+  'wo.on_hold': { label: 'En pausa', tone: 'warning' },
+  'wo.completed': { label: 'Completada', tone: 'success' },
+  'wo.verified': { label: 'Verificada', tone: 'success' },
+  'wo.cancelled': { label: 'Cancelada', tone: 'neutral' },
 };
 
 /** Convierte `in_progress` → "In progress" para estados que aún no están en el catálogo. */

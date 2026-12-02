@@ -50,3 +50,36 @@ export const COMMON_AREAS_SOURCE: RelationSource = {
   params: { isActive: true },
   mode: 'select',
 };
+
+export const MAINTENANCE_CATEGORIES_SOURCE: RelationSource = {
+  endpoint: '/maintenance-categories',
+  label: (c) => c.name,
+  description: (c) => c.code,
+  params: { isActive: true },
+  mode: 'select',
+};
+
+export const ASSETS_SOURCE: RelationSource = {
+  endpoint: '/assets',
+  label: (a) => `${a.code} · ${a.name}`,
+  description: (a) => a.category?.name ?? a.locationDescription ?? null,
+  mode: 'search',
+};
+
+/** Solo proveedores activos: el backend no asigna órdenes a uno inactivo o bloqueado. */
+export const PROVIDERS_SOURCE: RelationSource = {
+  endpoint: '/providers',
+  label: (p) => p.tradeName || p.legalName,
+  description: (p) => p.taxId ?? null,
+  params: { status: 'active' },
+  mode: 'search',
+};
+
+/** Solo empleados activos. */
+export const EMPLOYEES_SOURCE: RelationSource = {
+  endpoint: '/employees',
+  label: (e) => e.person?.fullName ?? e.employeeCode,
+  description: (e) => [e.employeeCode, e.position?.name].filter(Boolean).join(' · '),
+  params: { employmentStatus: 'active' },
+  mode: 'search',
+};

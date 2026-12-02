@@ -102,6 +102,7 @@ export const COMMON_AREAS_RESOURCE: ResourceConfig = {
   title: (r) => r.name,
   subtitle: (r) => [r.code, AREA_TYPES[r.areaType], r.capacityMax ? `aforo ${r.capacityMax}` : null].filter(Boolean).join(' · '),
   status: (r) => r.status,
+  statusDomain: 'area',
   detail: [
     {
       title: 'Zona',
@@ -208,6 +209,7 @@ export const RESERVATIONS_RESOURCE: ResourceConfig = {
   title: (r) => `Reserva ${r.reservationNumber}`,
   subtitle: (r) => [r.commonArea?.name, r.unit?.code].filter(Boolean).join(' · ') || null,
   status: (r) => r.status,
+  statusDomain: 'reservation',
   detail: [
     {
       title: 'Reserva',

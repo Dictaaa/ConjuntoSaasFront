@@ -1,0 +1,40 @@
+<section class="card">
+  <header class="card-header head">
+    <h2>Tareas</h2>
+    @if (tasks().length) { <span class="muted">{{ done() }} de {{ tasks().length }} hechas</span> }
+  </header>
+  <div class="card-body">
+    @if (tasks().length) {
+      <div class="progress" role="img" [attr.aria-label]="done() + ' de ' + tasks().length + ' tareas hechas'">
+        <span [style.width.%]="(done() / tasks().length) * 100"></span>
+      </div>
+      <ul class="rows">
+        @for (t of tasks(); track t.id) {
+          <li [class.is-done]="t.isCompleted">
+            <label class="check">
+              <input type="checkbox" [checked]="t.isCompleted" [disabled]="!canToggle() || busy() === t.id" (change)="toggle(t)" />
+              <span>{{ t.description }}</span>
+            </label>
+            <span class="row-end">
+              @if (t.completedAt) { <small class="muted">{{ t.completedAt | dateTime }}</small> }
+              @if (canEdit()) {
+                <button type="button" class="btn btn-ghost btn-icon btn-sm" [disabled]="busy() === t.id" [attr.aria-label]="'Quitar tarea ' + t.description" (click)="remove(t)">
+                  <span class="material-symbols-outlined">delete</span>
+                </button>
+              }
+            </span>
+          </li>
+        }
+      </ul>
+    } @else {
+      <p class="muted">Sin tareas.</p>
+    }
+
+    @if (canEdit()) {
+      <form class="add" (ngSubmit)="add()">
+        <input class="form-control" [formControl]="text" maxlength="255" placeholder="Nueva tarea" aria-label="Nueva tarea" />
+        <button type="submit" class="btn btn-outline" [disabled]="busy() === 'new'">Agregar</button>
+      </form>
+    }
+  </div>
+</section>

@@ -1,0 +1,70 @@
+<section class="card">
+  <header class="card-header head">
+    <h2>Costos</h2>
+    @if (row().overBudget) { <span class="danger">Supera el presupuesto</span> }
+  </header>
+  <div class="card-body">
+    <dl class="figures">
+      <div><dt>Estimado</dt><dd>{{ row().estimatedCost != null ? (row().estimatedCost | cop) : '—' }}</dd></div>
+      <div><dt>Presupuesto</dt><dd>{{ row().budgetAmount != null ? (row().budgetAmount | cop) : '—' }}</dd></div>
+      <div [class.danger]="row().overBudget"><dt>Costo real</dt><dd>{{ (row().finalCost ?? 0) | cop }}</dd></div>
+    </dl>
+
+    @if (costs().length) {
+      <div class="table-container">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Tipo</th><th>Descripción</th><th class="end">Cantidad</th><th class="end">Valor unitario</th><th class="end">Total</th>
+              @if (canEdit()) { <th><span class="sr-only">Acciones</span></th> }
+            </tr>
+          </thead>
+          <tbody>
+            @for (c of costs(); track c.id) {
+              <tr>
+                <td>{{ types[c.costType] ?? c.costType }}</td>
+                <td>{{ c.description }}</td>
+                <td class="end">{{ +c.quantity }}</td>
+                <td class="end">{{ c.unitCost | cop }}</td>
+                <td class="end">{{ lineTotal(c) | cop }}</td>
+                @if (canEdit()) {
+                  <td class="end">
+                    <button type="button" class="btn btn-ghost btn-icon btn-sm" [attr.aria-label]="'Quitar ' + c.description" (click)="remove(c)">
+                      <span class="material-symbols-outlined">delete</span>
+                    </button>
+                  </td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <p class="muted">Sin costos registrados.</p>
+    }
+
+    @if (canEdit()) {
+      <form class="cost-form" [formGroup]="form" (ngSubmit)="add()">
+        <label>
+          <span>Tipo</span>
+          <select class="form-control" formControlName="costType">
+            @for (t of typeKeys; track t) { <option [value]="t">{{ types[t] }}</option> }
+          </select>
+        </label>
+        <label class="wide">
+          <span>Descripción</span>
+          <input class="form-control" formControlName="description" maxlength="255" placeholder="Ej. Válvula de 1/2" />
+        </label>
+        <label>
+          <span>Cantidad</span>
+          <input class="form-control" formControlName="quantity" inputmode="decimal" />
+        </label>
+        <label>
+          <span>Valor unitario</span>
+          <input class="form-control" formControlName="unitCost" inputmode="decimal" />
+        </label>
+        <button type="submit" class="btn btn-outline" [disabled]="saving()">Agregar</button>
+      </form>
+    }
+  </div>
+</section>

@@ -92,7 +92,7 @@ describe('Bandeja de notificaciones', () => {
   it('enlaza cada notificación según el área', () => {
     expect(notificationLink({ entityType: 'pqrs_requests', entityId: 'p1' }, 'admin')).toBe('/admin/pqrs/p1');
     expect(notificationLink({ entityType: 'invoices', entityId: 'i1' }, 'portal')).toBe('/portal/pagos');
-    expect(notificationLink({ entityType: 'work_orders', entityId: 'w1' }, 'admin')).toBeNull();
+    expect(notificationLink({ entityType: 'assemblies', entityId: 'a1' }, 'admin')).toBeNull();
     expect(notificationLink({ entityType: null, entityId: null }, 'admin')).toBeNull();
   });
 

@@ -260,6 +260,8 @@ export interface ResourceConfig<T = any> {
   subtitle?: (row: T) => string | null | undefined;
   /** Estado que se muestra junto al título. */
   status?: (row: T) => string | null | undefined;
+  /** Dominio del estado del encabezado (ver status-catalog), ej. 'pqrs' para "Nueva" en femenino. */
+  statusDomain?: string;
   detail?: DetailSection<T>[];
   /** Tablas de registros hijos en el detalle. */
   detailTables?: DetailTable<T>[];
