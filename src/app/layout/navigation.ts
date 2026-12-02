@@ -102,8 +102,9 @@ export const PORTAL_NAV: NavItem[] = [
 
 export const GATE_ACTIONS: NavItem[] = [
   { label: 'Escanear QR', icon: 'qr_code_scanner', link: '/gate/escaner', permission: 'visitors.check_in' },
-  { label: 'Registrar visitante', icon: 'person_add', link: '/gate/visitantes/nuevo', permission: 'visitors.create' },
-  { label: 'Personas dentro', icon: 'groups', link: '/gate/dentro', permission: 'access.view' },
-  { label: 'Visitantes', icon: 'badge', link: '/gate/visitantes', permission: 'visitors.view', exact: true },
+  { label: 'Registrar visita', icon: 'person_add', link: '/gate/visitas/nuevo', permission: 'visitors.create' },
+  { label: 'Dentro ahora', icon: 'groups', link: '/gate/dentro', permission: 'visitors.check_in' },
+  { label: 'Visitas', icon: 'badge', link: '/gate/visitas', permission: 'visitors.view', exact: true },
+  { label: 'Alertas', icon: 'notification_important', link: '/gate/alertas', permission: 'access.view' },
   { label: 'Historial', icon: 'history', link: '/gate/historial', permission: 'access.view' },
 ];

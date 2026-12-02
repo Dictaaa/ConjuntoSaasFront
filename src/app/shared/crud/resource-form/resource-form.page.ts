@@ -96,6 +96,11 @@ export class ResourceFormPage implements OnInit, HasPendingChanges {
     return out;
   }
 
+  /** Tras guardar: al detalle, o al listado si el recurso no tiene detalle (rowLink: null). */
+  private afterSave(r: ResourceConfig, id: unknown): unknown[] {
+    return r.rowLink === null || id == null ? [r.basePath] : [r.basePath, id];
+  }
+
   control(f: FieldDef): FormControl {
     return this.form()!.group.get(f.key) as FormControl;
   }
@@ -119,10 +124,10 @@ export class ResourceFormPage implements OnInit, HasPendingChanges {
       return;
     }
     const r = this.resource();
-    const body = df.payload();
+    const body = r.toPayload ? r.toPayload(df.payload(), this.isEdit() ? 'edit' : 'create') : df.payload();
     if (this.isEdit() && !Object.keys(body).length) {
       this.saved = true;
-      this.router.navigate([r.basePath, this.id()]);
+      this.router.navigate(this.afterSave(r, this.id()));
       return;
     }
     this.saving.set(true);
@@ -132,7 +137,7 @@ export class ResourceFormPage implements OnInit, HasPendingChanges {
         this.saved = true;
         this.lookup.invalidate(r.endpoint);
         this.toast.success(this.isEdit() ? 'Cambios guardados' : `Se creó ${r.labels.withArticle} ${saved ? r.title(saved) : ''}`.trim());
-        this.router.navigate([r.basePath, saved?.id ?? this.id()]);
+        this.router.navigate(this.afterSave(r, saved?.id ?? this.id()));
       },
       error: (e) => {
         this.saving.set(false);

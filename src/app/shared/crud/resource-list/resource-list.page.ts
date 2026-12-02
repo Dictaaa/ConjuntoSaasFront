@@ -46,8 +46,9 @@ export class ResourceListPage implements OnInit {
 
   readonly columns = computed<TableColumn<any>[]>(() => {
     const cols = this.resource().columns;
-    const withActions = this.access.canUpdateAny() || this.access.canDeleteAny();
-    return withActions ? [...cols, { key: 'actions', header: '', align: 'end', width: '96px' }] : cols;
+    const inList = (this.resource().actions ?? []).some((a) => a.scope === 'row' && a.inList);
+    const withActions = inList || this.access.canUpdateAny() || this.access.canDeleteAny();
+    return withActions ? [...cols, { key: 'actions', header: '', align: 'end', width: inList ? 'auto' : '96px' }] : cols;
   });
 
   readonly subtitle = computed(() => {

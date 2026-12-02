@@ -48,10 +48,19 @@ function buildControl(f: FieldDef, raw: unknown): AbstractControl {
   return new FormControl(toControlValue(f, raw), validatorsFor(f, !!f.required));
 }
 
+/** ISO del backend → valor de <input type="datetime-local"> (hora local: 2026-12-02T15:30). */
+export function toLocalInput(raw: unknown): string {
+  const d = new Date(raw as string);
+  if (Number.isNaN(d.getTime())) return '';
+  const p = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+
 /** Valor del backend → valor del control. */
 function toControlValue(f: FieldDef, raw: unknown): unknown {
   if (raw === undefined || raw === null) return f.type === 'boolean' ? false : '';
   if (f.type === 'date' && typeof raw === 'string') return raw.slice(0, 10);
+  if (f.type === 'datetime') return toLocalInput(raw);
   if (NUMERIC.has(f.type)) return String(Number(raw)); // "12.5000" (NUMERIC de Postgres) → "12.5"
   return raw;
 }
@@ -70,6 +79,10 @@ function toPayloadValue(f: FieldDef, v: unknown): unknown {
   }
   if (f.type === 'boolean') return !!v;
   if (v === '' || v === undefined || v === null) return null;
+  if (f.type === 'datetime') {
+    const d = new Date(String(v));
+    return Number.isNaN(d.getTime()) ? null : d.toISOString();
+  }
   if (NUMERIC.has(f.type)) {
     const n = Number(String(v).replace(',', '.'));
     return Number.isFinite(n) ? n : null;

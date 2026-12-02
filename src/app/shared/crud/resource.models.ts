@@ -35,6 +35,8 @@ export type FieldType =
   | 'text' | 'email' | 'tel' | 'textarea'
   | 'number' | 'decimal'
   | 'date'
+  /** Fecha y hora (hora local del navegador; se envía en ISO-8601 UTC). */
+  | 'datetime'
   | 'select' | 'relation'
   | 'boolean'
   /** Lista repetible de sub-campos (ej. ítems de una factura). Valor: arreglo de objetos. */
@@ -94,7 +96,8 @@ export interface FormSection {
 export interface FilterDef {
   key: string;
   label: string;
-  type: 'select' | 'boolean' | 'relation';
+  /** 'date': selector de fecha (ej. desde/hasta en un historial). */
+  type: 'select' | 'boolean' | 'relation' | 'date';
   options?: FieldOption[];
   relation?: RelationSource;
   /** Valor inicial del filtro. */
@@ -144,6 +147,8 @@ export interface ResourceAction<T = any> {
   icon?: string;
   scope: 'row' | 'list';
   permission: string | string[];
+  /** Acción de fila que también se muestra en cada fila del listado (ej. "Registrar salida"). */
+  inList?: boolean;
   /** Solo para algunas filas (ej. "Emitir" solo en borrador). */
   visible?: (row: T) => boolean;
   tone?: 'primary' | 'danger' | 'default';
@@ -230,6 +235,8 @@ export interface ResourceConfig<T = any> {
   form: FormSection[];
   /** Formulario de edición cuando el backend acepta otros campos al editar (ej. factura: solo vencimiento y notas). */
   editForm?: FormSection[];
+  /** Ajusta el cuerpo antes de enviarlo (ej. anidar los datos del visitante en `visitor`). */
+  toPayload?: (body: Record<string, unknown>, mode: 'create' | 'edit') => Record<string, unknown>;
   /** false = no se crea desde el front (ej. pagos solo por recibo, reportes). */
   creatable?: boolean;
   /** Se puede editar este registro (ej. facturas solo en borrador). false = nunca. */

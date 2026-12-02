@@ -139,3 +139,104 @@ export const MONTHS: Record<string, string> = {
   1: 'Enero', 2: 'Febrero', 3: 'Marzo', 4: 'Abril', 5: 'Mayo', 6: 'Junio',
   7: 'Julio', 8: 'Agosto', 9: 'Septiembre', 10: 'Octubre', 11: 'Noviembre', 12: 'Diciembre',
 };
+
+// ---------- Portería ----------
+
+export const VISIT_TYPES: Record<string, string> = {
+  guest: 'Invitado',
+  delivery: 'Domicilio / entrega',
+  service_provider: 'Prestador de servicio',
+  moving: 'Trasteo',
+  contractor: 'Contratista',
+  external_worker: 'Trabajador externo',
+  taxi_rideshare: 'Taxi / transporte',
+  official: 'Entidad oficial',
+  other: 'Otro',
+};
+
+export const VISIT_STATUSES: Record<string, string> = {
+  preauthorized: 'Preautorizada',
+  expected: 'Esperada',
+  checked_in: 'Dentro',
+  checked_out: 'Salió',
+  denied: 'Rechazada',
+  expired: 'Vencida',
+  cancelled: 'Cancelada',
+  no_show: 'No asistió',
+};
+
+/** Cómo autorizó el residente un ingreso que registra la portería. */
+export const WALK_IN_AUTHORIZATION: Record<string, string> = {
+  preauthorized: 'Preautorizada (sin llamada)',
+  intercom: 'Citófono',
+  phone_call: 'Llamada telefónica',
+  in_person: 'En persona',
+  manual: 'Otro (manual)',
+};
+
+export const AUTHORIZATION_METHODS: Record<string, string> = {
+  ...WALK_IN_AUTHORIZATION,
+  app: 'App del residente',
+  qr: 'Código QR',
+};
+
+export const VEHICLE_TYPES: Record<string, string> = {
+  car: 'Carro',
+  motorcycle: 'Moto',
+  bicycle: 'Bicicleta',
+  truck: 'Camión',
+  van: 'Camioneta / van',
+  electric_scooter: 'Patineta eléctrica',
+  other: 'Otro',
+};
+
+export const ACCESS_POINT_TYPES: Record<string, string> = {
+  main_gate: 'Portería principal',
+  pedestrian: 'Peatonal',
+  vehicular: 'Vehicular',
+  service: 'Servicio',
+  tower_lobby: 'Lobby de torre',
+  garage: 'Parqueadero',
+  other: 'Otro',
+};
+
+export const ACCESS_DIRECTIONS: Record<string, string> = { in: 'Entrada', out: 'Salida' };
+
+export const ACCESS_METHODS: Record<string, string> = {
+  qr: 'QR',
+  rfid: 'Tarjeta / tag',
+  biometric: 'Biométrico',
+  facial: 'Reconocimiento facial',
+  plate_recognition: 'Lectura de placa',
+  manual: 'Manual',
+  remote: 'Remoto',
+  pin: 'PIN',
+};
+
+export const ACCESS_SUBJECTS: Record<string, string> = {
+  resident: 'Residente',
+  visitor: 'Visitante',
+  employee: 'Empleado',
+  provider: 'Proveedor',
+  vehicle: 'Vehículo',
+  other: 'Otro',
+};
+
+export const ALERT_TYPES: Record<string, string> = {
+  unauthorized_visitor: 'Visitante no autorizado',
+  blacklisted_visitor: 'Visitante vetado',
+  expired_authorization: 'Autorización vencida',
+  unregistered_vehicle: 'Vehículo no registrado',
+  forced_entry: 'Ingreso forzado',
+  panic_button: 'Botón de pánico',
+  tailgating: 'Ingreso en cola (sin registro)',
+  other: 'Otro',
+};
+
+export const ALERT_SEVERITIES: Record<string, string> = {
+  info: 'Informativa',
+  low: 'Baja',
+  medium: 'Media',
+  high: 'Alta',
+  critical: 'Crítica',
+};

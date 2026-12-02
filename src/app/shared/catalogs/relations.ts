@@ -29,3 +29,10 @@ export const FEE_CONCEPTS_SOURCE: RelationSource = {
   params: { isActive: true },
   mode: 'select',
 };
+
+export const ACCESS_POINTS_SOURCE: RelationSource = {
+  endpoint: '/access-points',
+  label: (p) => p.name,
+  params: { isActive: true },
+  mode: 'select',
+};

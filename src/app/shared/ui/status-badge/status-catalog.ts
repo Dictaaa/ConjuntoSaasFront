@@ -121,6 +121,18 @@ const DOMAIN_STATUS: Record<string, StatusDef> = {
   'sanction.assessed': { label: 'Evaluada', tone: 'info' },
   'work_order.completed': { label: 'Terminada', tone: 'success' },
   'invoice.void': { label: 'Anulada', tone: 'neutral' },
+  'severity.info': { label: 'Informativa', tone: 'neutral' },
+  'alert.open': { label: 'Abierta', tone: 'danger' },
+  'alert.acknowledged': { label: 'En atención', tone: 'warning' },
+  'alert.resolved': { label: 'Resuelta', tone: 'success' },
+  'alert.dismissed': { label: 'Descartada', tone: 'neutral' },
+  'access.granted': { label: 'Permitido', tone: 'success' },
+  'access.denied': { label: 'Denegado', tone: 'danger' },
+  'visit.denied': { label: 'Rechazada', tone: 'danger' },
+  'visit.expired': { label: 'Vencida', tone: 'neutral' },
+  'visit.cancelled': { label: 'Cancelada', tone: 'neutral' },
+  'visit.preauthorized': { label: 'Preautorizada', tone: 'info' },
+  'visit.expected': { label: 'Esperada', tone: 'info' },
 };
 
 /** Convierte `in_progress` → "In progress" para estados que aún no están en el catálogo. */

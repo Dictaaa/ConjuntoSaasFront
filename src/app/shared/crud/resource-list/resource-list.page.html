@@ -23,14 +23,20 @@
   }
 
   @for (f of resource().filters ?? []; track f.key) {
-    <label toolbar class="filter">
-      <span class="sr-only">{{ f.label }}</span>
-      <select class="form-control" [value]="filterValue(f)" (change)="onFilter(f, $any($event.target).value)">
-        <option value="">{{ f.label }}: todos</option>
-        @for (o of filterOptions()[f.key] ?? []; track o.value) {
-          <option [value]="o.value" [selected]="filterValue(f) === '' + o.value">{{ o.label }}</option>
-        }
-      </select>
+    <!-- Un solo elemento raíz por filtro: así se proyecta en la barra [toolbar] de la tabla. -->
+    <label toolbar class="filter" [class.filter-date]="f.type === 'date'">
+      @if (f.type === 'date') {
+        <span>{{ f.label }}</span>
+        <input type="date" class="form-control" [value]="filterValue(f)" (change)="onFilter(f, $any($event.target).value)" />
+      } @else {
+        <span class="sr-only">{{ f.label }}</span>
+        <select class="form-control" [value]="filterValue(f)" (change)="onFilter(f, $any($event.target).value)">
+          <option value="">{{ f.label }}: todos</option>
+          @for (o of filterOptions()[f.key] ?? []; track o.value) {
+            <option [value]="o.value" [selected]="filterValue(f) === '' + o.value">{{ o.label }}</option>
+          }
+        </select>
+      }
     </label>
   }
 
@@ -40,6 +46,7 @@
 
   <ng-template appCell="actions" [appCellOf]="store.rows()" let-row>
     <div class="row-actions">
+      <app-resource-actions [resource]="resource()" scope="row" [row]="row" inline (done)="store.reload()" />
       @if (access.canUpdate(row)) {
         <a class="btn btn-ghost btn-icon" [routerLink]="[resource().basePath, row.id, 'editar']" [attr.aria-label]="'Editar ' + resource().title(row)">
           <span class="material-symbols-outlined">edit</span>

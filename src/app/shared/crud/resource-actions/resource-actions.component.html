@@ -1,6 +1,6 @@
 @for (a of actions(); track a.key) {
   <button type="button" class="btn" [class.btn-primary]="a.tone === 'primary'" [class.btn-outline]="a.tone !== 'primary'"
-          [class.danger]="a.tone === 'danger'" [disabled]="!!running()" (click)="run(a)">
+          [class.danger]="a.tone === 'danger'" [class.btn-sm]="inline()" [disabled]="!!running()" (click)="run(a)">
     @if (a.icon) { <span class="material-symbols-outlined" aria-hidden="true">{{ a.icon }}</span> }
     {{ running() === a.key ? 'Procesando…' : a.label }}
   </button>

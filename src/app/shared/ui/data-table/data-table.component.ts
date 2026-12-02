@@ -141,7 +141,7 @@ export class DataTableComponent<T = any> {
   /** Clic en la fila: ignora clics en botones, enlaces y campos dentro de la fila. */
   onRowClick(row: T, event: MouseEvent): void {
     const target = event.target as HTMLElement | null;
-    if (target?.closest('a, button, input, select, textarea, label, [role="button"]')) return;
+    if (target?.closest('a, button, input, select, textarea, label, dialog, [role="button"]')) return;
     if (window.getSelection()?.toString()) return; // el usuario está seleccionando texto
     this.rowClick.emit(row);
     const link = this.rowLink()?.(row);

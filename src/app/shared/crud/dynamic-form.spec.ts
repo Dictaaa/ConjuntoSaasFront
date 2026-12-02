@@ -55,6 +55,15 @@ describe('DynamicForm', () => {
     f.group.get('rooms')!.setValue('2.5');
     expect(f.group.get('rooms')!.invalid).toBeTrue();
   });
+
+  it('fecha y hora: muestra la hora local y envía ISO en UTC', () => {
+    const at = new Date(2026, 11, 2, 15, 30); // 2 dic 2026, 3:30 p. m. hora local
+    const f = new DynamicForm([{ title: 'X', fields: [{ key: 'at', label: 'Hora', type: 'datetime' }] }], 'edit', { at: at.toISOString() });
+    expect(f.group.get('at')!.value).toBe('2026-12-02T15:30');
+    f.group.get('at')!.setValue('2026-12-03T08:05');
+    f.group.get('at')!.markAsDirty();
+    expect(f.payload()).toEqual({ at: new Date(2026, 11, 3, 8, 5).toISOString() });
+  });
 });
 
 describe('Configuraciones de recursos', () => {

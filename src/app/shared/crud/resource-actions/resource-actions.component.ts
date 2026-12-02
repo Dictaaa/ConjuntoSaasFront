@@ -1,4 +1,4 @@
-import { Component, DestroyRef, computed, inject, input, output, signal } from '@angular/core';
+import { booleanAttribute, Component, DestroyRef, computed, inject, input, output, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { Observable } from 'rxjs';
 import { ApiService } from '../../../core/http/api.service';
@@ -38,12 +38,16 @@ export class ResourceActionsComponent {
   readonly resource = input.required<ResourceConfig>();
   readonly scope = input<'row' | 'list'>('row');
   readonly row = input<any>(null);
+  /** En la fila del listado: solo acciones con inList y botones compactos. */
+  readonly inline = input(false, { transform: booleanAttribute });
   /** Tras ejecutar una acción con éxito (para recargar). */
   readonly done = output<{ action: ResourceAction; result: unknown }>();
 
   readonly access = injectResourceAccess(this.resource);
   readonly actions = computed(() =>
-    (this.resource().actions ?? []).filter((a) => a.scope === this.scope() && this.access.canRun(a, this.scope() === 'row' ? this.row() : {})),
+    (this.resource().actions ?? []).filter(
+      (a) => a.scope === this.scope() && (!this.inline() || a.inList) && this.access.canRun(a, this.scope() === 'row' ? this.row() : {}),
+    ),
   );
 
   readonly running = signal<string | null>(null);
