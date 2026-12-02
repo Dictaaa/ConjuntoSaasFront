@@ -1,6 +1,6 @@
-<a class="bell" [routerLink]="link()" aria-label="Notificaciones">
+<a class="bell" [routerLink]="link()" [attr.aria-label]="unread() > 0 ? 'Notificaciones: ' + unread() + ' sin leer' : 'Notificaciones'">
   <span class="material-symbols-outlined">notifications</span>
   @if (unread() > 0) {
-    <span class="count">{{ unread() > 99 ? '99+' : unread() }}</span>
+    <span class="count" aria-hidden="true">{{ unread() > 99 ? '99+' : unread() }}</span>
   }
 </a>

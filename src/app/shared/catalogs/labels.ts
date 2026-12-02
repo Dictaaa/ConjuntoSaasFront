@@ -364,3 +364,61 @@ export const DAMAGE_STATUSES: Record<string, string> = {
 export const WEEKDAYS: Record<string, string> = {
   1: 'Lunes', 2: 'Martes', 3: 'Miércoles', 4: 'Jueves', 5: 'Viernes', 6: 'Sábado', 7: 'Domingo',
 };
+
+// Comunicaciones (announcements, notifications, notification_templates)
+export const ANNOUNCEMENT_TYPES: Record<string, string> = {
+  general: 'General',
+  emergency: 'Emergencia',
+  maintenance: 'Mantenimiento',
+  payment_reminder: 'Recordatorio de pago',
+  meeting: 'Reunión o asamblea',
+  event: 'Evento',
+  regulation: 'Reglamento',
+  security: 'Seguridad',
+  other: 'Otro',
+};
+
+export const ANNOUNCEMENT_STATUSES: Record<string, string> = {
+  draft: 'Borrador',
+  scheduled: 'Programado',
+  published: 'Publicado',
+  archived: 'Archivado',
+};
+
+/** Audiencias que el front puede armar. Piso y rol existen en el backend, pero aún no hay endpoints para listarlos. */
+export const AUDIENCE_TYPES: Record<string, string> = {
+  all: 'Todo el conjunto',
+  building: 'Torres o bloques',
+  unit: 'Inmuebles',
+  custom: 'Personas específicas',
+};
+
+/** Todas las audiencias del backend (para mostrar las ya guardadas). */
+export const AUDIENCE_LABELS: Record<string, string> = {
+  ...AUDIENCE_TYPES,
+  floor: 'Pisos',
+  role: 'Roles',
+};
+
+export const NOTIFICATION_CHANNELS: Record<string, string> = {
+  in_app: 'En la app',
+  email: 'Correo',
+  whatsapp: 'WhatsApp',
+  push: 'Push',
+  sms: 'SMS',
+};
+
+export const NOTIFICATION_TYPES: Record<string, string> = {
+  announcement: 'Comunicados',
+  emergency: 'Emergencias',
+  maintenance: 'Mantenimiento',
+  payment_reminder: 'Pagos',
+  reservation: 'Reservas',
+  visitor: 'Visitantes',
+  package: 'Paquetes',
+  pqrs: 'PQRS',
+  expiration: 'Vencimientos',
+  assembly: 'Asambleas',
+  system: 'Sistema',
+  other: 'Otras',
+};

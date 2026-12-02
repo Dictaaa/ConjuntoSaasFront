@@ -245,6 +245,8 @@ export interface ResourceConfig<T = any> {
   form: FormSection[];
   /** Formulario de edición cuando el backend acepta otros campos al editar (ej. factura: solo vencimiento y notas). */
   editForm?: FormSection[];
+  /** Valores del formulario de edición a partir del registro (lo inverso de toPayload; ej. destinatarios de un comunicado). */
+  toForm?: (row: T) => Record<string, unknown>;
   /** Ajusta el cuerpo antes de enviarlo (ej. anidar los datos del visitante en `visitor`). */
   toPayload?: (body: Record<string, unknown>, mode: 'create' | 'edit') => Record<string, unknown>;
   /** false = no se crea desde el front (ej. pagos solo por recibo, reportes). */

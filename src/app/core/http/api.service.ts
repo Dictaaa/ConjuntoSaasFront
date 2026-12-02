@@ -1,9 +1,10 @@
-import { HttpClient, HttpParams, HttpResponse } from '@angular/common/http';
+import { HttpClient, HttpContext, HttpParams, HttpResponse } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { Page } from '../../shared/models/page';
 import { ListQuery, toListParams } from '../../shared/models/pagination';
+import { SILENT_ERRORS } from './error.interceptor';
 
 type Params = Record<string, string | number | boolean | null | undefined>;
 
@@ -26,8 +27,10 @@ export class ApiService {
   private readonly http = inject(HttpClient);
   readonly base = environment.apiUrl;
 
-  get<T>(path: string, params?: Params): Observable<T> {
-    return this.http.get<unknown>(this.base + path, { params: this.toParams(params) }).pipe(map((b) => unwrap<T>(b)));
+  /** silent: petición en segundo plano, sin avisos de error (ver SILENT_ERRORS). */
+  get<T>(path: string, params?: Params, opts: { silent?: boolean } = {}): Observable<T> {
+    const context = opts.silent ? new HttpContext().set(SILENT_ERRORS, true) : undefined;
+    return this.http.get<unknown>(this.base + path, { params: this.toParams(params), context }).pipe(map((b) => unwrap<T>(b)));
   }
   /** GET de un listado paginado. Acepta un ListQuery (page/limit/sort/search/filtros) o parámetros sueltos. */
   list<T>(path: string, query?: ListQuery | Params): Observable<Page<T>> {

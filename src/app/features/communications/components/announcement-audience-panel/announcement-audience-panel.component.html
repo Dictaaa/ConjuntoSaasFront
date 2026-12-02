@@ -1,0 +1,83 @@
+<section class="card">
+  <header class="card-header head">
+    <h2>{{ sent() ? 'Lectura' : 'Destinatarios' }}</h2>
+    @if (sent() && report()?.recipients?.length) {
+      <label class="check">
+        <input type="checkbox" [checked]="onlyPending()" (change)="onlyPending.set(!onlyPending())" />
+        Solo pendientes
+      </label>
+    }
+  </header>
+
+  @if (error()) {
+    <app-empty-state icon="error" tone="danger" title="No se pudo cargar la información" [compact]="true">
+      <button type="button" class="btn btn-outline btn-sm" (click)="load()">Reintentar</button>
+    </app-empty-state>
+  } @else if (!sent()) {
+    @if (!preview()) {
+      <app-loading variant="skeleton" [rows]="3" />
+    } @else if (!preview()!.total) {
+      <app-empty-state icon="group_off" tone="danger" title="La audiencia no tiene destinatarios" message="Revisa los destinatarios: así no se puede publicar." [compact]="true" />
+    } @else {
+      <div class="card-body">
+        <dl class="stats">
+          <div><dt>Personas</dt><dd>{{ preview()!.total }}</dd></div>
+          <div><dt>Con correo</dt><dd>{{ preview()!.withEmail }}</dd></div>
+          <div><dt>Con WhatsApp o celular</dt><dd>{{ preview()!.withWhatsapp }}</dd></div>
+        </dl>
+        <details>
+          <summary>Ver personas{{ preview()!.people.length < preview()!.total ? ' (primeras ' + preview()!.people.length + ')' : '' }}</summary>
+          <ul class="people">
+            @for (p of preview()!.people; track p.id) {
+              <li><span>{{ p.fullName }}</span><small>{{ p.email ?? 'Sin correo' }}</small></li>
+            }
+          </ul>
+        </details>
+      </div>
+    }
+  } @else {
+    @if (!report()) {
+      <app-loading variant="skeleton" [rows]="4" />
+    } @else {
+      <div class="card-body">
+        <dl class="stats">
+          <div><dt>Recibido por</dt><dd>{{ report()!.stats.total }}</dd></div>
+          <div><dt>Leído</dt><dd>{{ report()!.stats.read }} <small>({{ pct(report()!.stats.read, report()!.stats.total) }} %)</small></dd></div>
+          @if (report()!.stats.requiresReadConfirmation) {
+            <div><dt>Confirmado</dt><dd>{{ report()!.stats.confirmed }} <small>({{ pct(report()!.stats.confirmed, report()!.stats.total) }} %)</small></dd></div>
+          }
+          <div [class.warn]="report()!.stats.pending > 0"><dt>Pendientes</dt><dd>{{ report()!.stats.pending }}</dd></div>
+        </dl>
+        <div class="bar" role="img" [attr.aria-label]="pct(report()!.stats.read, report()!.stats.total) + ' % leído'">
+          <span [style.width.%]="pct(report()!.stats.read, report()!.stats.total)"></span>
+        </div>
+      </div>
+      @if (shown().length) {
+        <div class="table-container">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Persona</th>
+                <th>Leído</th>
+                @if (report()!.stats.requiresReadConfirmation) { <th>Confirmado</th> }
+              </tr>
+            </thead>
+            <tbody>
+              @for (r of shown(); track r.id) {
+                <tr>
+                  <td>{{ r.person?.fullName ?? '—' }}</td>
+                  <td>{{ r.readAt ? (r.readAt | dateTime) : 'Sin leer' }}</td>
+                  @if (report()!.stats.requiresReadConfirmation) {
+                    <td>{{ r.readConfirmedAt ? (r.readConfirmedAt | dateTime) : 'Pendiente' }}</td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <app-empty-state icon="task_alt" title="Nadie pendiente" [compact]="true" />
+      }
+    }
+  }
+</section>

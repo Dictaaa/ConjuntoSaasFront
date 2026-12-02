@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { resourceRoutes } from '../../shared/crud/resource-routes';
+import { communicationsResources } from '../communications/communications.resources';
 import { pqrsResources } from '../pqrs/pqrs.resources';
 
 /** /portal — residentes y propietarios */
@@ -11,6 +12,8 @@ export const PORTAL_ROUTES: Routes = [
   { path: 'visitantes', title: 'Mis visitantes', data: { permission: 'visitors.view' }, loadComponent: () => import('./pages/my-visitors/my-visitors.component').then((m) => m.MyVisitorsComponent) },
   // PQRS del residente: la misma configuración que usa la administración; los permisos deciden qué ve y qué puede hacer.
   { path: 'pqrs', children: resourceRoutes(pqrsResources('/portal/pqrs').tickets, { titles: { list: 'Mis PQRS', detail: 'Mi solicitud' } }) },
-  { path: 'comunicados', title: 'Comunicados', data: { permission: 'announcements.view' }, loadComponent: () => import('./pages/my-communications/my-communications.component').then((m) => m.MyCommunicationsComponent) },
+  // Comunicados: la misma configuración de la administración; el backend solo devuelve los publicados y dirigidos al residente.
+  { path: 'comunicados', children: resourceRoutes(communicationsResources('/portal/comunicados').announcements) },
+  { path: 'notificaciones', title: 'Notificaciones', data: { area: 'portal' }, loadComponent: () => import('../communications/pages/notifications-inbox/notifications-inbox.page').then((m) => m.NotificationsInboxPage) },
   { path: 'documentos', title: 'Documentos', data: { permission: 'documents.view' }, loadComponent: () => import('./pages/my-documents/my-documents.component').then((m) => m.MyDocumentsComponent) },
 ];

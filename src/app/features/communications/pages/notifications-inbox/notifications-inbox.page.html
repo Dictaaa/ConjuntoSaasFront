@@ -1,0 +1,106 @@
+<app-page-header title="Notificaciones" [subtitle]="unread() ? unread() + ' sin leer' : 'Todo al día'">
+  @if (view() === 'inbox' && unread() > 0) {
+    <button type="button" class="btn btn-outline" (click)="markAll()">
+      <span class="material-symbols-outlined">done_all</span>Marcar todas como leídas
+    </button>
+  }
+</app-page-header>
+
+<nav class="tabs" aria-label="Secciones">
+  <button type="button" [class.active]="view() === 'inbox'" [attr.aria-current]="view() === 'inbox' ? 'page' : null" (click)="view.set('inbox')">Bandeja</button>
+  <button type="button" [class.active]="view() === 'prefs'" [attr.aria-current]="view() === 'prefs' ? 'page' : null" (click)="showPrefs()">Preferencias</button>
+</nav>
+
+@if (view() === 'inbox') {
+  <div class="toolbar">
+    <div class="segmented" role="group" aria-label="Lectura">
+      <button type="button" [class.on]="!onlyUnread()" [attr.aria-pressed]="!onlyUnread()" (click)="setUnread(false)">Todas</button>
+      <button type="button" [class.on]="onlyUnread()" [attr.aria-pressed]="onlyUnread()" (click)="setUnread(true)">Sin leer</button>
+    </div>
+    <select class="form-control type" aria-label="Tipo" [value]="type()" (change)="setType($any($event.target).value)">
+      <option value="">Todos los tipos</option>
+      @for (t of typeKeys; track t) { <option [value]="t">{{ types[t] }}</option> }
+    </select>
+  </div>
+
+  @if (error()) {
+    <div class="card">
+      <app-empty-state icon="error" tone="danger" title="No se pudieron cargar las notificaciones">
+        <button type="button" class="btn btn-outline" (click)="load()">Reintentar</button>
+      </app-empty-state>
+    </div>
+  } @else if (items() === null) {
+    <div class="card"><app-loading variant="skeleton" [rows]="6" /></div>
+  } @else if (!items()!.length) {
+    <div class="card">
+      <app-empty-state icon="notifications_off" [title]="onlyUnread() ? 'No tienes notificaciones sin leer' : 'Sin notificaciones'" />
+    </div>
+  } @else {
+    <ul class="card list">
+      @for (n of items(); track n.id) {
+        <li>
+          <button type="button" class="item" [class.unread]="!n.readAt" [class.emergency]="n.notificationType === 'emergency'" (click)="open(n)">
+            <span class="icon material-symbols-outlined" aria-hidden="true">{{ icons[n.notificationType] ?? 'notifications' }}</span>
+            <span class="text">
+              <strong>{{ n.title }}</strong>
+              @if (n.body) { <span class="body">{{ n.body }}</span> }
+              <small>{{ types[n.notificationType] ?? n.notificationType }} · {{ n.createdAt | dateTime }}</small>
+            </span>
+            @if (!n.readAt) { <span class="dot" aria-label="Sin leer"></span> }
+            @if (link(n)) { <span class="go material-symbols-outlined" aria-hidden="true">chevron_right</span> }
+          </button>
+        </li>
+      }
+    </ul>
+    @if (hasMore()) {
+      <div class="more">
+        <button type="button" class="btn btn-outline" [disabled]="loadingMore()" (click)="more()">
+          {{ loadingMore() ? 'Cargando…' : 'Cargar más' }}
+        </button>
+      </div>
+    }
+  }
+} @else {
+  <section class="card">
+    <header class="card-header">
+      <h2>¿Por dónde quieres recibir cada aviso?</h2>
+      <p class="muted">Las emergencias siempre llegan por todos los canales disponibles.</p>
+    </header>
+    @if (prefsError()) {
+      <app-empty-state icon="error" tone="danger" title="No se pudieron cargar tus preferencias" [compact]="true" />
+    } @else if (!prefs()) {
+      <app-loading variant="skeleton" [rows]="6" />
+    } @else {
+      <div class="table-container">
+        <table class="table prefs">
+          <thead>
+            <tr>
+              <th>Tipo de aviso</th>
+              @for (c of prefChannels; track c) { <th class="center">{{ channels[c] }}</th> }
+            </tr>
+          </thead>
+          <tbody>
+            @for (t of prefTypes; track t) {
+              <tr>
+                <td>
+                  <span class="material-symbols-outlined small" aria-hidden="true">{{ icons[t] }}</span>
+                  {{ types[t] }}
+                </td>
+                @for (c of prefChannels; track c) {
+                  <td class="center">
+                    <input type="checkbox" [checked]="prefs()![t][c]" [disabled]="readOnly()" [attr.aria-label]="types[t] + ' por ' + channels[c]" (change)="toggle(t, c)" />
+                  </td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <div class="card-body save">
+        <button type="button" class="btn btn-primary" [disabled]="savingPrefs() || readOnly()" (click)="savePrefs()">
+          {{ savingPrefs() ? 'Guardando…' : 'Guardar preferencias' }}
+        </button>
+      </div>
+    }
+  </section>
+}

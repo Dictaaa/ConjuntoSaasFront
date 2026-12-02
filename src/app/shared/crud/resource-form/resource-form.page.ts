@@ -76,7 +76,7 @@ export class ResourceFormPage implements OnInit, HasPendingChanges {
           this.loadError.set(`Este registro ya no se puede editar en su estado actual.`);
           return;
         }
-        this.form.set(new DynamicForm(r.editForm ?? r.form, 'edit', row, this.destroyRef, this.formOpts));
+        this.form.set(new DynamicForm(r.editForm ?? r.form, 'edit', r.toForm ? r.toForm(row) : row, this.destroyRef, this.formOpts));
       },
       error: (e) => this.loadError.set(isApiError(e) && e.status === 404 ? 'No encontramos este registro. Puede que haya sido eliminado.' : 'No se pudo cargar la información.'),
     });

@@ -1,8 +1,12 @@
 import { Routes } from '@angular/router';
+import { resourceRoutes } from '../../shared/crud/resource-routes';
+import { communicationsResources } from './communications.resources';
 
-/** /admin/comunicados (las notificaciones propias van en /admin/notificaciones, sin permiso especial) */
+const r = communicationsResources('/admin/comunicados', { staff: true });
+
+/** /admin/comunicados — comunicados y plantillas salen del motor CRUD (communications.resources.ts). */
 export const COMMUNICATIONS_ROUTES: Routes = [
-  { path: '', title: 'Comunicados', loadComponent: () => import('./pages/announcements-list/announcements-list.component').then((m) => m.AnnouncementsListComponent) },
-  { path: 'nuevo', title: 'Nuevo comunicado', data: { permission: 'announcements.create' }, loadComponent: () => import('./pages/announcement-create/announcement-create.component').then((m) => m.AnnouncementCreateComponent) },
-  { path: 'plantillas', title: 'Plantillas de mensajes', data: { permission: 'settings.view' }, loadComponent: () => import('./pages/message-templates/message-templates.component').then((m) => m.MessageTemplatesComponent) },
+  // Plantillas: listado y crear (no hay GET /:id: se editan desde el listado).
+  { path: 'plantillas', children: resourceRoutes(r.templates).slice(0, 2) },
+  ...resourceRoutes(r.announcements),
 ];
