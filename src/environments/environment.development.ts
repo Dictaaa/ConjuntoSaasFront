@@ -1,4 +1,5 @@
 export const environment = {
   production: false,
-  apiUrl: 'http://localhost:3000/api/v1', // ajusta el puerto al PORT de tu backend
+  // Relativa: `ng serve` la redirige al backend con proxy.conf.json (sin problemas de CORS)
+  apiUrl: '/api/v1',
 };

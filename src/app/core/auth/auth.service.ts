@@ -7,13 +7,16 @@ import { SessionService } from './session.service';
 import { TokenService } from './token.service';
 import { AuthTokens, LoginRequest, LoginResponse, MeResponse } from './auth.models';
 
-/** TODO: cambia estos nombres por los role_code reales de tu tabla de roles. Lo no listado cae en /admin. */
+/**
+ * Pantalla de inicio por role_code (tabla `roles` del backend). Lo no listado cae en /admin:
+ * complex_admin, company_admin, council_member, accountant.
+ * Pendiente de definir: employee y provider (por ahora van a /admin).
+ */
 const ROLE_HOME: Record<string, string> = {
   resident: '/portal',
   owner: '/portal',
-  tenant: '/portal',
-  gatekeeper: '/gate',
-  doorman: '/gate',
+  security_guard: '/gate',
+  receptionist: '/gate',
 };
 
 @Injectable({ providedIn: 'root' })
