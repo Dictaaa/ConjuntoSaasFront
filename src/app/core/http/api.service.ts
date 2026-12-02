@@ -1,7 +1,9 @@
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpParams, HttpResponse } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 import { environment } from '../../../environments/environment';
+import { Page } from '../../shared/models/page';
+import { ListQuery, toListParams } from '../../shared/models/pagination';
 
 type Params = Record<string, string | number | boolean | null | undefined>;
 
@@ -11,6 +13,14 @@ const unwrap = <T>(body: unknown): T =>
     ? (body as { data: T }).data
     : body) as T;
 
+/** Normaliza un listado: `{ data, meta }` paginado, `{ data: [] }` o un arreglo plano. */
+const toPage = <T>(body: unknown): Page<T> => {
+  const b = body as { data?: unknown; meta?: Page<T>['meta'] } | unknown[] | null;
+  const data = (Array.isArray(b) ? b : Array.isArray(b?.data) ? b.data : []) as T[];
+  const meta = !Array.isArray(b) && b?.meta ? b.meta : { page: 1, limit: data.length, total: data.length, pages: data.length ? 1 : 0 };
+  return { data, meta };
+};
+
 @Injectable({ providedIn: 'root' })
 export class ApiService {
   private readonly http = inject(HttpClient);
@@ -18,6 +28,11 @@ export class ApiService {
 
   get<T>(path: string, params?: Params): Observable<T> {
     return this.http.get<unknown>(this.base + path, { params: this.toParams(params) }).pipe(map((b) => unwrap<T>(b)));
+  }
+  /** GET de un listado paginado. Acepta un ListQuery (page/limit/sort/search/filtros) o parámetros sueltos. */
+  list<T>(path: string, query?: ListQuery | Params): Observable<Page<T>> {
+    const params = query && 'page' in query && 'limit' in query ? toListParams(query as ListQuery) : (query as Params | undefined);
+    return this.http.get<unknown>(this.base + path, { params: this.toParams(params) }).pipe(map((b) => toPage<T>(b)));
   }
   post<T>(path: string, body?: unknown): Observable<T> {
     return this.http.post<unknown>(this.base + path, body ?? {}).pipe(map((b) => unwrap<T>(b)));
@@ -30,6 +45,14 @@ export class ApiService {
   }
   delete<T>(path: string): Observable<T> {
     return this.http.delete<unknown>(this.base + path).pipe(map((b) => unwrap<T>(b)));
+  }
+  /** POST multipart (archivos). No fija Content-Type: el navegador agrega el boundary. */
+  upload<T>(path: string, form: FormData): Observable<T> {
+    return this.http.post<unknown>(this.base + path, form).pipe(map((b) => unwrap<T>(b)));
+  }
+  /** GET binario (PDF, Excel, CSV) con los headers, para leer el nombre del archivo. */
+  blob(path: string, params?: Params): Observable<HttpResponse<Blob>> {
+    return this.http.get(this.base + path, { params: this.toParams(params), responseType: 'blob', observe: 'response' });
   }
 
   private toParams(p?: Params): HttpParams {

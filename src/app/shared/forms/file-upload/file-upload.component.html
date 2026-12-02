@@ -1,1 +1,29 @@
-<p>file-upload works!</p>
+<label class="drop" [class.dragging]="dragging()" [class.disabled]="disabled()"
+       (dragover)="onDragOver($event)" (dragleave)="dragging.set(false)" (drop)="onDrop($event)">
+  <input #picker type="file" class="native" [attr.id]="inputId()" [accept]="accept()" [multiple]="multiple()"
+         [disabled]="disabled()" (change)="onPick(picker)" />
+  <span class="material-symbols-outlined icon" aria-hidden="true">upload_file</span>
+  <span class="cta"><strong>Elige {{ multiple() ? 'archivos' : 'un archivo' }}</strong> o arrástralo aquí</span>
+  <span class="hint">{{ hint() ?? ('Hasta ' + maxSizeMb() + ' MB' + (accept() ? ' · ' + accept() : '')) }}</span>
+</label>
+
+@if (rejected().length) {
+  <ul class="rejected" role="alert">
+    @for (r of rejected(); track $index) { <li>{{ r }}</li> }
+  </ul>
+}
+
+@if (files().length) {
+  <ul class="files">
+    @for (f of files(); track $index) {
+      <li>
+        <span class="material-symbols-outlined" aria-hidden="true">description</span>
+        <span class="name" [title]="f.name">{{ f.name }}</span>
+        <span class="size">{{ formatBytes(f.size) }}</span>
+        <button type="button" (click)="remove($index)" [disabled]="disabled()" [attr.aria-label]="'Quitar ' + f.name">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </li>
+    }
+  </ul>
+}

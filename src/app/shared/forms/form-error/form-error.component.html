@@ -1,1 +1,5 @@
-<p>form-error works!</p>
+@if (message; as m) {
+  <span class="error" role="alert" [attr.id]="id()">
+    <span class="material-symbols-outlined" aria-hidden="true">error</span>{{ m }}
+  </span>
+}

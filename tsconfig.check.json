@@ -1,0 +1,9 @@
+/* Revisa TODAS las plantillas en modo estricto, también las de componentes que aún no se importan en ninguna ruta
+   (ng build solo compila lo alcanzable desde main.ts). Uso: npm run typecheck */
+{
+  "extends": "./tsconfig.app.json",
+  "compilerOptions": { "noEmit": true, "outDir": "./out-tsc/check" },
+  "files": [],
+  "include": ["src/**/*.ts"],
+  "exclude": ["src/**/*.spec.ts"]
+}

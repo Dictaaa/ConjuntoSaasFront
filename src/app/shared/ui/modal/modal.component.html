@@ -1,0 +1,14 @@
+<dialog #dialog [attr.data-size]="size()" [attr.aria-label]="label() ?? heading()" (cancel)="onCancel($event)" (close)="onClosed()" (click)="onBackdrop($event)">
+  @if (open()) {
+    <div class="box">
+      <header>
+        @if (heading()) { <h2>{{ heading() }}</h2> }
+        <button type="button" class="x" (click)="close()" [disabled]="locked()" aria-label="Cerrar">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </header>
+      <div class="body"><ng-content /></div>
+      <footer><ng-content select="[footer]" /></footer>
+    </div>
+  }
+</dialog>

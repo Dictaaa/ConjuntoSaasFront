@@ -1,0 +1,31 @@
+@if (meta(); as m) {
+  <span class="range" aria-live="polite">{{ range() }}</span>
+
+  @if (m.pages > 1) {
+    <nav class="pages" aria-label="Paginación">
+      <button type="button" class="nav" (click)="go(m.page - 1)" [disabled]="disabled() || m.page <= 1" aria-label="Página anterior">
+        <span class="material-symbols-outlined">chevron_left</span>
+      </button>
+      @for (p of pages(); track $index) {
+        @if (p === 'gap') {
+          <span class="gap" aria-hidden="true">…</span>
+        } @else {
+          <button type="button" class="num" [class.current]="p === m.page" [attr.aria-current]="p === m.page ? 'page' : null"
+                  [disabled]="disabled()" (click)="go(p)">{{ p }}</button>
+        }
+      }
+      <button type="button" class="nav" (click)="go(m.page + 1)" [disabled]="disabled() || m.page >= m.pages" aria-label="Página siguiente">
+        <span class="material-symbols-outlined">chevron_right</span>
+      </button>
+    </nav>
+  }
+
+  @if (m.total > pageSizes()[0]) {
+    <label class="size">
+      Por página
+      <select class="form-control" [value]="m.limit" (change)="changeLimit($any($event.target).value)" [disabled]="disabled()">
+        @for (s of pageSizes(); track s) { <option [value]="s" [selected]="s === m.limit">{{ s }}</option> }
+      </select>
+    </label>
+  }
+}

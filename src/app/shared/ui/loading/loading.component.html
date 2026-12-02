@@ -1,1 +1,10 @@
-<p>loading works!</p>
+@if (variant() === 'skeleton') {
+  <div class="skeleton" role="status" [attr.aria-label]="label()">
+    @for (i of items(); track i) { <span class="bar" [style.width.%]="i % 3 === 2 ? 60 : 100"></span> }
+  </div>
+} @else {
+  <div class="spinner-wrap" role="status">
+    <span class="spinner" aria-hidden="true"></span>
+    <span class="label">{{ label() }}</span>
+  </div>
+}

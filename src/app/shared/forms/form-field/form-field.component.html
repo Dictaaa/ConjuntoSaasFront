@@ -1,1 +1,11 @@
-<p>form-field works!</p>
+@if (label()) {
+  <label class="label" [attr.for]="for()">
+    {{ label() }}@if (isRequired) {<span class="req" aria-hidden="true"> *</span>}
+  </label>
+}
+<ng-content />
+@if (invalid) {
+  <app-form-error [control]="control" [messages]="messages()" [id]="errorId" />
+} @else if (hint()) {
+  <small class="hint">{{ hint() }}</small>
+}

@@ -1,1 +1,18 @@
-<p>stat-card works!</p>
+<ng-template #body>
+  <div class="top">
+    <span class="label">{{ label() }}</span>
+    @if (icon()) { <span class="icon material-symbols-outlined" aria-hidden="true">{{ icon() }}</span> }
+  </div>
+  @if (loading()) {
+    <span class="value skeleton" aria-label="Cargando"></span>
+  } @else {
+    <strong class="value">{{ value() ?? '—' }}</strong>
+  }
+  @if (hint()) { <span class="hint">{{ hint() }}</span> }
+</ng-template>
+
+@if (link()) {
+  <a class="card-inner" [routerLink]="link()"><ng-container [ngTemplateOutlet]="body" /></a>
+} @else {
+  <div class="card-inner"><ng-container [ngTemplateOutlet]="body" /></div>
+}

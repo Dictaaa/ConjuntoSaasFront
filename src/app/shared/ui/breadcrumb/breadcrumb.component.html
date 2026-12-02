@@ -1,1 +1,15 @@
-<p>breadcrumb works!</p>
+@if (items().length) {
+  <nav aria-label="Ruta de navegación">
+    <ol>
+      @for (item of items(); track $index; let last = $last) {
+        <li>
+          @if (item.link && !last) {
+            <a [routerLink]="item.link">{{ item.label }}</a>
+          } @else {
+            <span [attr.aria-current]="last ? 'page' : null">{{ item.label }}</span>
+          }
+        </li>
+      }
+    </ol>
+  </nav>
+}

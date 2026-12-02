@@ -1,1 +1,72 @@
-<p>data-table works!</p>
+<div class="toolbar"><ng-content select="[toolbar]" /></div>
+
+<div class="frame" [class.busy]="viewLoading() && !pending()" [attr.aria-busy]="viewLoading()">
+  @if (viewLoading() && !pending()) { <div class="progress" aria-hidden="true"></div> }
+
+  @if (pending()) {
+    <app-loading variant="skeleton" [rows]="6" />
+  } @else if (viewError()) {
+    <app-empty-state icon="cloud_off" tone="danger" title="No pudimos cargar la información" [message]="viewError()?.message" compact>
+      <button type="button" class="btn btn-outline" (click)="onRetry()">Reintentar</button>
+    </app-empty-state>
+  } @else if (!viewRows().length) {
+    @if (viewFiltered()) {
+      <app-empty-state icon="search_off" title="Sin resultados" message="Ningún registro coincide con la búsqueda o los filtros." compact>
+        <button type="button" class="btn btn-outline" (click)="onClearFilters()">Limpiar filtros</button>
+      </app-empty-state>
+    } @else {
+      <app-empty-state [icon]="emptyIcon()" [title]="emptyTitle()" [message]="emptyMessage()" compact>
+        <ng-content select="[empty]" />
+      </app-empty-state>
+    }
+  } @else {
+    <div class="scroller">
+      <table>
+        @if (caption()) { <caption class="sr-only">{{ caption() }}</caption> }
+        <thead>
+          <tr>
+            @for (col of columns(); track col.key) {
+              <th scope="col" [style.width]="col.width" [attr.data-align]="align(col)" [class.hide-mobile]="col.hideOnMobile"
+                  [attr.aria-sort]="col.sortable ? (sortDirection(col) ?? 'none') : null">
+                @if (col.sortable) {
+                  <button type="button" class="sort" (click)="toggleSort(col)">
+                    {{ col.header }}
+                    <span class="material-symbols-outlined" aria-hidden="true">
+                      {{ sortDirection(col) === 'ascending' ? 'arrow_upward' : sortDirection(col) === 'descending' ? 'arrow_downward' : 'unfold_more' }}
+                    </span>
+                  </button>
+                } @else {
+                  {{ col.header }}
+                }
+              </th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of viewRows(); track trackRow(i, row); let i = $index) {
+            <tr [class.clickable]="!!rowLink()" (click)="onRowClick(row, $event)">
+              @for (col of columns(); track col.key) {
+                <td [attr.data-label]="col.header" [attr.data-align]="align(col)"
+                    [class.primary]="col.key === primaryKey()" [class.hide-mobile]="col.hideOnMobile">
+                  @if (templates().get(col.key); as tpl) {
+                    <ng-container [ngTemplateOutlet]="tpl" [ngTemplateOutletContext]="{ $implicit: row, value: value(row, col), index: i }" />
+                  } @else if (col.type === 'status') {
+                    <app-status-badge [status]="$any(value(row, col))" [domain]="col.statusDomain" />
+                  } @else if (col.key === primaryKey() && rowLink()) {
+                    <a [routerLink]="rowLink()!(row)">{{ display(row, col) }}</a>
+                  } @else {
+                    {{ display(row, col) }}
+                  }
+                </td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  @if (!hidePaginator() && !pending() && !viewError() && viewRows().length) {
+    <app-paginator [meta]="viewMeta()" [disabled]="viewLoading()" (pageChange)="onPage($event)" (limitChange)="onLimit($event)" />
+  }
+</div>

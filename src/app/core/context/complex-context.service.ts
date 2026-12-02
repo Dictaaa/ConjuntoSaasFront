@@ -27,6 +27,9 @@ export class ComplexContextService {
     () => this.complexMemberships().find((m) => m.complex!.id === this.complexId()) ?? null,
   );
 
+  /** Zona horaria para mostrar fechas: la del conjunto, si no la del usuario, si no Bogotá. */
+  readonly timezone = computed(() => this.access()?.timezone || this.session.user()?.timezone || 'America/Bogota');
+
   select(complexId: string): void {
     if (complexId !== this.complexId()) this.access.set(null);
     this.complexId.set(complexId);

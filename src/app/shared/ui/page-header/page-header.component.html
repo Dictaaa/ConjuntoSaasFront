@@ -1,1 +1,15 @@
-<p>page-header works!</p>
+<app-breadcrumb [items]="breadcrumbs()" />
+<div class="row">
+  <div class="heading">
+    @if (backLink()) {
+      <a class="back" [routerLink]="backLink()" aria-label="Volver">
+        <span class="material-symbols-outlined">arrow_back</span>
+      </a>
+    }
+    <div>
+      <h1>{{ title() }}</h1>
+      @if (subtitle()) { <p class="subtitle">{{ subtitle() }}</p> }
+    </div>
+  </div>
+  <div class="actions"><ng-content /></div>
+</div>

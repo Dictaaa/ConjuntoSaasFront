@@ -1,0 +1,18 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  min-width: 0;
+}
+:host(.full) { grid-column: 1 / -1; }
+
+.label {
+  color: var(--c-ink);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+.req { color: var(--c-danger); }
+.hint {
+  color: var(--c-muted);
+  font-size: var(--text-xs);
+}

@@ -1,1 +1,17 @@
-<p>confirm-dialog works!</p>
+<app-modal size="sm" [label]="confirm.current()?.title" [open]="open()" (openChange)="!$event && confirm.respond(false)">
+  @if (confirm.current(); as c) {
+    <div class="content" [attr.data-tone]="c.tone">
+      <span class="icon material-symbols-outlined" aria-hidden="true">{{ c.icon ?? (c.tone === 'danger' ? 'warning' : 'help') }}</span>
+      <p class="title">{{ c.title }}</p>
+      @if (c.message) { <p class="message">{{ c.message }}</p> }
+    </div>
+  }
+  @if (confirm.current(); as c) {
+    <ng-container footer>
+      <!-- El foco inicial va en Cancelar: un Enter accidental no ejecuta la acción. -->
+      <button type="button" class="btn btn-outline" (click)="confirm.respond(false)" autofocus>{{ c.cancelLabel }}</button>
+      <button type="button" class="btn" [class.btn-danger]="c.tone === 'danger'" [class.btn-primary]="c.tone !== 'danger'"
+              (click)="confirm.respond(true)">{{ c.confirmLabel }}</button>
+    </ng-container>
+  }
+</app-modal>

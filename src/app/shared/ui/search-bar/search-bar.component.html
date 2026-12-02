@@ -1,1 +1,18 @@
-<p>search-bar works!</p>
+<form role="search" (submit)="$event.preventDefault(); submit()">
+  <span class="material-symbols-outlined icon" aria-hidden="true">search</span>
+  <input
+    type="search"
+    class="form-control"
+    [attr.aria-label]="label()"
+    [placeholder]="placeholder()"
+    [value]="term()"
+    (input)="onInput($any($event.target).value)"
+    autocomplete="off"
+    enterkeyhint="search"
+  />
+  @if (term()) {
+    <button type="button" class="clear" (click)="clear()" aria-label="Limpiar búsqueda">
+      <span class="material-symbols-outlined">close</span>
+    </button>
+  }
+</form>
