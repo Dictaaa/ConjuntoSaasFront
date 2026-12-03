@@ -82,7 +82,7 @@ describe('Configuración de comunicados', () => {
     expect(action('customize', templates).visible!(global)).toBeTrue();
     expect(action('edit', templates).visible!(global)).toBeFalse();
     expect((templates.deletable as (r: any) => boolean)(own)).toBeTrue();
-    const req = action('customize', templates).request(global, { body: 'Hola', variables: 'nombre, valor ,' });
+    const req = action('customize', templates).request!(global, { body: 'Hola', variables: 'nombre, valor ,' });
     expect(req.body).toEqual(jasmine.objectContaining({ code: 'invoice_issued', channel: 'email', variables: ['nombre', 'valor'] }));
     expect(action('edit', templates).initial!(own)['variables']).toBe('nombre');
   });
@@ -92,7 +92,7 @@ describe('Bandeja de notificaciones', () => {
   it('enlaza cada notificación según el área', () => {
     expect(notificationLink({ entityType: 'pqrs_requests', entityId: 'p1' }, 'admin')).toBe('/admin/pqrs/p1');
     expect(notificationLink({ entityType: 'invoices', entityId: 'i1' }, 'portal')).toBe('/portal/pagos');
-    expect(notificationLink({ entityType: 'assemblies', entityId: 'a1' }, 'admin')).toBeNull();
+    expect(notificationLink({ entityType: 'leave_requests', entityId: 'a1' }, 'admin')).toBeNull();
     expect(notificationLink({ entityType: null, entityId: null }, 'admin')).toBeNull();
   });
 

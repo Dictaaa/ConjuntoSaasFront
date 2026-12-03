@@ -96,6 +96,7 @@ export const PORTAL_NAV: NavItem[] = [
   { label: 'Visitantes', icon: 'person_add', link: '/portal/visitantes', permission: 'visitors.view', primary: true },
   { label: 'PQRS', icon: 'forum', link: '/portal/pqrs', permission: 'pqrs.view', primary: true },
   { label: 'Comunicados', icon: 'campaign', link: '/portal/comunicados', permission: 'announcements.view' },
+  { label: 'Asambleas', icon: 'gavel', link: '/portal/asambleas', permission: 'assemblies.view', feature: 'assemblies' },
   { label: 'Mi vivienda', icon: 'home_work', link: '/portal/mi-vivienda' },
   { label: 'Documentos', icon: 'folder', link: '/portal/documentos', permission: 'documents.view' },
 ];

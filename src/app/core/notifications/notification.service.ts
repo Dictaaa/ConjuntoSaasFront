@@ -30,6 +30,9 @@ const ENTITY_LINKS: Record<InboxArea, Record<string, (id: string) => string>> = 
     reservations: (id) => `/admin/zonas-comunes/reservas/${id}`,
     visits: (id) => `/admin/porteria/visitas/${id}`,
     work_orders: (id) => `/admin/mantenimiento/ordenes/${id}`,
+    assemblies: (id) => `/admin/asambleas/${id}`,
+    assembly_decisions: (id) => `/admin/asambleas/compromisos/${id}`,
+    votings: (id) => `/admin/asambleas/votaciones/${id}`,
   },
   portal: {
     announcements: (id) => `/portal/comunicados/${id}`,
@@ -37,6 +40,8 @@ const ENTITY_LINKS: Record<InboxArea, Record<string, (id: string) => string>> = 
     invoices: () => '/portal/pagos',
     reservations: () => '/portal/reservas',
     visits: () => '/portal/visitantes',
+    assemblies: (id) => `/portal/asambleas/${id}`,
+    votings: (id) => `/portal/asambleas/votaciones/${id}`,
   },
 };
 

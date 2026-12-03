@@ -1,0 +1,77 @@
+@if (visible()) {
+  <section class="card">
+    <header class="card-header head">
+      <h2>Asistencia</h2>
+      @if (data(); as d) {
+        <span class="muted">{{ d.summary.present }} presentes · {{ d.summary.withVote }} con voto · {{ d.summary.proxies }} por poder</span>
+      }
+    </header>
+
+    @if (error()) {
+      <app-empty-state icon="error" tone="danger" title="No se pudo cargar la asistencia" [compact]="true">
+        <button type="button" class="btn btn-outline btn-sm" (click)="load()">Reintentar</button>
+      </app-empty-state>
+    } @else if (!data()) {
+      <app-loading variant="skeleton" [rows]="3" />
+    } @else if (!data()!.attendances.length) {
+      <app-empty-state icon="how_to_reg" title="Nadie registrado todavía" message="Usa &quot;Registrar asistencia&quot; para cada inmueble que llega." [compact]="true" />
+    } @else {
+      <div class="table-container">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Inmueble</th><th>Asistente</th><th class="end">Coeficiente</th><th>Voto</th><th>Llegó</th>
+              @if (open()) { <th><span class="sr-only">Acciones</span></th> }
+            </tr>
+          </thead>
+          <tbody>
+            @for (a of data()!.attendances; track a.id) {
+              <tr [class.muted]="!!a.checkedOutAt">
+                <td class="nowrap"><strong>{{ a.unit?.code }}</strong></td>
+                <td>
+                  {{ a.attendeePerson?.fullName }}
+                  <small class="muted"> · {{ types[a.attendanceType] ?? a.attendanceType }}{{ a.isVirtual ? ' · virtual' : '' }}</small>
+                </td>
+                <td class="end">{{ +a.coefficient }} %</td>
+                <td>
+                  @if (a.hasVotingRight) { <span class="chip-ok">Con voto</span> }
+                  @else { <span class="chip-warn" [attr.title]="a.votingRestrictionReason">Sin voto</span> }
+                  @if (!a.hasVotingRight && a.votingRestrictionReason) { <small class="muted"> {{ a.votingRestrictionReason }}</small> }
+                </td>
+                <td class="nowrap">
+                  {{ a.checkedInAt | dateTime: 'time' }}
+                  @if (a.checkedOutAt) { <small class="muted"> · salió {{ a.checkedOutAt | dateTime: 'time' }}</small> }
+                </td>
+                @if (open()) {
+                  <td>
+                    @if (!a.checkedOutAt) {
+                      <span class="row-actions">
+                        @if (!a.hasVotingRight) {
+                          <button type="button" class="btn btn-ghost btn-sm" [disabled]="busy() === a.id" (click)="recheck(a)" title="Por si ya pagó">Revisar cartera</button>
+                        }
+                        <button type="button" class="btn btn-ghost btn-sm" [disabled]="busy() === a.id" (click)="startEdit(a)">{{ a.hasVotingRight ? 'Quitar voto' : 'Dar voto' }}</button>
+                        <button type="button" class="btn btn-ghost btn-sm" [disabled]="busy() === a.id" (click)="checkOut(a)">Salida</button>
+                      </span>
+                    }
+                  </td>
+                }
+              </tr>
+              @if (editing()?.id === a.id) {
+                <tr>
+                  <td [attr.colspan]="open() ? 6 : 5">
+                    <form class="inline-form" (ngSubmit)="saveRight()">
+                      <input class="form-control" [formControl]="reason" maxlength="255" [attr.aria-label]="'Motivo para ' + (a.hasVotingRight ? 'quitar' : 'dar') + ' el voto'"
+                             [placeholder]="a.hasVotingRight ? 'Motivo para quitar el voto' : 'Motivo para dar el voto (ej. pagó en la puerta)'" />
+                      <button type="submit" class="btn btn-primary btn-sm" [disabled]="busy() === a.id">Guardar</button>
+                      <button type="button" class="btn btn-outline btn-sm" (click)="editing.set(null)">Cancelar</button>
+                    </form>
+                  </td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+}

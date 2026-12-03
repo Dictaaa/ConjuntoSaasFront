@@ -545,3 +545,9 @@ textarea.form-control {
     padding: var(--space-4);
   }
 }
+
+/* Impresión (actas, reportes): solo el contenido de la página, sin el marco de la aplicación */
+@media print {
+  app-sidebar, app-mobile-menu, app-topbar, app-portal-header, app-bottom-navigation, app-toast-host, .side, .banner, .no-print { display: none !important; }
+  body, .main, .page-content, .portal-main { background: #fff !important; margin: 0 !important; padding: 0 !important; display: block !important; }
+}

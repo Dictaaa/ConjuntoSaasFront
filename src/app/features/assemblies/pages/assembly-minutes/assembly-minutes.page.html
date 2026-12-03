@@ -1,0 +1,139 @@
+<div class="no-print">
+  <app-page-header title="Acta" [subtitle]="data() ? data()!.assembly.number + ' · ' + data()!.assembly.title : null" [backLink]="backLink()">
+    @if (data()) {
+      <button type="button" class="btn btn-primary" (click)="print()">
+        <span class="material-symbols-outlined">print</span>Imprimir / PDF
+      </button>
+    }
+  </app-page-header>
+</div>
+
+@if (error()) {
+  <app-empty-state icon="description" tone="danger" title="Acta no disponible" [message]="error()!">
+    <button type="button" class="btn btn-outline btn-sm" (click)="load()">Reintentar</button>
+  </app-empty-state>
+} @else {
+  @if (data(); as m) {
+  <article class="card minutes">
+    <div class="card-body">
+      @if (draft()) { <p class="draft-note">Borrador: la asamblea no ha terminado; el acta puede cambiar.</p> }
+
+      <header class="doc-head">
+        <h1>Acta {{ m.assembly.number }}</h1>
+        <p class="lead">{{ types[m.assembly.type] ?? m.assembly.type }} · {{ m.assembly.title }}</p>
+      </header>
+
+      <section>
+        <h2>1. Convocatoria e instalación</h2>
+        <dl class="facts">
+          <div><dt>Modalidad</dt><dd>{{ modalities[m.assembly.modality] ?? m.assembly.modality }}{{ m.assembly.location ? ' · ' + m.assembly.location : '' }}</dd></div>
+          @if (m.assembly.convenedAt) { <div><dt>Convocada</dt><dd>{{ m.assembly.convenedAt | dateTime }}</dd></div> }
+          @if (m.assembly.firstCallAt) { <div><dt>Primera convocatoria</dt><dd>{{ m.assembly.firstCallAt | dateTime }}</dd></div> }
+          @if (m.assembly.secondCallAt) { <div><dt>Segunda convocatoria</dt><dd>{{ m.assembly.secondCallAt | dateTime }}</dd></div> }
+          @if (m.assembly.startedAt) { <div><dt>Inicio</dt><dd>{{ m.assembly.startedAt | dateTime }}</dd></div> }
+          @if (m.assembly.endedAt) { <div><dt>Cierre</dt><dd>{{ m.assembly.endedAt | dateTime }}</dd></div> }
+          <div><dt>Presidente</dt><dd>{{ names().president ?? '—' }}</dd></div>
+          <div><dt>Secretario</dt><dd>{{ names().secretary ?? '—' }}</dd></div>
+        </dl>
+      </section>
+
+      <section>
+        <h2>2. Quórum</h2>
+        <p>
+          @if (m.quorum.reachedAt) {
+            Quórum alcanzado a las {{ m.quorum.reachedAt | dateTime: 'time' }} con {{ +(m.quorum.finalPct ?? 0) }} % del coeficiente.
+          } @else {
+            No se registró quórum.
+          }
+          Asistieron {{ m.attendance.length }} inmueble(s){{ m.assembly.totalUnits ? ' de ' + m.assembly.totalUnits : '' }}; coeficiente presente con voto: {{ withVote() }} %.
+        </p>
+      </section>
+
+      @if (m.agenda.length) {
+        <section>
+          <h2>3. Orden del día</h2>
+          <ol>
+            @for (i of m.agenda; track i.id) {
+              <li><strong>{{ i.title }}</strong>@if (i.description) { <span class="muted"> — {{ i.description }}</span> }</li>
+            }
+          </ol>
+        </section>
+      }
+
+      <section>
+        <h2>4. Votaciones</h2>
+        @if (!m.votings.length) {
+          <p class="muted">No hubo votaciones.</p>
+        }
+        @for (v of m.votings; track v.voting.id; let n = $index) {
+          <div class="vote">
+            <h3>4.{{ n + 1 }} {{ v.voting.title }}</h3>
+            <p class="muted">
+              {{ votingTypes[v.voting.type] ?? v.voting.type }}{{ v.voting.isSecret ? ' · secreta' : '' }}{{ v.voting.legalBasis ? ' · ' + v.voting.legalBasis : '' }}
+            </p>
+            <table class="table">
+              <thead><tr><th>Opción</th><th class="end">Votos</th><th class="end">Peso</th><th class="end">% de lo votado</th></tr></thead>
+              <tbody>
+                @for (o of v.options; track o.optionId) {
+                  <tr><td>{{ o.label }}</td><td class="end">{{ o.votes }}</td><td class="end">{{ +o.weight }}</td><td class="end">{{ o.pctOfCast }} %</td></tr>
+                }
+              </tbody>
+            </table>
+            <p>
+              <strong>Resultado: {{ results[v.outcome.result] ?? v.outcome.result }}</strong>
+              @if (v.outcome.notes) { <span class="muted"> · {{ v.outcome.notes }}</span> }
+            </p>
+          </div>
+        }
+      </section>
+
+      @if (m.decisions.length) {
+        <section>
+          <h2>5. Decisiones y compromisos</h2>
+          <ul>
+            @for (d of m.decisions; track d.id) {
+              <li>
+                <strong>{{ d.decisionNumber }}</strong> · {{ d.title }}
+                <span class="muted"> · {{ decisionStatuses[d.status] ?? d.status }}{{ d.dueDate ? ' · vence ' : '' }}</span>
+                @if (d.dueDate) { <span class="muted">{{ d.dueDate | dateTime: 'date' }}</span> }
+              </li>
+            }
+          </ul>
+        </section>
+      }
+
+      <section>
+        <h2>Anexo: asistencia</h2>
+        <table class="table">
+          <thead><tr><th>Inmueble</th><th>Asistente</th><th class="end">Coeficiente</th><th>Voto</th><th>Llegó</th></tr></thead>
+          <tbody>
+            @for (a of m.attendance; track $index) {
+              <tr>
+                <td>{{ a.unit }}</td>
+                <td>{{ a.attendee }} <small class="muted">· {{ attendanceTypes[a.type] ?? a.type }}{{ a.isVirtual ? ' · virtual' : '' }}</small></td>
+                <td class="end">{{ +a.coefficient }} %</td>
+                <td>{{ a.hasVotingRight ? 'Sí' : 'No' }}@if (!a.hasVotingRight && a.reason) { <small class="muted"> · {{ a.reason }}</small> }</td>
+                <td class="nowrap">{{ a.checkedInAt | dateTime: 'time' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+        @if (m.proxies.length) {
+          <h3>Poderes</h3>
+          <ul>
+            @for (p of m.proxies; track $index) { <li>{{ p.unit }}: {{ p.grantor }} → {{ p.proxy }} <span class="muted">({{ p.status }})</span></li> }
+          </ul>
+        }
+      </section>
+
+      <footer class="signatures">
+        <div><span class="line"></span>{{ names().president ?? 'Presidente' }}<small>Presidente</small></div>
+        <div><span class="line"></span>{{ names().secretary ?? 'Secretario' }}<small>Secretario</small></div>
+      </footer>
+    </div>
+  </article>
+}
+  @else {
+    <app-loading variant="skeleton" [rows]="6" />
+  }
+}

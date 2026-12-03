@@ -83,3 +83,9 @@ export const EMPLOYEES_SOURCE: RelationSource = {
   params: { employmentStatus: 'active' },
   mode: 'search',
 };
+
+export const ASSEMBLIES_SOURCE: RelationSource = {
+  endpoint: '/assemblies',
+  label: (a) => `${a.assemblyNumber} · ${a.title}`,
+  mode: 'select',
+};

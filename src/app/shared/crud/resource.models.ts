@@ -171,7 +171,10 @@ export interface ResourceAction<T = any> {
   submitLabel?: string;
   /** Escribe en el backend (se oculta en modo solo lectura). Por defecto sí. */
   writes?: boolean;
-  request: (row: T, body: Record<string, unknown>, ctx?: ActionContext) => ActionRequest;
+  /** Petición al backend. Obligatoria salvo en acciones de enlace (`link`). */
+  request?: (row: T, body: Record<string, unknown>, ctx?: ActionContext) => ActionRequest;
+  /** Acción que solo navega (ej. "Ver acta"): se dibuja como enlace y no escribe. */
+  link?: (row: T) => string | unknown[];
   successMessage?: (result: any, row: T) => string;
   /** Si se define, muestra el resultado en un modal en lugar de solo un aviso. */
   result?: (result: any, row: T) => ActionResult;
@@ -215,7 +218,7 @@ export interface ResourceConfig<T = any> {
   /** Módulo de permisos: 'units' → units.view, units.create, units.update, units.delete. */
   permission: string;
   /** Permisos distintos al patrón <permission>.<acción> (ej. tasas de usura: escritura solo plataforma). */
-  permissions?: Partial<Record<CrudAction, string>>;
+  permissions?: Partial<Record<CrudAction, string | string[]>>;
   /** Funcionalidad del plan requerida (si aplica). */
   feature?: FeatureKey;
   labels: ResourceLabels;
@@ -273,7 +276,8 @@ export interface ResourceConfig<T = any> {
 
 export type CrudAction = 'view' | 'create' | 'update' | 'delete';
 
-export const permissionOf = (r: ResourceConfig, action: CrudAction) => r.permissions?.[action] ?? `${r.permission}.${action}`;
+/** Permiso de una acción CRUD (con varios basta uno). */
+export const permissionOf = (r: ResourceConfig, action: CrudAction): string | string[] => r.permissions?.[action] ?? `${r.permission}.${action}`;
 
 /** Evalúa una bandera que puede ser booleana o depender del registro. */
 export const flag = <T>(v: boolean | ((row: T) => boolean) | undefined, row: T | null, fallback = true): boolean =>

@@ -42,7 +42,7 @@ describe('Configuración de Portería', () => {
     expect(action('check-in').visible!(inside)).toBeFalse();
     expect(action('check-out').visible!(inside)).toBeTrue();
     expect(action('check-out').inList).toBeTrue();
-    expect(action('check-in').request(waiting, { vehiclePlate: 'xyz12' }).body).toEqual({ vehiclePlate: 'XYZ12' });
+    expect(action('check-in').request!(waiting, { vehiclePlate: 'xyz12' }).body).toEqual({ vehiclePlate: 'XYZ12' });
     expect(flag(gate.visits.editable, waiting)).toBeTrue();
     expect(flag(gate.visits.editable, inside)).toBeFalse();
     expect(gate.onSite.actions!.map((a) => a.key)).toEqual(['check-out']);

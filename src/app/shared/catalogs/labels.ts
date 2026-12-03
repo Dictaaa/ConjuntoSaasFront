@@ -479,3 +479,92 @@ export const INTERVAL_UNITS: Record<string, string> = {
   month: 'Meses',
   year: 'Años',
 };
+
+// Asambleas (assemblies, votings, assembly_decisions, governing_body_members)
+/** Solo asambleas de propietarios (el backend aún no maneja reuniones de consejo o comité). */
+export const ASSEMBLY_TYPES: Record<string, string> = {
+  ordinary: 'Ordinaria',
+  extraordinary: 'Extraordinaria',
+  non_face_to_face: 'No presencial',
+  second_call: 'Segunda convocatoria',
+};
+
+export const ASSEMBLY_MODALITIES: Record<string, string> = {
+  in_person: 'Presencial',
+  virtual: 'Virtual',
+  hybrid: 'Mixta',
+};
+
+export const ASSEMBLY_STATUSES: Record<string, string> = {
+  draft: 'Borrador',
+  convened: 'Convocada',
+  in_progress: 'En curso',
+  completed: 'Realizada',
+  postponed: 'Aplazada',
+  cancelled: 'Cancelada',
+};
+
+export const ATTENDANCE_TYPES: Record<string, string> = {
+  owner: 'Propietario',
+  proxy: 'Apoderado',
+  legal_representative: 'Representante legal',
+};
+
+export const VOTING_TYPES: Record<string, string> = {
+  simple_majority: 'Mayoría simple (más del 50 % de los presentes)',
+  coefficient_majority: 'Mayoría absoluta (más del 50 % del total)',
+  qualified_70: 'Mayoría calificada (70 % del total)',
+  unanimity: 'Unanimidad',
+  election: 'Elección (gana la opción con más votos)',
+  informative: 'Consulta informativa (sin resultado)',
+};
+
+export const VOTE_BASES: Record<string, string> = {
+  coefficient: 'Por coeficiente',
+  unit: 'Un voto por inmueble',
+  person: 'Un voto por persona',
+};
+
+export const VOTING_RESULTS: Record<string, string> = {
+  pending: 'Sin resultado',
+  approved: 'Aprobada',
+  rejected: 'No aprobada',
+  tie: 'Empate',
+  no_quorum: 'Sin quórum',
+};
+
+export const OPTION_KINDS: Record<string, string> = {
+  choice: 'Opción',
+  abstention: 'Abstención',
+  blank: 'Voto en blanco',
+};
+
+export const DECISION_STATUSES: Record<string, string> = {
+  pending: 'Pendiente',
+  in_progress: 'En ejecución',
+  completed: 'Cumplida',
+  cancelled: 'Cancelada',
+  overdue: 'Vencida',
+};
+
+/** Transiciones permitidas de una decisión (backend: decisions.service T). */
+export const DECISION_TRANSITIONS: Record<string, string[]> = {
+  pending: ['in_progress', 'completed', 'cancelled'],
+  in_progress: ['completed', 'cancelled', 'pending'],
+  overdue: ['in_progress', 'completed', 'cancelled'],
+  completed: [],
+  cancelled: [],
+};
+
+export const GOVERNING_POSITIONS: Record<string, string> = {
+  administrator: 'Administrador',
+  council_president: 'Presidente del consejo',
+  council_vice_president: 'Vicepresidente del consejo',
+  council_secretary: 'Secretario del consejo',
+  council_member: 'Consejero',
+  alternate_member: 'Consejero suplente',
+  fiscal_auditor: 'Revisor fiscal',
+  coexistence_committee_member: 'Comité de convivencia',
+  assembly_president: 'Presidente de asamblea',
+  other: 'Otro',
+};

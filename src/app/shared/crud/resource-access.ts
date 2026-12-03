@@ -31,7 +31,7 @@ export function injectResourceAccess(resource: Signal<ResourceConfig>) {
     canUpdate: (row: unknown) => updatePerm() && flag(resource().editable, row),
     canDelete: (row: unknown) => deletePerm() && flag(resource().deletable, row),
     canRun: (a: ResourceAction, row: unknown) =>
-      (a.writes === false || !plan.isReadOnly()) && perms.can(a.permission) && (!a.visible || (row !== null && a.visible(row, actionContext()))),
+      (a.writes === false || !!a.link || !plan.isReadOnly()) && perms.can(a.permission) && (!a.visible || (row !== null && a.visible(row, actionContext()))),
     actionContext,
     allowed: (permission?: string | string[]) => perms.can(permission),
   };

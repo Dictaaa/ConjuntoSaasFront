@@ -86,7 +86,7 @@ describe('Configuración de mantenimiento', () => {
   });
 
   it('crear orden desde un equipo la asocia al equipo', () => {
-    const req = action(ASSETS_RESOURCE, 'work-order').request({ id: 'a1', name: 'Bomba' }, { title: 'Revisión' });
+    const req = action(ASSETS_RESOURCE, 'work-order').request!({ id: 'a1', name: 'Bomba' }, { title: 'Revisión' });
     expect(req).toEqual({ method: 'post', path: '/work-orders', body: { title: 'Revisión', assetId: 'a1' } });
   });
 

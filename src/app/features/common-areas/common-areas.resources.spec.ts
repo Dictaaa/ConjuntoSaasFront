@@ -42,7 +42,7 @@ describe('Zonas comunes', () => {
     const guests = action('guests');
     const row = { id: 'r1', status: 'approved', reservationGuests: [{ fullName: 'Ana' }] };
     expect(guests.initial!(row)).toEqual({ guests: [{ fullName: 'Ana' }] });
-    expect(guests.request(row, {})).toEqual({ method: 'put', path: '/reservations/r1/guests', body: { guests: [] } });
+    expect(guests.request!(row, {})).toEqual({ method: 'put', path: '/reservations/r1/guests', body: { guests: [] } });
   });
 
   it('resolver daño: solo daños abiertos y el id va en la ruta', () => {
@@ -51,6 +51,6 @@ describe('Zonas comunes', () => {
     expect(resolve.visible!(row)).toBeTrue();
     const form = typeof resolve.form === 'function' ? resolve.form(row) : resolve.form!;
     expect(form[0].fields[0].options!.map((o) => o.value)).toEqual(['d1']);
-    expect(resolve.request(row, { damageId: 'd1', action: 'waive' })).toEqual({ method: 'post', path: '/reservations/r1/damages/d1/resolve', body: { action: 'waive' } });
+    expect(resolve.request!(row, { damageId: 'd1', action: 'waive' })).toEqual({ method: 'post', path: '/reservations/r1/damages/d1/resolve', body: { action: 'waive' } });
   });
 });

@@ -21,13 +21,13 @@ describe('Configuración de Finanzas', () => {
     expect(action(INVOICES_RESOURCE, 'issue').visible!(issued)).toBeFalse();
     expect(action(INVOICES_RESOURCE, 'void').visible!(issued)).toBeTrue();
     expect(action(INVOICES_RESOURCE, 'void').visible!(partial)).toBeFalse();
-    expect(action(INVOICES_RESOURCE, 'void').request(issued, { reason: 'Error de digitación' }))
+    expect(action(INVOICES_RESOURCE, 'void').request!(issued, { reason: 'Error de digitación' }))
       .toEqual({ method: 'post', path: '/invoices/i2/void', body: { reason: 'Error de digitación' } });
   });
 
   it('generar mes: envía el mes como número y resume el resultado', () => {
     const gen = action(INVOICES_RESOURCE, 'generate-monthly');
-    expect(gen.request(null, { year: 2026, month: '12', feeConceptId: 'f', issue: false }).body)
+    expect(gen.request!(null, { year: 2026, month: '12', feeConceptId: 'f', issue: false }).body)
       .toEqual({ year: 2026, month: 12, feeConceptId: 'f', issue: false });
     const r = gen.result!({ period: { year: 2026, month: 12 }, dueDate: '2026-12-10', created: 40, skipped: 2, totalBilled: '12000000.00', warnings: ['T1-101: monto cero'] }, null);
     expect(r.lines[0]).toBe('Periodo: Diciembre de 2026');
@@ -49,7 +49,7 @@ describe('Configuración de Finanzas', () => {
   it('tarifas: la vista previa no escribe y lista el valor por inmueble', () => {
     const preview = action(FEE_SCHEDULES_RESOURCE, 'preview');
     expect(preview.writes).toBeFalse();
-    expect(preview.request({ id: 's1' }, {})).toEqual({ method: 'get', path: '/fee-schedules/s1/preview' });
+    expect(preview.request!({ id: 's1' }, {})).toEqual({ method: 'get', path: '/fee-schedules/s1/preview' });
     const r = preview.result!({ totals: { units: 1, monthlyBilled: '350000.00', expectedTotal: null, coefficientSum: null }, warnings: [], items: [{ code: 'T1-101', amount: '350000.00' }] }, null);
     expect(r.items?.[0].label).toBe('T1-101');
   });

@@ -29,14 +29,14 @@ describe('Configuración de PQRS', () => {
     const row = { id: 't1', status: 'new', assignedToUserId: null };
     expect(action('assign-me').visible!(row, staff)).toBeTrue();
     expect(action('assign-me').visible!({ ...row, assignedToUserId: 'u-staff' }, staff)).toBeFalse();
-    expect(action('assign-me').request(row, {}, staff).body).toEqual({ userId: 'u-staff' });
+    expect(action('assign-me').request!(row, {}, staff).body).toEqual({ userId: 'u-staff' });
   });
 
   it('cerrar y calificar son del solicitante; la calificación va como número', () => {
     expect(action('close').visible!({ status: 'resolved' }, resident)).toBeTrue();
     expect(action('close').visible!({ status: 'resolved' }, staff)).toBeFalse();
     expect(action('rate').visible!({ status: 'closed', satisfactionRating: 4 }, resident)).toBeFalse();
-    expect(action('rate').request({ id: 't1' }, { rating: '5', comment: 'Bien' }).body).toEqual({ rating: 5, comment: 'Bien' });
+    expect(action('rate').request!({ id: 't1' }, { rating: '5', comment: 'Bien' }).body).toEqual({ rating: 5, comment: 'Bien' });
   });
 
   it('categorías: sin detalle, se editan desde la fila con sus valores', () => {
@@ -44,7 +44,7 @@ describe('Configuración de PQRS', () => {
     const edit = action('edit', categories);
     expect(edit.inList).toBeTrue();
     expect(edit.initial!({ name: 'Seguridad', defaultSlaHours: 48 })).toEqual(jasmine.objectContaining({ name: 'Seguridad' }));
-    expect(edit.request({ id: 'c1' }, { name: 'Ruido' }).body).toEqual({ defaultSlaHours: null, name: 'Ruido' });
+    expect(edit.request!({ id: 'c1' }, { name: 'Ruido' }).body).toEqual({ defaultSlaHours: null, name: 'Ruido' });
   });
 
   it('la conversación une respuestas, comentarios y estados en orden', () => {

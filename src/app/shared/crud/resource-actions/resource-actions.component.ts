@@ -1,5 +1,6 @@
 import { booleanAttribute, Component, DestroyRef, computed, inject, input, output, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { Observable } from 'rxjs';
 import { ApiService } from '../../../core/http/api.service';
 import { PermissionsService } from '../../../core/context/permissions.service';
@@ -23,7 +24,7 @@ import { ActionRequest, ActionResult, FieldDef, FormSection, ResourceAction, Res
 @Component({
   selector: 'app-resource-actions',
   standalone: true,
-  imports: [ReactiveFormsModule, ModalComponent, DynamicFieldComponent, DynamicArrayComponent],
+  imports: [ReactiveFormsModule, RouterLink, ModalComponent, DynamicFieldComponent, DynamicArrayComponent],
   templateUrl: './resource-actions.component.html',
   styleUrl: './resource-actions.component.scss',
 })
@@ -103,6 +104,7 @@ export class ResourceActionsComponent {
 
   private execute(a: ResourceAction, body: Record<string, unknown>): void {
     const row = this.row();
+    if (!a.request) return;
     const req = a.request(row, body, this.access.actionContext());
     this.running.set(a.key);
     this.formError.set(null);

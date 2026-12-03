@@ -1,10 +1,33 @@
 import { Routes } from '@angular/router';
+import { resourceRoutes } from '../../shared/crud/resource-routes';
+import { assembliesResources } from './assemblies.resources';
+
+/**
+ * Rutas de asambleas, iguales en la administración y el portal: cambian la base y lo que la configuración
+ * muestra según `staff` (pestañas, compromisos y órganos solo en la administración). Los permisos deciden el resto.
+ * Las votaciones no tienen listado propio: se ven desde la asamblea, así que su raíz vuelve a la lista de asambleas.
+ */
+export function assemblyRoutes(base: string, opts: { staff?: boolean } = {}): Routes {
+  const r = assembliesResources(base, opts);
+  const feature = { feature: 'assemblies' };
+  const votingDetail = resourceRoutes(r.votings, { titles: { detail: 'Votación' } }).find((x) => x.path === ':id')!;
+  return [
+    ...(opts.staff
+      ? [
+          { path: 'compromisos', children: resourceRoutes(r.decisions) },
+          { path: 'organos', children: resourceRoutes(r.governingBody) },
+        ]
+      : []),
+    { path: 'votaciones', children: [{ path: '', pathMatch: 'full' as const, redirectTo: base }, votingDetail] },
+    {
+      path: ':id/acta',
+      title: 'Acta',
+      data: { permission: 'assemblies.view', ...feature },
+      loadComponent: () => import('./pages/assembly-minutes/assembly-minutes.page').then((m) => m.AssemblyMinutesPage),
+    },
+    ...resourceRoutes(r.assemblies, { titles: { detail: 'Asamblea' } }),
+  ];
+}
 
 /** /admin/asambleas — el wrapper en app.routes exige el permiso y la funcionalidad 'assemblies' del plan. */
-export const ASSEMBLIES_ROUTES: Routes = [
-  { path: '', title: 'Asambleas', loadComponent: () => import('./pages/assemblies-list/assemblies-list.component').then((m) => m.AssembliesListComponent) },
-  { path: ':id', title: 'Asamblea', loadComponent: () => import('./pages/assembly-detail/assembly-detail.component').then((m) => m.AssemblyDetailComponent) },
-  { path: ':id/asistencia', title: 'Asistencia y quórum', loadComponent: () => import('./pages/attendance/attendance.component').then((m) => m.AttendanceComponent) },
-  { path: ':id/votaciones', title: 'Votaciones', data: { permission: ['votings.view', 'assemblies.view'] }, loadComponent: () => import('./pages/voting/voting.component').then((m) => m.VotingComponent) },
-  { path: ':id/acta', title: 'Acta', loadComponent: () => import('./pages/minutes/minutes.component').then((m) => m.MinutesComponent) },
-];
+export const ASSEMBLIES_ROUTES: Routes = assemblyRoutes('/admin/asambleas', { staff: true });
