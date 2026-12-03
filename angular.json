@@ -104,11 +104,23 @@
             "scripts": [],
             "karmaConfig": "karma.conf.js"
           }
+        },
+        "lint": {
+          "builder": "@angular-eslint/builder:lint",
+          "options": {
+            "lintFilePatterns": [
+              "src/**/*.ts",
+              "src/**/*.html"
+            ]
+          }
         }
       }
     }
   },
   "cli": {
-    "analytics": "f250efda-eded-4468-9f68-9ab93d876703"
+    "analytics": "f250efda-eded-4468-9f68-9ab93d876703",
+    "schematicCollections": [
+      "@angular-eslint/schematics"
+    ]
   }
 }

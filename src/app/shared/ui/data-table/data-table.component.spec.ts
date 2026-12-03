@@ -64,7 +64,7 @@ describe('DataTableComponent', () => {
     const first = text('tbody tr:first-child td');
     expect(first[0]).toBe('A-101');
     expect(first[1]).toBe('Torre A');
-    expect(first[2].replace(/[  ]/g, ' ')).toBe('$ 150.000');
+    expect(first[2].replace(/[\u00a0\u202f]/g, ' ')).toBe('$ 150.000');
     expect(first[3]).toBe('Vencida');
     expect(first[4]).toBe('Editar A-101');
     // La columna principal es un enlace al detalle

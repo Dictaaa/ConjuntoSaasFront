@@ -1,7 +1,7 @@
 import { ACTIVE_FILTER, FormSection, ResourceConfig, ResourceTab, optionsOf } from '../../shared/crud/resource.models';
 import { BUILDINGS_SOURCE, COMMON_AREAS_SOURCE, FEE_CONCEPTS_SOURCE, PERSONS_SOURCE, UNITS_SOURCE } from '../../shared/catalogs/relations';
 import {
-  AREA_STATUSES, AREA_TYPES, DAMAGE_STATUSES, DEPOSIT_STATUSES, DOCUMENT_TYPES, RATINGS, RESERVATION_STATUSES,
+  AREA_STATUSES, AREA_TYPES, DAMAGE_STATUSES, DOCUMENT_TYPES, RATINGS, RESERVATION_STATUSES,
 } from '../../shared/catalogs/labels';
 import { formatMoney } from '../../shared/format/format';
 import { AreaAvailabilityPanelComponent } from './components/area-availability-panel/area-availability-panel.component';

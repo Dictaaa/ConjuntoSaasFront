@@ -1,5 +1,6 @@
 <div class="toasts" aria-live="polite">
   @for (t of toast.items(); track t.id) {
+    <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events -- descartar con clic es un atajo; los avisos se cierran solos y se anuncian por aria-live -->
     <div class="toast" [attr.data-type]="t.type" role="status" (click)="toast.dismiss(t.id)">{{ t.message }}</div>
   }
 </div>

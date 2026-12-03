@@ -8,7 +8,7 @@ import { presentWithVote } from './pages/assembly-minutes/assembly-minutes.page'
 const admin = assembliesResources('/admin/asambleas', { staff: true });
 const portal = assembliesResources('/portal/asambleas');
 const action = (res: ResourceConfig, key: string) => res.actions!.find((a) => a.key === key)!;
-const visible = (res: ResourceConfig, key: string, row: any, can = (_: string | string[]) => true) => action(res, key).visible!(row, { can } as any);
+const visible = (res: ResourceConfig, key: string, row: any, can = () => true) => action(res, key).visible!(row, { can } as any);
 const field = (sections: FormSection[], key: string) => sections.flatMap((s) => s.fields).find((f) => f.key === key);
 
 describe('Configuración de asambleas', () => {

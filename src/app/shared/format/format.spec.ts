@@ -1,7 +1,7 @@
 import { formatDate, formatMoney, formatNumber, formatPercent } from './format';
 
 // Intl separa con espacios no separables (U+00A0 / U+202F): se normalizan para comparar.
-const n = (s: string) => s.replace(/[  ]/g, ' ');
+const n = (s: string) => s.replace(/[\u00a0\u202f]/g, ' ');
 
 describe('format', () => {
   it('formatMoney: pesos sin decimales, acepta string del backend y descarta basura', () => {

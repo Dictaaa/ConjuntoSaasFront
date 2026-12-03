@@ -7,6 +7,7 @@
   <form class="card-body scan" (ngSubmit)="submit()">
     <label class="code">
       <span class="label">Código QR</span>
+      <!-- eslint-disable-next-line @angular-eslint/template/no-autofocus -- el lector de QR escribe aquí apenas abre la pantalla -->
       <input #codeInput class="form-control" [formControl]="code" autofocus autocomplete="off" spellcheck="false"
              placeholder="Esperando lectura…" maxlength="64" aria-describedby="scan-help" />
     </label>

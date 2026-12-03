@@ -1,4 +1,4 @@
-import { ACTIVE_FILTER, FieldDef, FormSection, RelationSource, ResourceAction, ResourceConfig, ResourceTab, optionsOf } from '../../shared/crud/resource.models';
+import { ACTIVE_FILTER, FieldDef, RelationSource, ResourceAction, ResourceConfig, ResourceTab, optionsOf } from '../../shared/crud/resource.models';
 import { DOCUMENT_TYPES, activeStatus } from '../../shared/catalogs/labels';
 import { formatMoney } from '../../shared/format/format';
 import { PlanFeaturesPanelComponent } from './components/plan-features-panel/plan-features-panel.component';

@@ -15,6 +15,7 @@ export function labelSize(e: MapElement): number {
  * válido). El color lo decide quien lo usa (estado en la vista, color propio en el editor).
  */
 @Component({
+  // eslint-disable-next-line @angular-eslint/component-selector -- dentro de <svg> solo sirve un selector de atributo
   selector: 'g[appMapShape]',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,

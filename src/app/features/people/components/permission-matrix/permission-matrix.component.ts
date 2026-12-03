@@ -29,6 +29,7 @@ import { BASIC_ACTIONS, MatrixRow, PermissionDef, actionLabel, groupCatalog, mod
           @for (r of rows(); track r.module) {
             <tr>
               <th scope="row">
+                <!-- eslint-disable-next-line @angular-eslint/template/label-has-associated-control -- el control está dentro del @if y la regla no lo ve -->
                 <label class="module">
                   @if (editable()) {
                     <input type="checkbox" [checked]="state(r) === 'all'" [indeterminate]="state(r) === 'some'" (change)="setModule(r, $any($event.target).checked)" [attr.aria-label]="'Todo ' + r.label" />

@@ -28,6 +28,7 @@
 
   @for (f of filters(); track f.key) {
     <!-- Un solo elemento raíz por filtro: así se proyecta en la barra [toolbar] de la tabla. -->
+    <!-- eslint-disable-next-line @angular-eslint/template/label-has-associated-control -- el control está dentro del @if y la regla no lo ve -->
     <label toolbar class="filter" [class.filter-date]="f.type === 'date'">
       @if (f.type === 'date') {
         <span>{{ f.label }}</span>

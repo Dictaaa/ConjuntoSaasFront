@@ -51,7 +51,7 @@ export const PERSONS_RESOURCE: ResourceConfig = {
         { key: 'personKind', label: 'Tipo de persona', type: 'select', options: optionsOf(PERSON_KINDS), default: 'natural', required: true },
         { key: 'documentType', label: 'Tipo de documento', type: 'select', options: optionsOf(DOCUMENT_TYPES), default: 'CC', required: true },
         { key: 'documentNumber', label: 'Número de documento', type: 'text', required: true, minLength: 3, maxLength: 30,
-          pattern: /^[0-9A-Za-z.\-]+$/, messages: { pattern: 'Solo números, letras, puntos y guiones' } },
+          pattern: /^[0-9A-Za-z.-]+$/, messages: { pattern: 'Solo números, letras, puntos y guiones' } },
         { key: 'firstName', label: 'Nombres', type: 'text', maxLength: 100, visibleWhen: (v) => !isLegal(v), requiredWhen: (v) => !isLegal(v) },
         { key: 'lastName', label: 'Apellidos', type: 'text', maxLength: 100, visibleWhen: (v) => !isLegal(v) },
         { key: 'legalName', label: 'Razón social', type: 'text', maxLength: 200, full: true, visibleWhen: isLegal, requiredWhen: isLegal },

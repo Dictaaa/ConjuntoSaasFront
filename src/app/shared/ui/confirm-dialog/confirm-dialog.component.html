@@ -9,6 +9,7 @@
   @if (confirm.current(); as c) {
     <ng-container footer>
       <!-- El foco inicial va en Cancelar: un Enter accidental no ejecuta la acción. -->
+      <!-- eslint-disable-next-line @angular-eslint/template/no-autofocus -- ver comentario anterior -->
       <button type="button" class="btn btn-outline" (click)="confirm.respond(false)" autofocus>{{ c.cancelLabel }}</button>
       <button type="button" class="btn" [class.btn-danger]="c.tone === 'danger'" [class.btn-primary]="c.tone !== 'danger'"
               (click)="confirm.respond(true)">{{ c.confirmLabel }}</button>

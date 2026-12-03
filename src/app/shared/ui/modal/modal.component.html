@@ -1,3 +1,4 @@
+<!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -- el clic solo detecta el fondo; con teclado se cierra con Escape (evento cancel) -->
 <dialog #dialog [attr.data-size]="size()" [attr.aria-label]="label() ?? heading()" (cancel)="onCancel($event)" (close)="onClosed()" (click)="onBackdrop($event)">
   @if (open()) {
     <div class="box">

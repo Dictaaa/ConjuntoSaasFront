@@ -23,7 +23,6 @@ export const FINANCE_TABS: ResourceTab[] = [
 
 const n = (v: unknown) => Number(v) || 0;
 const money = (v: unknown) => formatMoney(v);
-const isOpenInvoice = (s: string) => ['issued', 'partially_paid', 'overdue'].includes(s);
 
 /** Total de una línea: (cantidad × valor − descuento) + IVA. Igual al trigger de la BD. */
 export const itemTotal = (it: FormValues) => {
