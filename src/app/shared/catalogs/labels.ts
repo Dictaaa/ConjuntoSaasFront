@@ -389,6 +389,7 @@ export const ANNOUNCEMENT_STATUSES: Record<string, string> = {
 export const AUDIENCE_TYPES: Record<string, string> = {
   all: 'Todo el conjunto',
   building: 'Torres o bloques',
+  floor: 'Pisos',
   unit: 'Inmuebles',
   custom: 'Personas específicas',
 };
@@ -396,7 +397,6 @@ export const AUDIENCE_TYPES: Record<string, string> = {
 /** Todas las audiencias del backend (para mostrar las ya guardadas). */
 export const AUDIENCE_LABELS: Record<string, string> = {
   ...AUDIENCE_TYPES,
-  floor: 'Pisos',
   role: 'Roles',
 };
 

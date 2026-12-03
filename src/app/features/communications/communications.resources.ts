@@ -1,5 +1,5 @@
 import { FieldDef, FormSection, RelationSource, ResourceConfig, ResourceTab, optionsOf } from '../../shared/crud/resource.models';
-import { BUILDINGS_SOURCE, PERSONS_SOURCE, UNITS_SOURCE } from '../../shared/catalogs/relations';
+import { BUILDINGS_SOURCE, PERSONS_SOURCE, UNITS_SOURCE, FLOORS_SOURCE } from '../../shared/catalogs/relations';
 import {
   ANNOUNCEMENT_STATUSES,
   ANNOUNCEMENT_TYPES,
@@ -23,7 +23,7 @@ const EDITABLE = ['draft', 'scheduled'];
 
 /**
  * Destinatarios por tipo de audiencia: cada tipo es una lista de un solo campo (torre, inmueble o persona).
- * Agregar un tipo nuevo (p. ej. pisos, cuando exista GET /floors) es agregar una entrada aquí y en AUDIENCE_TYPES.
+ * Agregar un tipo nuevo es agregar una entrada aquí y en AUDIENCE_TYPES.
  */
 interface AudienceTarget {
   type: string;
@@ -38,6 +38,7 @@ interface AudienceTarget {
 
 export const AUDIENCE_TARGETS: AudienceTarget[] = [
   { type: 'building', key: 'buildingTargets', idKey: 'buildingId', label: 'Torre o bloque', addLabel: 'Agregar torre', relation: BUILDINGS_SOURCE },
+  { type: 'floor', key: 'floorTargets', idKey: 'floorId', label: 'Piso', addLabel: 'Agregar piso', relation: FLOORS_SOURCE },
   { type: 'unit', key: 'unitTargets', idKey: 'unitId', label: 'Inmueble', addLabel: 'Agregar inmueble', relation: UNITS_SOURCE },
   { type: 'custom', key: 'personTargets', idKey: 'personId', label: 'Persona', addLabel: 'Agregar persona', relation: PERSONS_SOURCE },
 ];
@@ -60,7 +61,7 @@ export function announcementPayload(body: Record<string, unknown>): Record<strin
   for (const t of AUDIENCE_TARGETS) delete out[t.key];
   const type = body['audienceType'] as string | null | undefined;
   if (!type || !(type in AUDIENCE_TYPES)) {
-    // Audiencia que el front no sabe armar (piso, rol): se conserva la guardada.
+    // Audiencia que el front no sabe armar (rol): se conserva la guardada.
     delete out['audienceType'];
     return out;
   }

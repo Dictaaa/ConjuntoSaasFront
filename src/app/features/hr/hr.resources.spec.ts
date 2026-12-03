@@ -106,9 +106,10 @@ describe('Configuración de recursos humanos', () => {
     expect(employeeName({ person: { fullName: 'Luis' } })).toBe('Luis');
   });
 
-  it('asistencia y horas extra no tienen detalle (sin GET /:id): se gestionan desde la lista', () => {
-    expect(ATTENDANCE_RESOURCE.rowLink).toBeNull();
-    expect(OVERTIME_RESOURCE.rowLink).toBeNull();
+  it('asistencia y horas extra: detalle propio y decisión desde la lista', () => {
+    expect(ATTENDANCE_RESOURCE.rowLink).toBeUndefined();
+    expect(OVERTIME_RESOURCE.detail!.length).toBe(1);
+    expect(fields(EMPLOYEES_RESOURCE.editForm!).map((f) => f.key)).toContain('epsName');
     expect(action(OVERTIME_RESOURCE, 'approve').inList).toBeTrue();
     expect(visible(LEAVES_RESOURCE, 'cancel', { status: 'approved' })).toBeTrue();
     expect(visible(LEAVES_RESOURCE, 'approve', { status: 'approved' })).toBeFalse();

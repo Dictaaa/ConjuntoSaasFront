@@ -92,4 +92,14 @@ describe('Configuración de asambleas', () => {
     expect(notificationLink({ entityType: 'assembly_decisions', entityId: 'd1' }, 'admin')).toBe('/admin/asambleas/compromisos/d1');
     expect(notificationLink({ entityType: 'assemblies', entityId: 'a1' }, 'portal')).toBe('/portal/asambleas/a1');
   });
+
+  it('el propietario se registra en asambleas virtuales y otorga poderes con el documento del apoderado', () => {
+    const owner = () => false;
+    expect(visible(portal.assemblies, 'self-check-in', { status: 'in_progress', modality: 'virtual', myAttendances: [] }, owner)).toBeTrue();
+    expect(visible(portal.assemblies, 'self-check-in', { status: 'in_progress', modality: 'in_person', myAttendances: [] }, owner)).toBeFalse();
+    expect(visible(portal.assemblies, 'self-check-in', { status: 'in_progress', modality: 'hybrid', myAttendances: [{}] }, owner)).toBeFalse();
+    expect(visible(admin.assemblies, 'self-check-in', { status: 'in_progress', modality: 'virtual' })).toBeFalse(); // la administración usa "Registrar asistencia"
+    expect(action(portal.assemblies, 'self-check-in').request!({ id: 'a1' }, { unitId: 'u1' }).body).toEqual({ unitId: 'u1', attendanceType: 'owner', isVirtual: true });
+    expect(action(portal.assemblies, 'my-proxy').request!({ id: 'a1' }, { unitId: 'u1', proxyDocumentNumber: '123', validUntil: null }).body).toEqual({ unitId: 'u1', proxyDocumentNumber: '123' });
+  });
 });

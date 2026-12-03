@@ -199,6 +199,22 @@ const contractFields = (opts: { employee: boolean; status: boolean }): FormSecti
   },
 ];
 
+/** Seguridad social y pago (el resumen avisa cuando faltan en un empleado directo). */
+const socialSecuritySection: FormSection = {
+  title: 'Seguridad social y pago',
+  description: 'Obligatoria para los empleados directos; la de los tercerizados la tiene su empresa.',
+  fields: [
+    { key: 'epsName', label: 'EPS', type: 'text', maxLength: 100 },
+    { key: 'pensionFund', label: 'Fondo de pensión', type: 'text', maxLength: 100 },
+    { key: 'arlName', label: 'ARL', type: 'text', maxLength: 100 },
+    { key: 'compensationFund', label: 'Caja de compensación', type: 'text', maxLength: 100 },
+    { key: 'severanceFund', label: 'Fondo de cesantías', type: 'text', maxLength: 100 },
+    { key: 'bankName', label: 'Banco', type: 'text', maxLength: 100 },
+    { key: 'bankAccountType', label: 'Tipo de cuenta', type: 'select', options: optionsOf(BANK_ACCOUNT_TYPES) },
+    { key: 'bankAccountNumber', label: 'Número de cuenta', type: 'text', maxLength: 40 },
+  ],
+};
+
 // ---------- empleados ----------
 
 export const EMPLOYEES_RESOURCE: ResourceConfig = {
@@ -244,7 +260,7 @@ export const EMPLOYEES_RESOURCE: ResourceConfig = {
         { key: 'hireDate', label: 'Fecha de ingreso', type: 'date', hint: 'Si la dejas vacía, se toma del primer contrato' },
         { key: 'notes', label: 'Notas', type: 'textarea', maxLength: 2000, full: true },
       ],
-    },
+    },    socialSecuritySection,
   ],
   editForm: [
     {
@@ -272,7 +288,7 @@ export const EMPLOYEES_RESOURCE: ResourceConfig = {
         { key: 'hireDate', label: 'Fecha de ingreso', type: 'date' },
         { key: 'notes', label: 'Notas', type: 'textarea', maxLength: 2000, full: true },
       ],
-    },
+    },    socialSecuritySection,
   ],
   editable: (r) => r.employmentStatus !== 'terminated',
   deletable: false,
@@ -825,8 +841,6 @@ export const ATTENDANCE_RESOURCE: ResourceConfig = {
   basePath: `${BASE}/asistencia`,
   tabs: HR_TABS,
   searchable: false,
-  // Sin GET /attendance/:id: las correcciones se hacen desde la fila.
-  rowLink: null,
   creatable: false,
   editable: false,
   deletable: false,
@@ -849,6 +863,23 @@ export const ATTENDANCE_RESOURCE: ResourceConfig = {
   ],
   form: [],
   title: (r) => `${employeeName(r)} · ${r.workDate}`,
+  subtitle: (r) => (r.employeeShift?.shift ? `Turno ${shiftLabel(r.employeeShift.shift)}` : 'Sin turno programado'),
+  status: (r) => r.status,
+  statusDomain: 'attendance',
+  detail: [
+    {
+      title: 'Marcación',
+      fields: [
+        { key: 'employee.person.fullName', header: 'Empleado', link: (r: any) => [BASE, 'empleados', r.employeeId] },
+        { key: 'checkInAt', header: 'Entrada', type: 'datetime' },
+        { key: 'checkInSource', header: 'Medio de entrada', labels: CHECK_SOURCES },
+        { key: 'checkOutAt', header: 'Salida', type: 'datetime' },
+        { key: 'checkOutSource', header: 'Medio de salida', labels: CHECK_SOURCES },
+        { key: 'workedMinutes', header: 'Tiempo trabajado', value: (r: any) => hours(r.workedMinutes) },
+        { key: 'notes', header: 'Notas' },
+      ],
+    },
+  ],
   actions: [
     {
       key: 'check-in',
@@ -1040,8 +1071,6 @@ export const OVERTIME_RESOURCE: ResourceConfig = {
   basePath: `${BASE}/horas-extra`,
   tabs: HR_TABS,
   searchable: false,
-  // Sin GET /overtime/:id: se aprueba y rechaza desde la lista.
-  rowLink: null,
   editable: false,
   deletable: false,
   exportName: 'horas-extra',
@@ -1063,6 +1092,24 @@ export const OVERTIME_RESOURCE: ResourceConfig = {
   form: [{ title: 'Horas extra', description: 'El valor se calcula al aprobarse, con el salario del contrato y el recargo legal.', fields: overtimeFields(true) }],
   toPayload: (b) => selfPayload(b),
   title: (r) => `${employeeName(r)} · ${r.workDate}`,
+  subtitle: (r) => OVERTIME_TYPES[r.overtimeType] ?? r.overtimeType,
+  status: (r) => r.status,
+  statusDomain: 'hrreq',
+  detail: [
+    {
+      title: 'Horas extra',
+      fields: [
+        { key: 'employee.person.fullName', header: 'Empleado', link: (r: any) => [BASE, 'empleados', r.employeeId] },
+        { key: 'overtimeType', header: 'Tipo', labels: OVERTIME_TYPES },
+        { key: 'hours', header: 'Horas', type: 'number' },
+        { key: 'multiplier', header: 'Recargo', value: (r: any) => (r.multiplier ? `× ${formatNumber(r.multiplier, 2)}` : null) },
+        { key: 'hourlyRate', header: 'Valor hora', type: 'money' },
+        { key: 'amount', header: 'Valor', type: 'money' },
+        { key: 'approvedAt', header: 'Decidida', type: 'datetime' },
+        { key: 'notes', header: 'Notas' },
+      ],
+    },
+  ],
   actions: decide('/overtime', 'las horas extra'),
 };
 

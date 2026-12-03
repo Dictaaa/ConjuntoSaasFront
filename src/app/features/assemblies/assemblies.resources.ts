@@ -1,5 +1,5 @@
-import { FieldDef, FormSection, ResourceConfig, ResourceTab, optionsOf } from '../../shared/crud/resource.models';
-import { ASSEMBLIES_SOURCE, PERSONS_SOURCE, UNITS_SOURCE } from '../../shared/catalogs/relations';
+import { ActionContext, FieldDef, FormSection, ResourceConfig, ResourceTab, optionsOf } from '../../shared/crud/resource.models';
+import { ASSEMBLIES_SOURCE, MY_OWNED_UNITS_SOURCE, PERSONS_SOURCE, UNITS_SOURCE } from '../../shared/catalogs/relations';
 import {
   ASSEMBLY_MODALITIES,
   ASSEMBLY_STATUSES,
@@ -33,6 +33,9 @@ const VOTING_STAFF = 'votings.update';
 /** Estados en que todavía se prepara la asamblea (orden del día, poderes, votaciones). */
 const PREPARING = ['draft', 'convened', 'postponed'];
 /** Votaciones de aprobación: el backend crea "A favor / En contra / Abstención" si no se envían opciones. */
+/** Acciones propias del propietario: las ve quien vota pero no administra (la administración tiene las suyas). */
+const ownerCan = (ctx?: ActionContext) => !ctx?.can(STAFF);
+
 export const APPROVAL_TYPES = ['simple_majority', 'qualified_70', 'unanimity', 'coefficient_majority'];
 
 const personName = (p: { fullName?: string } | null | undefined) => p?.fullName ?? null;
@@ -382,6 +385,54 @@ export function assembliesResources(base: string, opts: { staff?: boolean } = {}
         ],
         request: (r, body) => ({ method: 'post', path: `/assemblies/${r.id}/proxies`, body }),
         successMessage: () => 'Poder registrado. Falta validarlo.',
+      },
+      // ---------- el propietario (sin permiso de administración) ----------
+      {
+        key: 'self-check-in',
+        label: 'Registrar mi asistencia',
+        icon: 'how_to_reg',
+        scope: 'row',
+        tone: 'primary',
+        permission: 'assemblies.vote',
+        visible: (r, ctx) => ownerCan(ctx) && ['convened', 'in_progress'].includes(r.status) && r.modality !== 'in_person' && !(r.myAttendances ?? []).length,
+        formTitle: 'Registrar mi asistencia',
+        submitLabel: 'Registrarme',
+        form: [
+          {
+            title: 'Asistencia virtual',
+            description: 'Te registras como propietario de la vivienda. Si tienes varias, regístrate por cada una.',
+            fields: [{ key: 'unitId', label: 'Vivienda', type: 'relation', relation: MY_OWNED_UNITS_SOURCE, required: true }],
+          },
+        ],
+        request: (r, body) => ({ method: 'post', path: `/assemblies/${r.id}/attendances`, body: { unitId: body['unitId'], attendanceType: 'owner', isVirtual: true } }),
+        result: (res) => ({
+          title: 'Asistencia registrada',
+          lines: [res?.hasVotingRight === false ? 'Quedaste registrado sin derecho a voto.' : 'Quedaste registrado con derecho a voto.'],
+          warnings: res?.hasVotingRight === false && res?.votingRestrictionReason ? [res.votingRestrictionReason] : [],
+        }),
+      },
+      {
+        key: 'my-proxy',
+        label: 'Otorgar poder',
+        icon: 'assignment_ind',
+        scope: 'row',
+        permission: 'assemblies.vote',
+        visible: (r, ctx) => ownerCan(ctx) && ['convened', 'draft'].includes(r.status),
+        formTitle: 'Otorgar poder',
+        submitLabel: 'Otorgar',
+        form: [
+          {
+            title: 'Poder',
+            description: 'Si no vas a asistir, otra persona puede representar tu vivienda. Debe estar registrada en el conjunto; la administración valida el poder.',
+            fields: [
+              { key: 'unitId', label: 'Vivienda', type: 'relation', relation: MY_OWNED_UNITS_SOURCE, required: true },
+              { key: 'proxyDocumentNumber', label: 'Documento del apoderado', type: 'text', required: true, minLength: 3, maxLength: 30 },
+              { key: 'validUntil', label: 'Válido hasta', type: 'date' },
+            ],
+          },
+        ],
+        request: (r, body) => ({ method: 'post', path: `/assemblies/${r.id}/proxies`, body: Object.fromEntries(Object.entries(body).filter(([, v]) => v !== null && v !== '')) }),
+        successMessage: () => 'Poder otorgado. La administración lo validará.',
       },
       {
         key: 'voting',

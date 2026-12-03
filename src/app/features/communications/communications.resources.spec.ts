@@ -30,10 +30,15 @@ describe('Configuración de comunicados', () => {
     expect(announcementPayload({ audienceType: 'custom', personTargets: [{ personId: 'p1' }] })['targets']).toEqual([{ targetType: 'custom', personId: 'p1' }]);
   });
 
-  it('conserva la audiencia guardada que el front no sabe armar (piso, rol)', () => {
-    const body = announcementPayload({ title: 'X', audienceType: 'floor' });
+  it('conserva la audiencia guardada que el front no sabe armar (rol)', () => {
+    const body = announcementPayload({ title: 'X', audienceType: 'role' });
     expect('audienceType' in body).toBeFalse();
     expect('targets' in body).toBeFalse();
+  });
+
+  it('audiencia por pisos', () => {
+    const body = announcementPayload({ title: 'X', audienceType: 'floor', floorTargets: [{ floorId: 'f1' }, { floorId: 'f1' }, { floorId: null }] });
+    expect(body['targets']).toEqual([{ targetType: 'floor', floorId: 'f1' }]);
   });
 
   it('al editar reparte los destinos guardados en sus listas', () => {

@@ -84,6 +84,25 @@ export const EMPLOYEES_SOURCE: RelationSource = {
   mode: 'search',
 };
 
+/** Viviendas del usuario (propietario u ocupante vigente): GET /me/units. */
+export const MY_UNITS_SOURCE: RelationSource = {
+  endpoint: '/me/units',
+  label: (u) => u.code,
+  description: (u) => [u.building?.name, u.isOwner ? 'Propietario' : 'Residente'].filter(Boolean).join(' · '),
+  mode: 'select',
+};
+
+/** Viviendas donde el usuario es propietario (asistencia y poderes en asambleas). */
+export const MY_OWNED_UNITS_SOURCE: RelationSource = { ...MY_UNITS_SOURCE, params: { role: 'owner' } };
+
+/** Pisos de las torres (GET /floors). */
+export const FLOORS_SOURCE: RelationSource = {
+  endpoint: '/floors',
+  label: (f) => `${f.building?.code ?? ''} · ${f.name || `Piso ${f.levelNumber}`}`.replace(/^ · /, ''),
+  description: (f) => f.building?.name,
+  mode: 'search',
+};
+
 /** Todos los empleados (incluye retirados): para filtros e historiales. */
 export const ALL_EMPLOYEES_SOURCE: RelationSource = { ...EMPLOYEES_SOURCE, params: {} };
 

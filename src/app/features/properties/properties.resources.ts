@@ -1,5 +1,5 @@
 import { ACTIVE_FILTER, ResourceConfig, ResourceTab, optionsOf } from '../../shared/crud/resource.models';
-import { BUILDINGS_SOURCE } from '../../shared/catalogs/relations';
+import { BUILDINGS_SOURCE, FLOORS_SOURCE } from '../../shared/catalogs/relations';
 import { BUILDING_TYPES, OCCUPANCY_STATUSES, UNIT_KINDS, activeStatus } from '../../shared/catalogs/labels';
 import { UnitOwnersPanelComponent } from './components/unit-owners-panel/unit-owners-panel.component';
 import { UnitStatementPanelComponent } from '../finance/components/unit-statement-panel/unit-statement-panel.component';
@@ -9,6 +9,7 @@ const BASE = '/admin/propiedades';
 export const PROPERTIES_TABS: ResourceTab[] = [
   { label: 'Inmuebles', link: BASE, permission: 'units.view', exact: true },
   { label: 'Torres y bloques', link: `${BASE}/torres`, permission: 'buildings.view' },
+  { label: 'Pisos', link: `${BASE}/pisos`, permission: 'buildings.view' },
 ];
 
 /** Inmuebles (backend: /units · units.service.js · units.validator.js). */
@@ -46,6 +47,7 @@ export const UNITS_RESOURCE: ResourceConfig = {
         { key: 'code', label: 'Código', type: 'text', required: true, maxLength: 40, placeholder: 'Ej. T1-502', hint: 'Identificador único del inmueble en el conjunto' },
         { key: 'number', label: 'Número', type: 'text', maxLength: 20, placeholder: 'Ej. 502' },
         { key: 'buildingId', label: 'Torre / bloque', type: 'relation', relation: BUILDINGS_SOURCE },
+        { key: 'floorId', label: 'Piso', type: 'relation', relation: FLOORS_SOURCE, hint: 'Del listado de pisos de la torre (pestaña Pisos)' },
         { key: 'kind', label: 'Tipo de inmueble', type: 'select', options: optionsOf(UNIT_KINDS), default: 'apartment' },
         { key: 'occupancyStatus', label: 'Ocupación', type: 'select', options: optionsOf(OCCUPANCY_STATUSES) },
       ],
@@ -171,4 +173,44 @@ export const BUILDINGS_RESOURCE: ResourceConfig = {
 
   title: (b) => b.name || b.code,
   subtitle: (b) => [BUILDING_TYPES[b.buildingType], b.code].filter(Boolean).join(' · '),
+};
+
+export const FLOORS_RESOURCE: ResourceConfig = {
+  endpoint: '/floors',
+  permission: 'buildings',
+  labels: { singular: 'piso', plural: 'Pisos', withArticle: 'el piso', create: 'Nuevo piso' },
+  icon: 'layers',
+  basePath: `${BASE}/pisos`,
+  tabs: PROPERTIES_TABS,
+  searchPlaceholder: 'Buscar por nombre',
+  emptyMessage: 'Registra los pisos de cada torre para ubicar los inmuebles y enviar comunicados por piso.',
+  columns: [
+    { key: 'building.name', header: 'Torre', primary: true },
+    { key: 'levelNumber', header: 'Nivel', type: 'number', sortable: true },
+    { key: 'name', header: 'Nombre' },
+  ],
+  filters: [{ key: 'buildingId', label: 'Torre', type: 'relation', relation: BUILDINGS_SOURCE }],
+  form: [
+    {
+      title: 'Piso',
+      fields: [
+        { key: 'buildingId', label: 'Torre / bloque', type: 'relation', relation: BUILDINGS_SOURCE, required: true, createOnly: true },
+        { key: 'levelNumber', label: 'Nivel', type: 'number', required: true, min: -20, max: 200, hint: 'Negativo para sótanos' },
+        { key: 'name', label: 'Nombre', type: 'text', maxLength: 60, placeholder: 'Ej. Piso 5, Mezanine' },
+        { key: 'sortOrder', label: 'Orden', type: 'number', min: 0, max: 1000 },
+      ],
+    },
+  ],
+  title: (r) => r.name || `Piso ${r.levelNumber}`,
+  subtitle: (r) => r.building?.name,
+  detail: [
+    {
+      title: 'Piso',
+      fields: [
+        { key: 'building.name', header: 'Torre' },
+        { key: 'levelNumber', header: 'Nivel', type: 'number' },
+        { key: 'sortOrder', header: 'Orden', type: 'number' },
+      ],
+    },
+  ],
 };
