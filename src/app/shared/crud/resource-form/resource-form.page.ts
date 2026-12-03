@@ -9,6 +9,7 @@ import { EmptyStateComponent } from '../../ui/empty-state/empty-state.component'
 import { LoadingComponent } from '../../ui/loading/loading.component';
 import { PageHeaderComponent } from '../../ui/page-header/page-header.component';
 import { PermissionsService } from '../../../core/context/permissions.service';
+import { PlanFeaturesService } from '../../../core/context/plan-features.service';
 import { DynamicArrayComponent } from '../dynamic-array/dynamic-array.component';
 import { DynamicFieldComponent } from '../dynamic-field/dynamic-field.component';
 import { DynamicForm } from '../dynamic-form';
@@ -32,7 +33,8 @@ export class ResourceFormPage implements OnInit, HasPendingChanges {
   private readonly destroyRef = inject(DestroyRef);
   private readonly perms = inject(PermissionsService);
   private readonly route = inject(ActivatedRoute);
-  private readonly formOpts = { can: (p: string) => this.perms.can(p) };
+  private readonly plan = inject(PlanFeaturesService);
+  private readonly formOpts = { can: (p: string) => this.perms.can(p), hasFeature: (f: string) => this.plan.enabled(f) };
 
   readonly resource = input.required<ResourceConfig>();
   /** Parámetro :id de la ruta (ausente al crear). */

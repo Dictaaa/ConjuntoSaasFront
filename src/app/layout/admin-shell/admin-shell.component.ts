@@ -23,5 +23,5 @@ export class AdminShellComponent {
 
   readonly sections = computed(() => (this.area() === 'platform' ? PLATFORM_NAV : ADMIN_NAV));
   readonly subtitle = computed(() => (this.area() === 'platform' ? 'Plataforma' : 'Administración'));
-  readonly readOnly = computed(() => this.area() === 'admin' && this.plan.isReadOnly());
+  readonly notice = computed(() => (this.area() === 'admin' ? this.plan.notice() : null));
 }

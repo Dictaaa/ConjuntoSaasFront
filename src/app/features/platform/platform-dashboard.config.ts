@@ -5,6 +5,16 @@ import { COMPANIES_BASE, COMPLEXES_BASE, PLANS_BASE, PLATFORM_USERS_BASE, SUBSCR
 const money = (v: unknown) => formatMoney(v);
 const count = (v: unknown) => (v === null || v === undefined ? null : formatNumber(v, 0));
 
+/** Por qué una suscripción requiere atención: sin servicio, en gracia, prueba por vencer o en mora. */
+export function attentionOf(s: { status: string; live: boolean; trialEndsAt?: string | null; currentPeriodEnd?: string | null; serviceEndsAt?: string | null }) {
+  if (!s.live) return { meta: `Sin servicio desde el ${formatDate(s.serviceEndsAt)}: el conjunto está en solo lectura`, badge: { label: 'Sin servicio', tone: 'danger' as const } };
+  if (s.status === 'trialing') return { meta: `Prueba hasta ${formatDate(s.trialEndsAt)}`, badge: { label: 'Prueba por vencer', tone: 'info' as const } };
+  if (s.currentPeriodEnd && new Date(s.currentPeriodEnd) < new Date()) {
+    return { meta: `Periodo vencido el ${formatDate(s.currentPeriodEnd)}; servicio hasta el ${formatDate(s.serviceEndsAt)}`, badge: { label: 'En gracia', tone: 'warning' as const } };
+  }
+  return { meta: `En mora desde el periodo que terminó el ${formatDate(s.currentPeriodEnd)}`, badge: { label: 'En mora', tone: 'warning' as const } };
+}
+
 /** Resumen de la plataforma (GET /platform/dashboard): mismo componente que los tableros de los conjuntos. */
 export const PLATFORM_WIDGETS: DashboardWidget[] = [
   {
@@ -32,17 +42,14 @@ export const PLATFORM_WIDGETS: DashboardWidget[] = [
       { label: 'En mora', value: count(b.pastDue), tone: b.pastDue ? 'warning' : 'neutral' },
       { label: 'Suspendidas', value: count(b.suspended), tone: b.suspended ? 'danger' : 'neutral' },
       { label: 'Renuevan en 7 días', value: count(b.renewingSoon), tone: b.renewingSoon ? 'info' : 'neutral' },
+      { label: 'En días de gracia', value: count(b.inGrace), tone: b.inGrace ? 'warning' : 'neutral', hint: 'Periodo vencido, aún con servicio' },
+      { label: 'Sin servicio por vencimiento', value: count(b.withoutService), tone: b.withoutService ? 'danger' : 'neutral', hint: 'En solo lectura hasta renovar' },
     ],
   },
   {
     key: 'attention', title: 'Requieren atención', icon: 'notification_important',
-    items: (b) => (b.items ?? []).map((s: any) => ({
-      title: s.company,
-      meta: s.status === 'trialing' ? `Prueba hasta ${formatDate(s.trialEndsAt)}` : `En mora desde el periodo que terminó el ${formatDate(s.currentPeriodEnd)}`,
-      link: [SUBSCRIPTIONS_BASE, s.id],
-      badge: s.status === 'trialing' ? { label: 'Prueba por vencer', tone: 'info' } : { label: 'En mora', tone: 'warning' },
-    })),
-    empty: 'Ninguna prueba por vencer ni pagos en mora.',
+    items: (b) => (b.items ?? []).map((s: any) => ({ title: s.company, link: [SUBSCRIPTIONS_BASE, s.id], ...attentionOf(s) })),
+    empty: 'Ninguna prueba por vencer, pago en mora ni periodo vencido.',
   },
   {
     key: 'recent', title: 'Conjuntos recientes', icon: 'apartment', link: COMPLEXES_BASE,

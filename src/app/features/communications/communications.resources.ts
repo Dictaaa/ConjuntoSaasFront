@@ -131,7 +131,7 @@ const FORM: FormSection[] = [
     fields: [
       { key: 'sendInApp', label: 'Notificación en la app', type: 'boolean', default: true },
       { key: 'sendEmail', label: 'Correo electrónico', type: 'boolean', default: false },
-      { key: 'sendWhatsapp', label: 'WhatsApp', type: 'boolean', default: false },
+      { key: 'sendWhatsapp', label: 'WhatsApp', type: 'boolean', default: false, feature: 'whatsapp' },
       { key: 'sendPush', label: 'Notificación push', type: 'boolean', default: false },
       { key: 'requiresReadConfirmation', label: 'Pedir confirmación de lectura', type: 'boolean', default: false },
       { key: 'isPinned', label: 'Fijar al inicio del listado', type: 'boolean', default: false },

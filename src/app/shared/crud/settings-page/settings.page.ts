@@ -56,7 +56,7 @@ export class SettingsPage implements OnInit, HasPendingChanges {
     const s = this.settings();
     this.api.get<Record<string, unknown>>(s.endpoint).subscribe({
       next: (row) => {
-        const df = new DynamicForm(s.sections, 'edit', row, this.destroyRef, { can: (p) => this.perms.can(p) });
+        const df = new DynamicForm(s.sections, 'edit', row, this.destroyRef, { can: (p) => this.perms.can(p), hasFeature: (f) => this.plan.enabled(f) });
         if (!this.canEdit()) df.group.disable({ emitEvent: false });
         this.form.set(df);
       },
@@ -88,7 +88,7 @@ export class SettingsPage implements OnInit, HasPendingChanges {
       next: (row) => {
         this.saving.set(false);
         this.toast.success('Configuración guardada');
-        this.form.set(new DynamicForm(this.settings().sections, 'edit', row, this.destroyRef, { can: (p) => this.perms.can(p) }));
+        this.form.set(new DynamicForm(this.settings().sections, 'edit', row, this.destroyRef, { can: (p) => this.perms.can(p), hasFeature: (f) => this.plan.enabled(f) }));
       },
       error: (e) => {
         this.saving.set(false);

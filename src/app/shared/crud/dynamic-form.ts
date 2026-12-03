@@ -102,6 +102,8 @@ export const isLocked = (f: FieldDef, mode: FormMode) => mode === 'edit' && !!f.
 export interface DynamicFormOptions {
   /** Para campos con `permission`: sin el permiso el campo no se muestra ni se envía. */
   can?: (permission: string) => boolean;
+  /** Para campos con `feature`: si el plan no la incluye, el campo no se muestra ni se envía. */
+  hasFeature?: (feature: string) => boolean;
 }
 
 export class DynamicForm {
@@ -109,9 +111,11 @@ export class DynamicForm {
   readonly fields: FieldDef[];
   private readonly visible = new Map<string, boolean>();
   private readonly can: (permission: string) => boolean;
+  private readonly hasFeature: (feature: string) => boolean;
 
   constructor(readonly sections: FormSection[], readonly mode: FormMode, initial: Record<string, unknown> | null, destroyRef?: DestroyRef, opts: DynamicFormOptions = {}) {
     this.can = opts.can ?? (() => true);
+    this.hasFeature = opts.hasFeature ?? (() => true);
     this.fields = allFields(sections);
     const controls: Record<string, AbstractControl> = {};
     for (const f of this.fields) {
@@ -169,7 +173,7 @@ export class DynamicForm {
     const values = this.values();
     for (const f of this.fields) {
       const c = this.group.get(f.key)!;
-      const show = (!f.permission || this.can(f.permission)) && (f.visibleWhen ? f.visibleWhen(values) : true);
+      const show = (!f.permission || this.can(f.permission)) && (!f.feature || this.hasFeature(f.feature)) && (f.visibleWhen ? f.visibleWhen(values) : true);
       this.visible.set(f.key, show);
       const shouldEnable = show && !isLocked(f, this.mode);
       if (shouldEnable && c.disabled) c.enable({ emitEvent: false });

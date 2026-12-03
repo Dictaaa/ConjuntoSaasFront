@@ -58,6 +58,8 @@ export interface FieldDef {
   requiredWhen?: (v: FormValues) => boolean;
   /** Visible según otros valores. Un campo oculto no se valida ni se envía. */
   visibleWhen?: (v: FormValues) => boolean;
+  /** Funcionalidad del plan que exige (ej. 'whatsapp'): sin ella el campo no se muestra ni se envía. */
+  feature?: FeatureKey;
   /** Solo al crear (no se puede cambiar después). */
   createOnly?: boolean;
   minLength?: number;

@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { Observable } from 'rxjs';
 import { ApiService } from '../../../core/http/api.service';
 import { PermissionsService } from '../../../core/context/permissions.service';
+import { PlanFeaturesService } from '../../../core/context/plan-features.service';
 import { ToastService } from '../../../core/notifications/toast.service';
 import { applyServerErrors } from '../../forms/form-errors';
 import { isApiError } from '../../models/api-error';
@@ -34,6 +35,7 @@ export class ResourceActionsComponent {
   private readonly confirmSvc = inject(ConfirmService);
   private readonly lookup = inject(LookupService);
   private readonly perms = inject(PermissionsService);
+  private readonly plan = inject(PlanFeaturesService);
   private readonly destroyRef = inject(DestroyRef);
 
   readonly resource = input.required<ResourceConfig>();
@@ -69,7 +71,7 @@ export class ResourceActionsComponent {
       this.current.set(a);
       this.formError.set(null);
       this.form.set(new DynamicForm(sections, 'create', a.initial ? this.withDefaults(sections, a.initial(row)) : null, this.destroyRef, {
-        can: (p) => this.perms.can(p),
+        can: (p) => this.perms.can(p), hasFeature: (f) => this.plan.enabled(f),
       }));
       this.formOpen.set(true);
       return;

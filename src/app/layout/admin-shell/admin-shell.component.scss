@@ -30,6 +30,8 @@
   font-weight: 500;
   .material-symbols-outlined { font-size: 20px; }
 }
+.banner[data-tone='danger'] { background: var(--c-danger-soft); color: var(--c-danger); }
+.banner[data-tone='info'] { background: var(--c-info-soft); color: var(--c-info); }
 
 @media (max-width: 1024px) {
   :host { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'main'; }

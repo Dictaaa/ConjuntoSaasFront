@@ -4,10 +4,10 @@
 <div class="main">
   <app-topbar [area]="area()" (menuToggle)="menuOpen.set(true)" />
 
-  @if (readOnly()) {
-    <div class="banner" role="status">
-      <span class="material-symbols-outlined">lock</span>
-      La suscripción del conjunto no está vigente: puedes consultar la información, pero no hacer cambios.
+  @if (notice(); as n) {
+    <div class="banner" [attr.data-tone]="n.tone" role="status">
+      <span class="material-symbols-outlined" aria-hidden="true">{{ n.icon }}</span>
+      {{ n.text }}
     </div>
   }
 
