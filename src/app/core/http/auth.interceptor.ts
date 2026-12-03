@@ -16,12 +16,16 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const auth = inject(AuthService);
   const withToken = (t: string | null) => (t ? req.clone({ setHeaders: { Authorization: `Bearer ${t}` } }) : req);
 
-  return next(withToken(tokens.access)).pipe(
+  const sent = tokens.access;
+  return next(withToken(sent)).pipe(
     catchError((err) => {
       const code = err instanceof HttpErrorResponse ? err.error?.error?.code : null;
       if (!(err instanceof HttpErrorResponse) || err.status !== 401 || BUSINESS_401.includes(code) || !tokens.refresh) {
         return throwError(() => err);
       }
+      // Otra pestaña (u otra petición) ya renovó el token mientras esta iba en camino: reintenta con el nuevo.
+      const latest = tokens.access;
+      if (latest && latest !== sent) return next(withToken(latest));
       return auth.refresh().pipe(
         catchError((e) => {
           auth.expire();

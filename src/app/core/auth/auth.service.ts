@@ -1,10 +1,10 @@
 import { Injectable, inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { Observable, catchError, finalize, map, of, shareReplay, tap, throwError } from 'rxjs';
+import { Observable, catchError, defer, finalize, firstValueFrom, map, of, shareReplay, tap, throwError } from 'rxjs';
 import { ApiService } from '../http/api.service';
 import { ComplexContextService } from '../context/complex-context.service';
 import { SessionService } from './session.service';
-import { TokenService } from './token.service';
+import { REFRESH_KEY, TokenService, withRefreshLock } from './token.service';
 import { AuthTokens, LoginRequest, LoginResponse, MeResponse } from './auth.models';
 import { areaForRole } from './roles';
 import { isApiError } from '../../shared/models/api-error';
@@ -22,6 +22,10 @@ export class AuthService {
   /** Refresh en vuelo: el backend rota el token, así que NUNCA deben ir dos refresh a la vez. */
   private inflight: Observable<string> | null = null;
 
+  constructor() {
+    this.watchOtherTabs();
+  }
+
   // ---------- Sesión ----------
   login(body: LoginRequest): Observable<LoginResponse> {
     return this.api.post<LoginResponse>('/auth/login', body).pipe(
@@ -33,18 +37,39 @@ export class AuthService {
     );
   }
 
+  /**
+   * Renueva el access token. Una sola vez a la vez en esta pestaña (inflight) y entre pestañas (withRefreshLock): dentro
+   * del candado se vuelve a leer el refresh guardado; si otra pestaña ya lo rotó, se usan sus tokens sin llamar al backend.
+   */
   refresh(): Observable<string> {
-    const rt = this.tokens.refresh;
-    if (!rt) return throwError(() => new Error('NO_REFRESH_TOKEN'));
+    const seen = this.tokens.refresh;
+    if (!seen) return throwError(() => new Error('NO_REFRESH_TOKEN'));
     if (!this.inflight) {
-      this.inflight = this.api.post<AuthTokens>('/auth/refresh', { refreshToken: rt }).pipe(
-        tap((t) => this.tokens.set(t)),
-        map((t) => t.accessToken),
+      this.inflight = defer(() => withRefreshLock(async () => {
+        const current = this.tokens.refresh;
+        if (!current) throw new Error('NO_REFRESH_TOKEN');
+        const access = this.tokens.access;
+        if (current !== seen && access) return access;
+        const t = await firstValueFrom(this.api.post<AuthTokens>('/auth/refresh', { refreshToken: current }));
+        this.tokens.set(t);
+        return t.accessToken;
+      })).pipe(
         finalize(() => (this.inflight = null)),
         shareReplay({ bufferSize: 1, refCount: false }),
       );
     }
     return this.inflight;
+  }
+
+  /** Si otra pestaña cierra la sesión (borra el refresh), esta también sale. */
+  private watchOtherTabs(): void {
+    if (typeof window === 'undefined') return;
+    window.addEventListener('storage', (e) => {
+      if (e.key === REFRESH_KEY && !e.newValue && this.session.isAuthenticated()) {
+        this.clearLocal();
+        this.router.navigate(['/login']);
+      }
+    });
   }
 
   /** Para los guards: recupera la sesión al recargar la página. */
