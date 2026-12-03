@@ -1,5 +1,5 @@
 import { FieldDef, FormSection, RelationSource, ResourceConfig, ResourceTab, optionsOf } from '../../shared/crud/resource.models';
-import { BUILDINGS_SOURCE, PERSONS_SOURCE, UNITS_SOURCE, FLOORS_SOURCE } from '../../shared/catalogs/relations';
+import { BUILDINGS_SOURCE, FLOORS_SOURCE, PERSONS_SOURCE, ROLES_SOURCE, UNITS_SOURCE } from '../../shared/catalogs/relations';
 import {
   ANNOUNCEMENT_STATUSES,
   ANNOUNCEMENT_TYPES,
@@ -40,6 +40,7 @@ export const AUDIENCE_TARGETS: AudienceTarget[] = [
   { type: 'building', key: 'buildingTargets', idKey: 'buildingId', label: 'Torre o bloque', addLabel: 'Agregar torre', relation: BUILDINGS_SOURCE },
   { type: 'floor', key: 'floorTargets', idKey: 'floorId', label: 'Piso', addLabel: 'Agregar piso', relation: FLOORS_SOURCE },
   { type: 'unit', key: 'unitTargets', idKey: 'unitId', label: 'Inmueble', addLabel: 'Agregar inmueble', relation: UNITS_SOURCE },
+  { type: 'role', key: 'roleTargets', idKey: 'roleId', label: 'Rol', addLabel: 'Agregar rol', relation: ROLES_SOURCE },
   { type: 'custom', key: 'personTargets', idKey: 'personId', label: 'Persona', addLabel: 'Agregar persona', relation: PERSONS_SOURCE },
 ];
 
@@ -61,7 +62,7 @@ export function announcementPayload(body: Record<string, unknown>): Record<strin
   for (const t of AUDIENCE_TARGETS) delete out[t.key];
   const type = body['audienceType'] as string | null | undefined;
   if (!type || !(type in AUDIENCE_TYPES)) {
-    // Audiencia que el front no sabe armar (rol): se conserva la guardada.
+    // Audiencia que el front no sabe armar: se conserva la guardada.
     delete out['audienceType'];
     return out;
   }
@@ -119,7 +120,7 @@ const FORM: FormSection[] = [
   },
   {
     title: 'Destinatarios',
-    description: 'Llega a los propietarios y a los residentes que reciben notificaciones de cada inmueble.',
+    description: 'Llega a los propietarios y a los residentes que reciben notificaciones de cada inmueble. Por rol, a los usuarios de ese rol asociados a una persona.',
     fields: [
       { key: 'audienceType', label: 'Enviar a', type: 'select', options: optionsOf(AUDIENCE_TYPES), default: 'all' },
       ...AUDIENCE_TARGETS.map(targetField),

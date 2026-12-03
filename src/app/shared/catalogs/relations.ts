@@ -128,3 +128,12 @@ export const ASSEMBLIES_SOURCE: RelationSource = {
   label: (a) => `${a.assemblyNumber} · ${a.title}`,
   mode: 'select',
 };
+
+/** Roles que el conjunto puede asignar (los del sistema y los propios). */
+export const ROLES_SOURCE: RelationSource = {
+  endpoint: '/roles',
+  label: (r) => r.name,
+  description: (r) => (r.isSystem ? 'Rol del sistema' : 'Rol del conjunto'),
+  params: { isActive: true },
+  mode: 'select',
+};

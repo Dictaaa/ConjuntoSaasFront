@@ -30,10 +30,16 @@ describe('Configuración de comunicados', () => {
     expect(announcementPayload({ audienceType: 'custom', personTargets: [{ personId: 'p1' }] })['targets']).toEqual([{ targetType: 'custom', personId: 'p1' }]);
   });
 
-  it('conserva la audiencia guardada que el front no sabe armar (rol)', () => {
-    const body = announcementPayload({ title: 'X', audienceType: 'role' });
+  it('conserva la audiencia guardada que el front no sabe armar', () => {
+    const body = announcementPayload({ title: 'X', audienceType: 'segment' });
     expect('audienceType' in body).toBeFalse();
     expect('targets' in body).toBeFalse();
+  });
+
+  it('audiencia por roles', () => {
+    const body = announcementPayload({ title: 'X', audienceType: 'role', roleTargets: [{ roleId: 'r1' }, { roleId: 'r1' }, { roleId: 'r2' }] });
+    expect(body['targets']).toEqual([{ targetType: 'role', roleId: 'r1' }, { targetType: 'role', roleId: 'r2' }]);
+    expect(announcementFormValues({ audienceType: 'role', announcementTargets: [{ targetType: 'role', roleId: 'r1' }] })['roleTargets']).toEqual([{ roleId: 'r1' }]);
   });
 
   it('audiencia por pisos', () => {

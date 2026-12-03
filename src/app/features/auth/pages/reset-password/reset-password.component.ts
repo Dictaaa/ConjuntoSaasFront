@@ -18,7 +18,10 @@ export class ResetPasswordComponent {
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
 
-  readonly token = inject(ActivatedRoute).snapshot.queryParamMap.get('token');
+  private readonly query = inject(ActivatedRoute).snapshot.queryParamMap;
+  readonly token = this.query.get('token');
+  /** El mismo enlace sirve para aceptar una invitación: el usuario crea su primera contraseña y su cuenta queda activa. */
+  readonly invite = this.query.get('invite') === '1';
   readonly hint = PASSWORD_HINT;
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
@@ -38,7 +41,7 @@ export class ResetPasswordComponent {
 
     this.auth.resetPassword(this.token, this.form.controls.newPassword.value).subscribe({
       next: () => {
-        this.toast.success('Contraseña actualizada. Ya puedes iniciar sesión.');
+        this.toast.success(this.invite ? 'Tu cuenta quedó activa. Ya puedes iniciar sesión.' : 'Contraseña actualizada. Ya puedes iniciar sesión.');
         this.router.navigate(['/login']);
       },
       error: (e: unknown) => {

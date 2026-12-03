@@ -200,6 +200,13 @@ const DOMAIN_STATUS: Record<string, StatusDef> = {
   'wo.completed': { label: 'Completada', tone: 'success' },
   'wo.verified': { label: 'Verificada', tone: 'success' },
   'wo.cancelled': { label: 'Cancelada', tone: 'neutral' },
+  // Usuarios del conjunto (membresías); 'pending' = invitado que aún no crea su contraseña
+  'member.pending': { label: 'Sin activar', tone: 'warning' },
+  'member.invited': { label: 'Invitado', tone: 'info' },
+  'member.active': { label: 'Activo', tone: 'success' },
+  'member.suspended': { label: 'Suspendido', tone: 'warning' },
+  'member.revoked': { label: 'Sin acceso', tone: 'neutral' },
+  'member.expired': { label: 'Vencido', tone: 'neutral' },
   // Empleados
   'employee.active': { label: 'Activo', tone: 'success' },
   'employee.on_vacation': { label: 'En vacaciones', tone: 'info' },

@@ -391,13 +391,13 @@ export const AUDIENCE_TYPES: Record<string, string> = {
   building: 'Torres o bloques',
   floor: 'Pisos',
   unit: 'Inmuebles',
+  role: 'Usuarios con un rol',
   custom: 'Personas específicas',
 };
 
 /** Todas las audiencias del backend (para mostrar las ya guardadas). */
 export const AUDIENCE_LABELS: Record<string, string> = {
   ...AUDIENCE_TYPES,
-  role: 'Roles',
 };
 
 export const NOTIFICATION_CHANNELS: Record<string, string> = {
@@ -740,4 +740,85 @@ export const BANK_ACCOUNT_TYPES: Record<string, string> = {
   checking: 'Corriente',
   cash: 'Efectivo',
   other: 'Otro',
+};
+
+/** Estados de acceso de un usuario al conjunto (membresía). */
+export const MEMBERSHIP_STATUSES: Record<string, string> = {
+  active: 'Activo',
+  invited: 'Invitado',
+  suspended: 'Suspendido',
+  revoked: 'Sin acceso',
+  expired: 'Vencido',
+};
+
+/** Módulos del catálogo de permisos (tabla permissions), en el orden en que se muestran. */
+export const PERMISSION_MODULES: Record<string, string> = {
+  users: 'Usuarios',
+  roles: 'Roles y permisos',
+  persons: 'Personas',
+  units: 'Inmuebles',
+  buildings: 'Torres',
+  pets: 'Mascotas',
+  vehicles: 'Vehículos',
+  parking: 'Parqueaderos',
+  visitors: 'Visitantes',
+  access: 'Control de acceso',
+  packages: 'Correspondencia',
+  incidents: 'Novedades de portería',
+  common_areas: 'Zonas comunes',
+  reservations: 'Reservas',
+  invoices: 'Facturación',
+  payments: 'Pagos',
+  agreements: 'Acuerdos de pago',
+  certificates: 'Paz y salvos',
+  expenses: 'Gastos',
+  budgets: 'Presupuestos',
+  accounting: 'Contabilidad',
+  bank_accounts: 'Cuentas bancarias',
+  providers: 'Proveedores',
+  contracts: 'Contratos',
+  employees: 'Empleados',
+  payroll: 'Nómina',
+  shifts: 'Turnos',
+  attendance: 'Asistencia',
+  tasks: 'Tareas',
+  maintenance: 'Mantenimiento',
+  work_orders: 'Órdenes de trabajo',
+  assets: 'Equipos',
+  pqrs: 'PQRS',
+  surveys: 'Encuestas',
+  announcements: 'Comunicados',
+  documents: 'Documentos',
+  assemblies: 'Asambleas',
+  votings: 'Votaciones',
+  sanctions: 'Sanciones',
+  map: 'Mapa',
+  reports: 'Reportes',
+  settings: 'Configuración',
+  audit: 'Auditoría',
+};
+
+/** Acciones de los permisos: las cinco básicas y las especiales. */
+export const PERMISSION_ACTIONS: Record<string, string> = {
+  view: 'Ver',
+  create: 'Crear',
+  update: 'Editar',
+  delete: 'Eliminar',
+  export: 'Exportar',
+  approve: 'Aprobar',
+  assign: 'Asignar',
+  assign_permissions: 'Asignar permisos',
+  check_in: 'Registrar entrada',
+  check_out: 'Registrar salida',
+  confirm: 'Confirmar',
+  decide: 'Decidir',
+  download: 'Descargar',
+  invite: 'Invitar',
+  issue: 'Expedir',
+  publish: 'Publicar',
+  respond: 'Responder',
+  reverse: 'Reversar',
+  verify: 'Verificar',
+  void: 'Anular',
+  vote: 'Votar',
 };
