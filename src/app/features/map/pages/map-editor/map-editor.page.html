@@ -1,0 +1,166 @@
+<app-page-header [title]="layer() ? 'Diseñar: ' + layer()!.name : 'Diseñar plano'" subtitle="Arrastra elementos al lienzo y enlázalos con los inmuebles, torres y zonas reales">
+  @if (layer()) {
+    <a class="btn btn-ghost" [routerLink]="['/admin/propiedades/mapa', layer()!.id]">Ver plano</a>
+    <button type="button" class="btn btn-primary" [disabled]="!dirty() || saving()" (click)="save()">
+      <span class="material-symbols-outlined" aria-hidden="true">save</span>{{ saving() ? 'Guardando…' : dirty() ? 'Guardar' : 'Guardado' }}
+    </button>
+  }
+</app-page-header>
+
+@if (error()) {
+  <div class="card card-body muted">{{ error() }}</div>
+} @else if (!layer()) {
+  <app-loading />
+} @else {
+  <div class="editor">
+    <!-- Paleta -->
+    <aside class="palette card" aria-label="Elementos">
+      @for (g of palette; track g.group) {
+        <h3>{{ g.group }}</h3>
+        <ul>
+          @for (t of g.items; track t.type) {
+            <li>
+              <button type="button" class="tool" draggable="true" (dragstart)="dragStart(t.type, $event)" (click)="addVisible(t.type)" [title]="t.hint ?? 'Arrástralo al lienzo o haz clic'">
+                <span class="material-symbols-outlined" aria-hidden="true" [style.color]="t.stroke === 'none' ? null : t.stroke">{{ t.icon }}</span>{{ t.label }}
+              </button>
+            </li>
+          }
+        </ul>
+      }
+    </aside>
+
+    <!-- Lienzo -->
+    <section class="center">
+      <div class="toolbar card card-body">
+        <div class="group" role="group" aria-label="Historial">
+          <button type="button" class="btn btn-ghost btn-icon" aria-label="Deshacer (Ctrl+Z)" title="Deshacer (Ctrl+Z)" [disabled]="!canUndo()" (click)="undo()"><span class="material-symbols-outlined">undo</span></button>
+          <button type="button" class="btn btn-ghost btn-icon" aria-label="Rehacer (Ctrl+Y)" title="Rehacer (Ctrl+Y)" [disabled]="!canRedo()" (click)="redo()"><span class="material-symbols-outlined">redo</span></button>
+        </div>
+        <label class="check"><input type="checkbox" [ngModel]="snapOn()" (ngModelChange)="snapOn.set($event)" /> Ajustar a la cuadrícula</label>
+        <select class="form-control grid-size" aria-label="Tamaño de la cuadrícula" [ngModel]="grid()" (ngModelChange)="grid.set(+$event)" [disabled]="!snapOn()">
+          @for (g of [5, 10, 20, 25, 50]; track g) { <option [ngValue]="g">{{ g }}</option> }
+        </select>
+        <div class="zoom" role="group" aria-label="Zoom">
+          <button type="button" class="btn btn-ghost btn-icon" aria-label="Alejar" (click)="zoomBy(-1)"><span class="material-symbols-outlined">zoom_out</span></button>
+          <span class="pct">{{ (zoom() * 100).toFixed(0) }} %</span>
+          <button type="button" class="btn btn-ghost btn-icon" aria-label="Acercar" (click)="zoomBy(1)"><span class="material-symbols-outlined">zoom_in</span></button>
+          <button type="button" class="btn btn-ghost btn-icon" aria-label="Ajustar al ancho" (click)="fit()"><span class="material-symbols-outlined">fit_screen</span></button>
+        </div>
+      </div>
+
+      <div class="stage card" #stage (dragover)="dragOver($event)" (drop)="drop($event)">
+        <svg #svg tabindex="0" [attr.viewBox]="'0 0 ' + canvas().w + ' ' + canvas().h" [attr.width]="canvas().w * zoom()" [attr.height]="canvas().h * zoom()"
+          role="application" aria-label="Lienzo del plano. Flechas para mover, Supr para borrar."
+          (pointerdown)="canvasDown($event)" (pointermove)="pointerMove($event)" (pointerup)="pointerUp()" (pointercancel)="pointerUp()" (keydown)="keydown($event)">
+          <defs>
+            <pattern id="map-grid" [attr.width]="snapOn() ? grid() : 10" [attr.height]="snapOn() ? grid() : 10" patternUnits="userSpaceOnUse">
+              <path [attr.d]="'M ' + (snapOn() ? grid() : 10) + ' 0 L 0 0 0 ' + (snapOn() ? grid() : 10)" fill="none" stroke="#e7e3da" stroke-width="0.6" />
+            </pattern>
+          </defs>
+          <rect class="bg" x="0" y="0" [attr.width]="canvas().w" [attr.height]="canvas().h" fill="#fbfaf7" />
+          @if (bgUrl()) {
+            <image class="bg" [attr.href]="bgUrl()" x="0" y="0" [attr.width]="canvas().w" [attr.height]="canvas().h" preserveAspectRatio="xMidYMid meet" opacity=".55" />
+          }
+          <rect class="bg" x="0" y="0" [attr.width]="canvas().w" [attr.height]="canvas().h" fill="url(#map-grid)" />
+          @for (e of sorted(); track e.key) {
+            <g [appMapShape]="e" [selected]="e.key === selectedKey()" [dim]="!e.isVisible" class="editable" (pointerdown)="pointerDown(e, $event)"></g>
+          }
+          @if (handle(); as h) {
+            <g [attr.transform]="h.transform">
+              <rect class="handle" [attr.x]="h.x" [attr.y]="h.y" width="12" height="12" (pointerdown)="pointerDown(selected()!, $event, 'resize')" />
+            </g>
+          }
+        </svg>
+        @if (!elements().length) {
+          <p class="muted overlay">Arrastra elementos desde la paleta. Empieza por el lindero, las vías y las torres.</p>
+        }
+      </div>
+    </section>
+
+    <!-- Propiedades -->
+    <aside class="props">
+      @if (selected(); as s) {
+        <section class="card">
+          <header class="card-header"><h2>{{ selectedDef()!.label }}</h2></header>
+          <div class="card-body form">
+            @if (selectedDef()!.link; as lk) {
+              <label class="full">
+                <span class="label">{{ linkLabel(lk) }} que representa</span>
+                <select class="form-control" [ngModel]="s[lk] ?? ''" (ngModelChange)="link($event)">
+                  <option value="">— Sin enlazar —</option>
+                  @for (o of linkOptions(); track o.id) { <option [value]="o.id" [disabled]="o.taken">{{ o.label }}{{ o.taken ? ' (ya está en el plano)' : '' }}</option> }
+                </select>
+              </label>
+            }
+            <label class="full">
+              <span class="label">Etiqueta</span>
+              <input type="text" class="form-control" maxlength="120" [ngModel]="s.label ?? ''" (focus)="beginEdit()" (ngModelChange)="patch({ label: $event })"
+                [placeholder]="s.entity?.label ?? 'Texto que se ve en el plano'" />
+            </label>
+            <label><span class="label">X</span><input type="number" class="form-control" [ngModel]="s.x" (focus)="beginEdit()" (ngModelChange)="patchNumber('x', $event)" /></label>
+            <label><span class="label">Y</span><input type="number" class="form-control" [ngModel]="s.y" (focus)="beginEdit()" (ngModelChange)="patchNumber('y', $event)" /></label>
+            @if (s.geometryType === 'rect') {
+              <label><span class="label">Ancho</span><input type="number" min="1" class="form-control" [ngModel]="s.width" (focus)="beginEdit()" (ngModelChange)="patchNumber('width', $event)" /></label>
+              <label><span class="label">Alto</span><input type="number" min="1" class="form-control" [ngModel]="s.height" (focus)="beginEdit()" (ngModelChange)="patchNumber('height', $event)" /></label>
+            }
+            @if (s.geometryType === 'circle') {
+              <label><span class="label">Radio</span><input type="number" min="1" class="form-control" [ngModel]="s.radius" (focus)="beginEdit()" (ngModelChange)="patchNumber('radius', $event)" /></label>
+            }
+            @if (s.geometryType === 'rect' || s.geometryType === 'polygon') {
+              <div class="full rotate">
+                <span class="label">Rotación</span>
+                <button type="button" class="btn btn-ghost btn-icon" aria-label="Girar 15° a la izquierda" (click)="rotate(-15)"><span class="material-symbols-outlined">rotate_left</span></button>
+                <input type="number" class="form-control" min="-180" max="180" aria-label="Grados" [ngModel]="s.rotationDeg" (focus)="beginEdit()" (ngModelChange)="patchNumber('rotationDeg', $event)" />
+                <button type="button" class="btn btn-ghost btn-icon" aria-label="Girar 15° a la derecha" (click)="rotate(15)"><span class="material-symbols-outlined">rotate_right</span></button>
+              </div>
+            }
+            @if (!selectedDef()!.outline) {
+              <label><span class="label">{{ s.elementType === 'label' ? 'Color del texto' : 'Relleno' }}</span>
+                <input type="color" class="color" [ngModel]="s.style.fill || selectedDef()!.fill" (focus)="beginEdit()" (ngModelChange)="patchStyle('fill', $event)" /></label>
+            }
+            <label><span class="label">Tamaño de letra</span>
+              <input type="number" min="4" max="200" class="form-control" placeholder="Auto" [ngModel]="s.style.fontSize ?? ''" (focus)="beginEdit()" (ngModelChange)="patchStyle('fontSize', $event)" /></label>
+            <label class="check full"><input type="checkbox" [ngModel]="s.isVisible" (ngModelChange)="beginEdit(); patch({ isVisible: $event })" /> Visible en el plano</label>
+            <label class="check full"><input type="checkbox" [ngModel]="s.isClickable" (ngModelChange)="beginEdit(); patch({ isClickable: $event })" /> Se puede tocar para ver su información</label>
+          </div>
+          <footer class="card-body actions">
+            <button type="button" class="btn btn-ghost btn-sm" (click)="stack('front')"><span class="material-symbols-outlined" aria-hidden="true">flip_to_front</span>Al frente</button>
+            <button type="button" class="btn btn-ghost btn-sm" (click)="stack('back')"><span class="material-symbols-outlined" aria-hidden="true">flip_to_back</span>Al fondo</button>
+            <button type="button" class="btn btn-ghost btn-sm" (click)="duplicateSelected()"><span class="material-symbols-outlined" aria-hidden="true">content_copy</span>Duplicar</button>
+            <button type="button" class="btn btn-ghost btn-sm danger" (click)="removeSelected()"><span class="material-symbols-outlined" aria-hidden="true">delete</span>Eliminar</button>
+          </footer>
+        </section>
+      } @else {
+        <section class="card">
+          <header class="card-header"><h2>Cómo usarlo</h2></header>
+          <ul class="card-body tips">
+            <li>Arrastra un elemento de la paleta al lienzo (o haz clic para ponerlo en el centro).</li>
+            <li>Muévelo arrastrándolo; cambia su tamaño con el cuadro de la esquina.</li>
+            <li>Selecciónalo para enlazarlo al inmueble, torre, zona o portería que representa.</li>
+            <li>Teclado: flechas para mover (Mayús ×10), Supr para borrar, Ctrl+D duplica, Ctrl+Z deshace.</li>
+          </ul>
+        </section>
+      }
+
+      <section class="card">
+        <header class="card-header"><h2>Agregar inmuebles en bloque</h2></header>
+        <div class="card-body form">
+          @if (!layer()!.floorId && !layer()!.buildingId) {
+            <label class="full"><span class="label">Torre</span>
+              <select class="form-control" [ngModel]="bulkBuildingId()" (ngModelChange)="bulkBuildingId.set($event)">
+                <option value="">Todas</option>
+                @for (b of catalog()?.buildings ?? []; track b.id) { <option [value]="b.id">{{ b.name || b.code }}</option> }
+              </select>
+            </label>
+          }
+          <label><span class="label">Por fila</span><input type="number" min="1" max="50" class="form-control" [ngModel]="bulkCols()" (ngModelChange)="bulkCols.set(+$event || 1)" /></label>
+          <div class="full">
+            <button type="button" class="btn btn-outline btn-sm" [disabled]="!bulkUnits().length" (click)="addBulk()">
+              {{ bulkUnits().length ? 'Agregar ' + bulkUnits().length + ' inmueble(s)' : 'No hay inmuebles por ubicar' }}
+            </button>
+          </div>
+        </div>
+      </section>
+    </aside>
+  </div>
+}

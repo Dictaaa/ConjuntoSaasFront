@@ -104,6 +104,7 @@ export const PORTAL_NAV: NavItem[] = [
   { label: 'Asambleas', icon: 'gavel', link: '/portal/asambleas', permission: 'assemblies.view', feature: 'assemblies' },
   { label: 'Mi vivienda', icon: 'home_work', link: '/portal/mi-vivienda' },
   { label: 'Documentos', icon: 'folder', link: '/portal/documentos', permission: 'documents.view' },
+  { label: 'Mapa', icon: 'map', link: '/portal/mapa', permission: 'map.view', feature: 'map_builder' },
 ];
 
 export const GATE_ACTIONS: NavItem[] = [

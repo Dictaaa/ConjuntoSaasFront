@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { PORTAL_MAP_ROUTES } from '../map/map.resources';
 import { MY_UNITS_SOURCE } from '../../shared/catalogs/relations';
 import { resourceRoutes } from '../../shared/crud/resource-routes';
 import { residentVariant } from '../../shared/crud/resource-variants';
@@ -34,5 +35,6 @@ export const PORTAL_ROUTES: Routes = [
   // Asambleas: convocatorias, quórum, poderes, voto en línea y actas del propietario (misma configuración de la administración).
   { path: 'asambleas', data: { permission: 'assemblies.view', feature: 'assemblies' }, children: assemblyRoutes('/portal/asambleas') },
   { path: 'notificaciones', title: 'Notificaciones', data: { area: 'portal' }, loadComponent: () => import('../communications/pages/notifications-inbox/notifications-inbox.page').then((m) => m.NotificationsInboxPage) },
+  { path: 'mapa', data: { permission: 'map.view', feature: 'map_builder' }, children: PORTAL_MAP_ROUTES },
   { path: 'documentos', data: { permission: 'documents.view' }, children: documentRoutes(PORTAL_DOCUMENTS_BASE) },
 ];

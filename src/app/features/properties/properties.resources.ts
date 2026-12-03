@@ -10,6 +10,7 @@ export const PROPERTIES_TABS: ResourceTab[] = [
   { label: 'Inmuebles', link: BASE, permission: 'units.view', exact: true },
   { label: 'Torres y bloques', link: `${BASE}/torres`, permission: 'buildings.view' },
   { label: 'Pisos', link: `${BASE}/pisos`, permission: 'buildings.view' },
+  { label: 'Mapa', link: `${BASE}/mapa`, permission: 'map.view', feature: 'map_builder' },
 ];
 
 /** Inmuebles (backend: /units · units.service.js · units.validator.js). */

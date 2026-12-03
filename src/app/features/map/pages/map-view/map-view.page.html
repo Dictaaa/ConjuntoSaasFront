@@ -1,0 +1,96 @@
+<app-page-header [title]="layer()?.name ?? 'Mapa del conjunto'" [subtitle]="layerSubtitle()">
+  @if (canDesign()) {
+    <a class="btn btn-outline" [routerLink]="[base(), layer()!.id, 'editar']"><span class="material-symbols-outlined" aria-hidden="true">tune</span>Datos del plano</a>
+    <a class="btn btn-primary" [routerLink]="[base(), layer()!.id, 'disenar']"><span class="material-symbols-outlined" aria-hidden="true">draw</span>Diseñar</a>
+  }
+</app-page-header>
+
+@if (layers() !== null && !layers()!.length) {
+  <div class="card">
+    <app-empty-state icon="map" title="Aún no hay planos"
+      [message]="staff() ? 'Crea el plano general del conjunto y dibuja sus torres, inmuebles, zonas comunes y entradas.' : 'La administración todavía no ha publicado el mapa del conjunto.'" />
+  </div>
+} @else {
+  <div class="toolbar card card-body">
+    @if ((layers()?.length ?? 0) > 1) {
+      <label class="field">
+        <span class="label">Plano</span>
+        <select class="form-control" [ngModel]="id()" (ngModelChange)="goTo($event)">
+          @for (l of layers(); track l.id) { <option [value]="l.id">{{ l.name }}</option> }
+        </select>
+      </label>
+    }
+    @if (modes().length > 1) {
+      <label class="field">
+        <span class="label">Colorear por</span>
+        <select class="form-control" [ngModel]="mode()" (ngModelChange)="mode.set($event)">
+          @for (m of modes(); track m.value) { <option [value]="m.value">{{ m.label }}</option> }
+        </select>
+      </label>
+    }
+    <label class="field grow">
+      <span class="label">Buscar</span>
+      <input type="search" class="form-control" placeholder="Código del inmueble o nombre" [ngModel]="search()" (ngModelChange)="search.set($event)" />
+    </label>
+    <div class="zoom" role="group" aria-label="Zoom">
+      <button type="button" class="btn btn-ghost btn-icon" aria-label="Alejar" (click)="zoomBy(-1)"><span class="material-symbols-outlined">zoom_out</span></button>
+      <span class="pct">{{ (zoom() * 100).toFixed(0) }} %</span>
+      <button type="button" class="btn btn-ghost btn-icon" aria-label="Acercar" (click)="zoomBy(1)"><span class="material-symbols-outlined">zoom_in</span></button>
+      <button type="button" class="btn btn-ghost btn-icon" aria-label="Ajustar al ancho" (click)="fit()"><span class="material-symbols-outlined">fit_screen</span></button>
+    </div>
+  </div>
+
+  @if (error()) {
+    <div class="card card-body muted">{{ error() }}</div>
+  } @else if (!layer()) {
+    <app-loading />
+  } @else {
+    <div class="layout">
+      <div class="stage card" #stage>
+        <svg [attr.viewBox]="'0 0 ' + layer()!.canvasWidth + ' ' + layer()!.canvasHeight"
+          [attr.width]="layer()!.canvasWidth * zoom()" [attr.height]="layer()!.canvasHeight * zoom()"
+          role="img" [attr.aria-label]="'Plano ' + layer()!.name" (click)="selectedKey.set(null)">
+          <rect x="0" y="0" [attr.width]="layer()!.canvasWidth" [attr.height]="layer()!.canvasHeight" fill="#fbfaf7" />
+          @if (bgUrl()) {
+            <image [attr.href]="bgUrl()" x="0" y="0" [attr.width]="layer()!.canvasWidth" [attr.height]="layer()!.canvasHeight" preserveAspectRatio="xMidYMid meet" opacity=".6" />
+          }
+          @for (e of elements(); track e.key) {
+            <g [appMapShape]="e" [fill]="fillOf(e)" [selected]="e.key === selectedKey()" [dim]="!!matches() && !matches()!.has(e.key)"
+              [highlight]="!!matches() && matches()!.has(e.key)"
+              [attr.tabindex]="e.isClickable ? 0 : null" [attr.role]="e.isClickable ? 'button' : null" [attr.aria-label]="e.isClickable ? title(e) : null"
+              (click)="select(e, $event)" (keydown)="onKey(e, $event)"></g>
+          }
+        </svg>
+        @if (!elements().length) {
+          <p class="muted overlay">{{ canDesign() ? 'El plano está vacío. Usa «Diseñar» para dibujarlo.' : 'El plano aún no tiene elementos.' }}</p>
+        }
+      </div>
+
+      <aside class="side">
+        @if (selected(); as s) {
+          <section class="card">
+            <header class="card-header"><h2>{{ title(s) }}</h2><small class="muted">{{ typeLabel(s) }}</small></header>
+            <div class="card-body">
+              @if (facts(s).length) {
+                <ul class="facts">@for (f of facts(s); track f) { <li>{{ f }}</li> }</ul>
+              } @else {
+                <p class="muted">Sin información adicional.</p>
+              }
+              @if (linkOf(s); as l) {
+                <a class="btn btn-outline btn-sm" [routerLink]="l.link" [queryParams]="l.queryParams ?? null">{{ l.label }}</a>
+              }
+            </div>
+          </section>
+        } @else {
+          <p class="muted hint">Toca un elemento del plano para ver su información.</p>
+        }
+        <section class="card">
+          <header class="card-header"><h2>Convenciones</h2></header>
+          <ul class="card-body legend">
+            @for (i of legend(); track i.label) { <li><span class="swatch" [style.background]="i.fill"></span>{{ i.label }}</li> }
+          </ul>
+        </section>
+      </aside>
+    </div>
+  }
+}

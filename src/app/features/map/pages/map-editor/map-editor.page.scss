@@ -1,0 +1,33 @@
+.editor { display: grid; grid-template-columns: 12rem minmax(0, 1fr) 19rem; gap: var(--space-4); align-items: start; }
+@media (max-width: 1200px) { .editor { grid-template-columns: 11rem minmax(0, 1fr); } .props { grid-column: 1 / -1; } }
+@media (max-width: 760px) { .editor { grid-template-columns: 1fr; } }
+
+.palette { padding: var(--space-3); position: sticky; top: var(--space-4); max-height: 85vh; overflow: auto; }
+.palette h3 { margin: var(--space-3) 0 var(--space-1); font-family: var(--font-sans); font-size: var(--text-xs, .75rem); text-transform: uppercase; letter-spacing: .04em; color: var(--c-muted); }
+.palette h3:first-child { margin-top: 0; }
+.palette ul { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.tool {
+  display: flex; align-items: center; gap: var(--space-2); width: 100%; padding: var(--space-2); border: 1px solid transparent;
+  border-radius: var(--radius-sm, 6px); background: none; font: inherit; font-size: var(--text-sm); text-align: left; cursor: grab;
+}
+.tool:hover, .tool:focus-visible { border-color: var(--c-line); background: var(--c-sand, #f4f1ea); }
+.tool:active { cursor: grabbing; }
+
+.center { display: grid; gap: var(--space-3); min-width: 0; }
+.group { display: flex; gap: 2px; }
+.check { display: flex; align-items: center; gap: var(--space-2); font-size: var(--text-sm); cursor: pointer; }
+.grid-size { width: 5rem; }
+.stage svg { outline: none; }
+:host ::ng-deep g.editable { cursor: move; }
+.handle { fill: #fff; stroke: var(--c-primary, #1f6f5c); stroke-width: 2; cursor: nwse-resize; }
+
+.props { display: grid; gap: var(--space-4); }
+.form { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
+.full { grid-column: 1 / -1; }
+.rotate { display: flex; align-items: center; gap: var(--space-1); }
+.rotate .label { flex: 1 0 100%; }
+.rotate input { width: 5rem; }
+.color { width: 100%; height: 2.25rem; padding: 2px; border: 1px solid var(--c-line); border-radius: var(--radius-sm, 6px); background: #fff; }
+.actions { display: flex; flex-wrap: wrap; gap: var(--space-1); border-top: 1px solid var(--c-line); }
+.danger { color: var(--c-danger); }
+.tips { display: grid; gap: var(--space-2); margin: 0; padding-left: 1.5rem; font-size: var(--text-sm); color: var(--c-muted); }
