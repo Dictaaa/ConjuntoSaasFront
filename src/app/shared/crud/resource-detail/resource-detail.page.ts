@@ -82,7 +82,7 @@ export class ResourceDetailPage {
   load(): void {
     const r = this.resource();
     this.api.get<any>(`${r.endpoint}/${this.id()}`).subscribe({
-      next: (row) => { this.row.set(row); this.error.set(null); },
+      next: (res) => { this.row.set(r.fromDetail ? r.fromDetail(res) : res); this.error.set(null); },
       error: (e) => this.error.set(isApiError(e) && e.status === 404 ? 'No encontramos este registro. Puede que haya sido eliminado.' : 'No se pudo cargar la información.'),
     });
   }

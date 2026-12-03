@@ -3,10 +3,10 @@
   margin-inline: auto;
 
   h1 { margin: 0; font-size: 1.5rem; }
-  h2 { font-size: 1.05rem; margin: var(--space-5) 0 var(--space-2); border-bottom: 1px solid var(--color-border); padding-bottom: var(--space-1); }
+  h2 { font-size: 1.05rem; margin: var(--space-5) 0 var(--space-2); border-bottom: 1px solid var(--c-line); padding-bottom: var(--space-1); }
   h3 { font-size: 0.95rem; margin: var(--space-3) 0 var(--space-1); }
-  .lead { margin: var(--space-1) 0 0; color: var(--color-text-muted); }
-  .muted { color: var(--color-text-muted); }
+  .lead { margin: var(--space-1) 0 0; color: var(--c-muted); }
+  .muted { color: var(--c-muted); }
   .end { text-align: right; }
   .nowrap { white-space: nowrap; }
   .vote { break-inside: avoid; margin-bottom: var(--space-4); }
@@ -17,7 +17,7 @@
 .draft-note {
   padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-sm);
-  background: var(--color-warning-soft, #fff4e0);
+  background: var(--c-warning-soft);
   margin: 0 0 var(--space-4);
 }
 
@@ -26,7 +26,7 @@
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
   gap: var(--space-2) var(--space-4);
   margin: 0;
-  dt { font-size: 0.8rem; color: var(--color-text-muted); }
+  dt { font-size: 0.8rem; color: var(--c-muted); }
   dd { margin: 0; }
 }
 
@@ -36,7 +36,7 @@
   margin-top: var(--space-8, 4rem);
   > div { flex: 1; display: flex; flex-direction: column; align-items: center; gap: var(--space-1); }
   .line { width: 100%; border-top: 1px solid currentColor; margin-bottom: var(--space-1); }
-  small { color: var(--color-text-muted); }
+  small { color: var(--c-muted); }
 }
 
 @media print {

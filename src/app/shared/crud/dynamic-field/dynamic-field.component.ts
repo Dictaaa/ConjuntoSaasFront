@@ -29,7 +29,7 @@ export class DynamicFieldComponent {
   readonly id = `df-${++seq}`;
   readonly inputType = computed(() => {
     const t = this.field().type;
-    return t === 'email' || t === 'tel' || t === 'date' ? t : t === 'datetime' ? 'datetime-local' : 'text';
+    return t === 'email' || t === 'tel' || t === 'date' || t === 'time' ? t : t === 'datetime' ? 'datetime-local' : 'text';
   });
   readonly inputMode = computed(() => {
     const t = this.field().type;

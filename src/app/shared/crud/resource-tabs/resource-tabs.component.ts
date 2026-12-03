@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { PermissionsService } from '../../../core/context/permissions.service';
+import { PlanFeaturesService } from '../../../core/context/plan-features.service';
 import { ResourceTab } from '../resource.models';
 
 /** Pestañas entre recursos de un mismo módulo (ej. Inmuebles · Torres y bloques). Solo muestra las permitidas. */
@@ -28,6 +29,7 @@ import { ResourceTab } from '../resource.models';
 })
 export class ResourceTabsComponent {
   private readonly perms = inject(PermissionsService);
+  private readonly plan = inject(PlanFeaturesService);
   readonly tabs = input<ResourceTab[]>([]);
-  readonly visible = computed(() => this.tabs().filter((t) => this.perms.can(t.permission)));
+  readonly visible = computed(() => this.tabs().filter((t) => this.perms.can(t.permission) && (!t.feature || this.plan.enabled(t.feature))));
 }

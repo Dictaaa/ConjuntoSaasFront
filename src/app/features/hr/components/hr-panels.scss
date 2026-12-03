@@ -1,0 +1,85 @@
+/* Estilos compartidos por los paneles de RR. HH. */
+h2 { margin: 0; font-family: var(--font-sans); font-size: var(--text-base); letter-spacing: 0; }
+h3 { margin: var(--space-4) 0 var(--space-2); font-family: var(--font-sans); font-size: var(--text-sm); color: var(--c-muted); letter-spacing: 0; }
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.muted { margin: 0; color: var(--c-muted); font-size: var(--text-sm); }
+.danger { color: var(--c-danger); }
+.success { color: var(--c-success); }
+.end { text-align: end; }
+.nowrap { white-space: nowrap; }
+
+.figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  gap: var(--space-4);
+  margin: 0 0 var(--space-4);
+  dt { color: var(--c-muted); font-size: var(--text-sm); }
+  dd { margin: 0; font-size: var(--text-lg); font-weight: 700; font-variant-numeric: tabular-nums; }
+}
+
+/* Barra con marca del umbral (quórum o mayoría requerida). */
+.meter {
+  position: relative;
+  height: 12px;
+  border-radius: var(--radius-full);
+  background: var(--c-sand);
+  overflow: visible;
+  .fill { display: block; height: 100%; border-radius: inherit; background: var(--c-warning); transition: width 0.3s; }
+  .fill.ok { background: var(--c-success); }
+  .mark { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--c-ink); }
+}
+.meter-legend { display: flex; justify-content: space-between; margin-top: var(--space-2); color: var(--c-muted); font-size: var(--text-xs); }
+
+.bars {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  li { display: grid; gap: var(--space-1); }
+  .row { display: flex; justify-content: space-between; gap: var(--space-2); font-size: var(--text-sm); }
+  .row strong { font-variant-numeric: tabular-nums; }
+  .bar { height: 8px; border-radius: var(--radius-full); background: var(--c-line); overflow: hidden; }
+  .bar span { display: block; height: 100%; border-radius: inherit; background: var(--c-primary); }
+  li.winner .bar span { background: var(--c-success); }
+}
+
+.items {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    padding-bottom: var(--space-2);
+    border-bottom: 1px solid var(--c-line);
+    font-size: var(--text-sm);
+  }
+  li:last-child { border-bottom: 0; }
+  .item-end { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+}
+
+.row-actions { display: inline-flex; flex-wrap: wrap; gap: var(--space-1); justify-content: flex-end; }
+.inline-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+  input, select { flex: 1; min-width: 10rem; }
+}
+.chip-warn { padding: 0.1rem 0.5rem; border-radius: var(--radius-full); background: var(--c-warning-soft); color: var(--c-warning); font-size: var(--text-xs); font-weight: 600; }
+.chip-ok { padding: 0.1rem 0.5rem; border-radius: var(--radius-full); background: var(--c-success-soft); color: var(--c-success); font-size: var(--text-xs); font-weight: 600; }
+
+tr.clickable { cursor: pointer; }
+tr.clickable:hover, tr.open { background: var(--c-sand); }

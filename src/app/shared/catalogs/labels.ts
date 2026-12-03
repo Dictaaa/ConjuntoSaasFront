@@ -568,3 +568,176 @@ export const GOVERNING_POSITIONS: Record<string, string> = {
   assembly_president: 'Presidente de asamblea',
   other: 'Otro',
 };
+
+// ---------- Recursos humanos ----------
+
+export const EMPLOYMENT_ORIGINS: Record<string, string> = {
+  direct: 'Contratación directa',
+  outsourced: 'Tercerizado (empresa contratista)',
+};
+
+export const EMPLOYMENT_STATUSES: Record<string, string> = {
+  active: 'Activo',
+  on_vacation: 'En vacaciones',
+  on_leave: 'En licencia',
+  suspended: 'Suspendido',
+  terminated: 'Retirado',
+};
+
+export const JOB_CATEGORIES: Record<string, string> = {
+  security: 'Vigilancia',
+  cleaning: 'Aseo',
+  gardening: 'Jardinería',
+  technical: 'Técnico',
+  administrative: 'Administrativo',
+  maintenance: 'Mantenimiento',
+  concierge: 'Conserjería',
+  pool: 'Piscina',
+  other: 'Otro',
+};
+
+export const CONTRACT_TYPES: Record<string, string> = {
+  indefinite: 'Término indefinido',
+  fixed_term: 'Término fijo',
+  work_or_labor: 'Obra o labor',
+  service_provision: 'Prestación de servicios',
+  apprenticeship: 'Aprendizaje',
+  daily_wage: 'Jornal',
+};
+
+export const SALARY_TYPES: Record<string, string> = {
+  ordinary: 'Ordinario',
+  integral: 'Integral',
+};
+
+export const CONTRACT_STATUSES: Record<string, string> = {
+  draft: 'Borrador',
+  active: 'Vigente',
+  expired: 'Vencido',
+  terminated: 'Terminado',
+  renewed: 'Renovado',
+  cancelled: 'Anulado',
+};
+
+export const SHIFT_STATUSES: Record<string, string> = {
+  scheduled: 'Programado',
+  worked: 'Trabajado',
+  absent: 'Ausente',
+  swapped: 'Cambiado',
+  cancelled: 'Cancelado',
+};
+
+export const ATTENDANCE_STATUSES: Record<string, string> = {
+  present: 'Presente',
+  late: 'Llegó tarde',
+  absent: 'Ausente',
+  justified_absence: 'Ausencia justificada',
+  rest_day: 'Descanso',
+  holiday: 'Festivo',
+};
+
+export const CHECK_SOURCES: Record<string, string> = {
+  manual: 'Manual',
+  biometric: 'Biométrico',
+  app: 'App',
+  rfid: 'Tarjeta',
+  gatehouse: 'Portería',
+};
+
+export const LEAVE_TYPES: Record<string, string> = {
+  vacation: 'Vacaciones',
+  sick_leave: 'Incapacidad',
+  maternity: 'Licencia de maternidad',
+  paternity: 'Licencia de paternidad',
+  bereavement: 'Licencia de luto',
+  unpaid_leave: 'Licencia no remunerada',
+  paid_permission: 'Permiso remunerado',
+  work_accident: 'Accidente de trabajo',
+  other: 'Otro',
+};
+
+export const REQUEST_STATUSES: Record<string, string> = {
+  pending: 'Pendiente',
+  approved: 'Aprobada',
+  rejected: 'Rechazada',
+  cancelled: 'Cancelada',
+};
+
+export const OVERTIME_TYPES: Record<string, string> = {
+  day_overtime: 'Extra diurna',
+  night_overtime: 'Extra nocturna',
+  sunday_holiday_day: 'Dominical o festivo diurno',
+  sunday_holiday_night: 'Dominical o festivo nocturno',
+  sunday_holiday_overtime_day: 'Extra dominical o festiva diurna',
+  sunday_holiday_overtime_night: 'Extra dominical o festiva nocturna',
+  night_surcharge: 'Recargo nocturno',
+};
+
+export const NOVELTY_TYPES: Record<string, string> = {
+  late_arrival: 'Llegada tarde',
+  absence: 'Ausencia',
+  permission: 'Permiso',
+  memorandum: 'Memorando',
+  disciplinary: 'Proceso disciplinario',
+  commendation: 'Felicitación',
+  work_accident: 'Accidente de trabajo',
+  equipment_incident: 'Incidente con equipos',
+  other: 'Otra',
+};
+
+export const HISTORY_EVENT_TYPES: Record<string, string> = {
+  hire: 'Contratación',
+  promotion: 'Ascenso',
+  transfer: 'Traslado',
+  salary_change: 'Cambio de salario',
+  contract_change: 'Cambio de contrato',
+  termination: 'Retiro',
+  rehire: 'Reintegro',
+  other: 'Otro',
+};
+
+export const TASK_PRIORITIES: Record<string, string> = {
+  low: 'Baja',
+  medium: 'Media',
+  high: 'Alta',
+  urgent: 'Urgente',
+  emergency: 'Emergencia',
+};
+
+export const EMPLOYEE_TASK_STATUSES: Record<string, string> = {
+  pending: 'Pendiente',
+  in_progress: 'En curso',
+  completed: 'Completada',
+  cancelled: 'Cancelada',
+  overdue: 'Vencida',
+};
+
+export const PAYROLL_PERIOD_TYPES: Record<string, string> = {
+  monthly: 'Mensual',
+  biweekly: 'Quincenal',
+  weekly: 'Semanal',
+};
+
+export const PAYROLL_STATUSES: Record<string, string> = {
+  draft: 'Borrador',
+  calculated: 'Liquidada',
+  approved: 'Aprobada',
+  paid: 'Pagada',
+  void: 'Anulada',
+};
+
+/** Medios de pago que acepta POST /payroll-periods/:id/pay. */
+export const PAYROLL_PAYMENT_METHODS: Record<string, string> = {
+  bank_transfer: 'Transferencia',
+  bank_deposit: 'Consignación',
+  cash: 'Efectivo',
+  check: 'Cheque',
+  other: 'Otro',
+};
+
+export const BANK_ACCOUNT_TYPES: Record<string, string> = {
+  savings: 'Ahorros',
+  checking: 'Corriente',
+  cash: 'Efectivo',
+  other: 'Otro',
+};

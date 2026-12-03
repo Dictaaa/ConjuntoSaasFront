@@ -200,6 +200,33 @@ const DOMAIN_STATUS: Record<string, StatusDef> = {
   'wo.completed': { label: 'Completada', tone: 'success' },
   'wo.verified': { label: 'Verificada', tone: 'success' },
   'wo.cancelled': { label: 'Cancelada', tone: 'neutral' },
+  // Empleados
+  'employee.active': { label: 'Activo', tone: 'success' },
+  'employee.on_vacation': { label: 'En vacaciones', tone: 'info' },
+  'employee.on_leave': { label: 'En licencia', tone: 'info' },
+  'employee.suspended': { label: 'Suspendido', tone: 'danger' },
+  'employee.terminated': { label: 'Retirado', tone: 'neutral' },
+  // Contratos laborales
+  'contract.active': { label: 'Vigente', tone: 'success' },
+  'contract.cancelled': { label: 'Anulado', tone: 'neutral' },
+  // Turnos programados
+  'shift.swapped': { label: 'Cambiado', tone: 'neutral' },
+  // Asistencia
+  'attendance.late': { label: 'Llegó tarde', tone: 'warning' },
+  'attendance.justified_absence': { label: 'Ausencia justificada', tone: 'info' },
+  'attendance.rest_day': { label: 'Descanso', tone: 'neutral' },
+  'attendance.holiday': { label: 'Festivo', tone: 'neutral' },
+  // Solicitudes de RR. HH. (permisos, horas extra) y tareas (femenino)
+  'hrreq.pending': { label: 'Pendiente', tone: 'warning' },
+  'hrreq.approved': { label: 'Aprobada', tone: 'success' },
+  'hrreq.rejected': { label: 'Rechazada', tone: 'danger' },
+  'hrreq.cancelled': { label: 'Cancelada', tone: 'neutral' },
+  'task.completed': { label: 'Completada', tone: 'success' },
+  'task.cancelled': { label: 'Cancelada', tone: 'neutral' },
+  'task.overdue': { label: 'Vencida', tone: 'danger' },
+  // Nómina (femenino)
+  'payroll.approved': { label: 'Aprobada', tone: 'success' },
+  'payroll.void': { label: 'Anulada', tone: 'neutral' },
 };
 
 /** Convierte `in_progress` → "In progress" para estados que aún no están en el catálogo. */

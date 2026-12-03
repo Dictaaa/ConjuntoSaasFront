@@ -33,6 +33,8 @@ const ENTITY_LINKS: Record<InboxArea, Record<string, (id: string) => string>> = 
     assemblies: (id) => `/admin/asambleas/${id}`,
     assembly_decisions: (id) => `/admin/asambleas/compromisos/${id}`,
     votings: (id) => `/admin/asambleas/votaciones/${id}`,
+    leave_requests: (id) => `/admin/rrhh/permisos/${id}`,
+    employee_tasks: (id) => `/admin/rrhh/tareas/${id}`,
   },
   portal: {
     announcements: (id) => `/portal/comunicados/${id}`,

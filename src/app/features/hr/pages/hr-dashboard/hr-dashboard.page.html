@@ -1,0 +1,155 @@
+<app-page-header title="Recursos humanos" subtitle="Lo que requiere atención hoy e indicadores del personal">
+  @if (isHr()) {
+    <a class="btn btn-primary" [routerLink]="[base, 'empleados', 'nuevo']">
+      <span class="material-symbols-outlined">person_add</span>Nuevo empleado
+    </a>
+  }
+</app-page-header>
+<app-resource-tabs [tabs]="tabs" />
+
+@if (isHr()) {
+  <h2 class="section-title">Alertas</h2>
+  @if (alertsError()) {
+    <div class="card">
+      <app-empty-state icon="error" tone="danger" title="No se pudieron cargar las alertas" [compact]="true">
+        <button type="button" class="btn btn-outline btn-sm" (click)="loadAlerts()">Reintentar</button>
+      </app-empty-state>
+    </div>
+  } @else {
+    <div class="stats">
+      <app-stat-card label="Permisos por aprobar" icon="event_busy" [tone]="(pending()?.leaves ?? 0) > 0 ? 'warning' : 'success'" [value]="pending()?.leaves ?? null" [loading]="!pending()" [link]="[base, 'permisos']" />
+      <app-stat-card label="Horas extra por aprobar" icon="more_time" [tone]="(pending()?.overtime ?? 0) > 0 ? 'warning' : 'success'" [value]="pending()?.overtime ?? null" [loading]="!pending()" [link]="[base, 'horas-extra']" />
+      <app-stat-card label="Contratos por vencer (60 días)" icon="history_edu" [tone]="(alerts()?.contractsExpiring?.length ?? 0) > 0 ? 'warning' : 'success'" [value]="alerts()?.contractsExpiring?.length ?? null" [loading]="!alerts()" />
+      <app-stat-card label="Activos sin contrato" icon="assignment_late" [tone]="(alerts()?.activeWithoutContract?.length ?? 0) > 0 ? 'danger' : 'success'" [value]="alerts()?.activeWithoutContract?.length ?? null" [loading]="!alerts()" />
+      <app-stat-card label="Sin seguridad social completa" icon="health_and_safety" [tone]="(alerts()?.missingSocialSecurity?.length ?? 0) > 0 ? 'danger' : 'success'" [value]="alerts()?.missingSocialSecurity?.length ?? null" [loading]="!alerts()" />
+      <app-stat-card label="Ausentes hoy por licencia" icon="beach_access" [value]="alerts()?.onLeaveToday?.length ?? null" [loading]="!alerts()" />
+    </div>
+
+    @if (alerts(); as a) {
+      @if (a.contractsExpiring.length || a.trialPeriodsEnding.length || a.activeWithoutContract.length || a.missingSocialSecurity.length || a.onLeaveToday.length) {
+        <div class="grid">
+          @if (a.contractsExpiring.length || a.trialPeriodsEnding.length) {
+            <section class="card">
+              <header class="card-header"><h3>Contratos</h3></header>
+              <ul class="card-body list">
+                @for (c of a.contractsExpiring; track c.id) {
+                  <li>
+                    <a [routerLink]="[base, 'contratos', c.id]">{{ c.employee?.person?.fullName }}</a>
+                    <span [class.danger]="c.noticeOverdue" [class.muted]="!c.noticeOverdue">
+                      Vence {{ c.endDate | dateTime: 'date' }} ·
+                      @if (c.noticeOverdue) { pasó el plazo de preaviso }
+                      @else { avisar antes del {{ c.noticeDeadline | dateTime: 'date' }} }
+                    </span>
+                  </li>
+                }
+                @for (t of a.trialPeriodsEnding; track t.contract_id) {
+                  <li><a [routerLink]="[base, 'contratos', t.contract_id]">{{ t.full_name }}</a><span class="muted">Termina la prueba el {{ t.trial_period_end | dateTime: 'date' }}</span></li>
+                }
+              </ul>
+            </section>
+          }
+          @if (a.activeWithoutContract.length || a.missingSocialSecurity.length) {
+            <section class="card">
+              <header class="card-header"><h3>Documentación pendiente</h3></header>
+              <ul class="card-body list">
+                @for (e of a.activeWithoutContract; track e.id) {
+                  <li><a [routerLink]="[base, 'empleados', e.id]">{{ e.full_name }}</a><span class="danger">Sin contrato vigente</span></li>
+                }
+                @for (e of a.missingSocialSecurity; track e.id) {
+                  <li><a [routerLink]="[base, 'empleados', e.id]">{{ e.full_name }}</a><span class="danger">Falta {{ missingLabels(e) }}</span></li>
+                }
+              </ul>
+            </section>
+          }
+          @if (a.onLeaveToday.length) {
+            <section class="card">
+              <header class="card-header"><h3>Ausentes hoy</h3></header>
+              <ul class="card-body list">
+                @for (e of a.onLeaveToday; track e.id) {
+                  <li><a [routerLink]="[base, 'empleados', e.id]">{{ e.full_name }}</a><span class="muted">{{ leaveTypes[e.leave_type] ?? e.leave_type }} hasta {{ e.end_date | dateTime: 'date' }}</span></li>
+                }
+              </ul>
+            </section>
+          }
+        </div>
+      }
+    }
+  }
+}
+
+@if (canStats()) {
+  <div class="section-head">
+    <h2 class="section-title">Indicadores</h2>
+    <div class="range-group">
+      <label class="range">
+        <span>Desde</span>
+        <input type="date" class="form-control" [value]="from()" (change)="setRange('from', $any($event.target).value)" />
+      </label>
+      <label class="range">
+        <span>Hasta</span>
+        <input type="date" class="form-control" [value]="to()" (change)="setRange('to', $any($event.target).value)" />
+      </label>
+    </div>
+  </div>
+
+  @if (statsError()) {
+    <div class="card">
+      <app-empty-state icon="error" tone="danger" title="No se pudieron cargar los indicadores" [compact]="true">
+        <button type="button" class="btn btn-outline btn-sm" (click)="loadStats()">Reintentar</button>
+      </app-empty-state>
+    </div>
+  } @else {
+    <div class="stats">
+      <app-stat-card label="Contratos vigentes" icon="badge" [value]="stats()?.salaries?.activeContracts ?? null" [loading]="!stats()" />
+      <app-stat-card label="Nómina básica mensual" icon="account_balance" [value]="stats() ? money(stats()!.salaries.monthlyBase) : null" [loading]="!stats()" />
+      <app-stat-card label="Salario promedio" icon="payments" [value]="stats() ? money(stats()!.salaries.averageSalary) : null" [loading]="!stats()" />
+      <app-stat-card label="Horas extra aprobadas" icon="more_time" [value]="stats() ? num(stats()!.overtime.hours) + ' h' : null" [hint]="stats() ? money(stats()!.overtime.amount) : null" [loading]="!stats()" />
+      <app-stat-card label="Llegadas tarde" icon="alarm" [value]="stats()?.attendance?.lateCount ?? null" [loading]="!stats()" />
+      <app-stat-card label="Ausencias" icon="person_off" [value]="stats()?.attendance?.absences ?? null" [hint]="stats() ? stats()!.attendance.justifiedAbsences + ' justificadas' : null" [loading]="!stats()" />
+    </div>
+
+    @if (stats(); as s) {
+      <div class="grid">
+        <section class="card">
+          <header class="card-header"><h3>Personal por estado</h3></header>
+          <ul class="card-body bars">
+            @for (b of statusBars(); track b.label) {
+              <li><span>{{ b.label }}</span><span class="bar"><span [style.width.%]="b.pct"></span></span><strong>{{ b.value }}</strong></li>
+            } @empty { <li class="muted">Sin empleados registrados.</li> }
+          </ul>
+        </section>
+        <section class="card">
+          <header class="card-header"><h3>Por área</h3></header>
+          <ul class="card-body bars">
+            @for (b of categoryBars(); track b.label) {
+              <li><span>{{ b.label }}</span><span class="bar"><span [style.width.%]="b.pct"></span></span><strong>{{ b.value }}</strong></li>
+            } @empty { <li class="muted">Sin empleados activos.</li> }
+          </ul>
+        </section>
+        <section class="card">
+          <header class="card-header"><h3>Vinculación</h3></header>
+          <ul class="card-body bars">
+            @for (b of originBars(); track b.label) {
+              <li><span>{{ b.label }}</span><span class="bar"><span [style.width.%]="b.pct"></span></span><strong>{{ b.value }}</strong></li>
+            } @empty { <li class="muted">Sin empleados activos.</li> }
+          </ul>
+        </section>
+        <section class="card">
+          <header class="card-header"><h3>Licencias aprobadas (días)</h3></header>
+          <ul class="card-body bars">
+            @for (b of leaveBars(); track b.label) {
+              <li><span>{{ b.label }}</span><span class="bar"><span [style.width.%]="b.pct"></span></span><strong>{{ num(b.value) }}</strong></li>
+            } @empty { <li class="muted">Sin licencias en el periodo.</li> }
+          </ul>
+        </section>
+      </div>
+      <p class="muted" style="margin-top: var(--space-3)">Del {{ s.range.from | dateTime: 'date' }} al {{ s.range.to | dateTime: 'date' }} · {{ num(s.attendance.workedHours) }} horas trabajadas registradas.</p>
+    }
+  }
+}
+
+@if (!isHr() && !canStats()) {
+  <div class="card">
+    <app-empty-state icon="engineering" title="Recursos humanos" message="Usa las pestañas para ver tus turnos, asistencia, permisos y tareas." [compact]="true" />
+  </div>
+}

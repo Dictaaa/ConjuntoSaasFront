@@ -35,6 +35,8 @@ export type FieldType =
   | 'text' | 'email' | 'tel' | 'textarea'
   | 'number' | 'decimal'
   | 'date'
+  /** Hora del día HH:MM (ej. inicio de un turno). */
+  | 'time'
   /** Fecha y hora (hora local del navegador; se envía en ISO-8601 UTC). */
   | 'datetime'
   | 'select' | 'relation'
@@ -197,6 +199,8 @@ export interface ResourceTab {
   label: string;
   link: string;
   permission?: string | string[];
+  /** Funcionalidad del plan que exige (ej. 'payroll'): sin ella la pestaña no aparece. */
+  feature?: FeatureKey;
   /** Activa solo con la ruta exacta (para la pestaña de la ruta base). */
   exact?: boolean;
 }
@@ -258,6 +262,8 @@ export interface ResourceConfig<T = any> {
   editable?: boolean | ((row: T) => boolean);
 
   // Detalle
+  /** Adapta la respuesta de GET endpoint/:id cuando no es el registro plano (ej. { period, entries, totals }). */
+  fromDetail?: (res: any) => T;
   /** Título del registro (detalle, confirmaciones, migas). */
   title: (row: T) => string;
   subtitle?: (row: T) => string | null | undefined;

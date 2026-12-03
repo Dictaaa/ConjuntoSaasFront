@@ -60,6 +60,7 @@ export function toLocalInput(raw: unknown): string {
 function toControlValue(f: FieldDef, raw: unknown): unknown {
   if (raw === undefined || raw === null) return f.type === 'boolean' ? false : '';
   if (f.type === 'date' && typeof raw === 'string') return raw.slice(0, 10);
+  if (f.type === 'time' && typeof raw === 'string') return raw.slice(0, 5); // "06:00:00" (TIME de Postgres) → "06:00"
   if (f.type === 'datetime') return toLocalInput(raw);
   if (NUMERIC.has(f.type)) return String(Number(raw)); // "12.5000" (NUMERIC de Postgres) → "12.5"
   return raw;

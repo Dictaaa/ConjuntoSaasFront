@@ -84,6 +84,26 @@ export const EMPLOYEES_SOURCE: RelationSource = {
   mode: 'search',
 };
 
+/** Todos los empleados (incluye retirados): para filtros e historiales. */
+export const ALL_EMPLOYEES_SOURCE: RelationSource = { ...EMPLOYEES_SOURCE, params: {} };
+
+export const JOB_POSITIONS_SOURCE: RelationSource = {
+  endpoint: '/job-positions',
+  label: (j) => j.name,
+  description: (j) => j.code,
+  params: { isActive: true },
+  mode: 'select',
+};
+
+/** Turnos de trabajo (plantillas: código y horario). */
+export const WORK_SHIFTS_SOURCE: RelationSource = {
+  endpoint: '/work-shifts',
+  label: (s) => `${s.code} · ${s.name}`,
+  description: (s) => `${String(s.startTime).slice(0, 5)} – ${String(s.endTime).slice(0, 5)}`,
+  params: { isActive: true },
+  mode: 'select',
+};
+
 export const ASSEMBLIES_SOURCE: RelationSource = {
   endpoint: '/assemblies',
   label: (a) => `${a.assemblyNumber} · ${a.title}`,

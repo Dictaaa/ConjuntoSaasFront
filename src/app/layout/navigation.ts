@@ -63,9 +63,12 @@ export const ADMIN_NAV: NavSection[] = [
   {
     title: 'Recursos humanos',
     items: [
+      { label: 'Resumen', icon: 'groups', link: '/admin/rrhh', permission: ['employees.update', 'payroll.view'], exact: true },
       { label: 'Empleados', icon: 'engineering', link: '/admin/rrhh/empleados', permission: 'employees.view' },
       { label: 'Turnos', icon: 'calendar_month', link: '/admin/rrhh/turnos', permission: 'shifts.view' },
       { label: 'Asistencia', icon: 'how_to_reg', link: '/admin/rrhh/asistencia', permission: 'attendance.view' },
+      { label: 'Permisos', icon: 'event_busy', link: '/admin/rrhh/permisos', permission: 'attendance.view' },
+      { label: 'Tareas', icon: 'task_alt', link: '/admin/rrhh/tareas', permission: 'tasks.view' },
       { label: 'Nómina', icon: 'account_balance', link: '/admin/rrhh/nomina', permission: 'payroll.view', feature: 'payroll' },
     ],
   },

@@ -1,0 +1,85 @@
+.section-title {
+  margin: var(--space-6) 0 var(--space-3);
+  font-family: var(--font-sans);
+  font-size: var(--text-lg);
+  letter-spacing: 0;
+}
+.section-title:first-of-type { margin-top: 0; }
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin: var(--space-6) 0 var(--space-3);
+  .section-title { margin: 0; }
+}
+.range-group { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+.range {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--c-muted);
+  font-size: var(--text-sm);
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--space-4);
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: var(--space-5);
+  margin-top: var(--space-5);
+}
+h3 { margin: 0; font-family: var(--font-sans); font-size: var(--text-base); letter-spacing: 0; }
+.muted { color: var(--c-muted); }
+.danger { color: var(--c-danger); }
+
+.list {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  list-style: none;
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-2);
+    padding-bottom: var(--space-2);
+    border-bottom: 1px solid var(--c-line);
+    font-size: var(--text-sm);
+  }
+  li:last-child { border-bottom: 0; }
+}
+
+.bars {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  list-style: none;
+  li {
+    display: grid;
+    grid-template-columns: minmax(110px, 1fr) 2fr minmax(5rem, auto);
+    align-items: center;
+    gap: var(--space-3);
+    font-size: var(--text-sm);
+  }
+  strong { text-align: right; font-variant-numeric: tabular-nums; }
+  .muted { display: block; }
+}
+.bar {
+  height: 8px;
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background: var(--c-line);
+  span { display: block; height: 100%; border-radius: inherit; background: var(--c-primary); }
+}
+
+@media (max-width: 640px) {
+  .grid { grid-template-columns: 1fr; }
+  .bars li { grid-template-columns: 1fr auto; }
+  .bars .bar { grid-column: 1 / -1; grid-row: 2; }
+}
