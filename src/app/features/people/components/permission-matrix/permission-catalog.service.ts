@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { Observable, shareReplay } from 'rxjs';
+import { Observable, map, shareReplay } from 'rxjs';
 import { ComplexContextService } from '../../../../core/context/complex-context.service';
 import { ApiService } from '../../../../core/http/api.service';
 import { PermissionDef } from './permission-matrix';
@@ -19,7 +19,8 @@ export class PermissionCatalogService {
     const key = this.ctx.complexId();
     if (!this.cache$ || this.key !== key) {
       this.key = key;
-      this.cache$ = this.api.get<PermissionDef[]>('/permissions').pipe(shareReplay({ bufferSize: 1, refCount: true }));
+      // GET /permissions responde { data, meta }: se lee como listado.
+      this.cache$ = this.api.list<PermissionDef>('/permissions').pipe(map((p) => p.data), shareReplay({ bufferSize: 1, refCount: true }));
     }
     return this.cache$;
   }

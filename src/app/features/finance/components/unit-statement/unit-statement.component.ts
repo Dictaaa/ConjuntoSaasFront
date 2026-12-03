@@ -46,6 +46,8 @@ export class UnitStatementComponent {
   readonly unitId = input.required<string>();
   /** En el panel del inmueble: menos detalle y link al estado de cuenta completo. */
   readonly compact = input(false);
+  /** En el portal: sin enlaces a la administración ni "Registrar pago". */
+  readonly portal = input(false);
 
   readonly data = signal<UnitStatement | null>(null);
   readonly error = signal(false);
@@ -54,9 +56,9 @@ export class UnitStatementComponent {
   // Ruta fija (no se importa finance.resources para no arrastrar toda la configuración a Propiedades).
   readonly base = '/admin/finanzas';
 
-  readonly canPay = computed(() => !this.plan.isReadOnly() && this.perms.can('payments.create'));
-  readonly canSeeInvoices = computed(() => this.perms.can('invoices.view'));
-  readonly canSeePayments = computed(() => this.perms.can('payments.view'));
+  readonly canPay = computed(() => !this.portal() && !this.plan.isReadOnly() && this.perms.can('payments.create'));
+  readonly canSeeInvoices = computed(() => !this.portal() && this.perms.can('invoices.view'));
+  readonly canSeePayments = computed(() => !this.portal() && this.perms.can('payments.view'));
   readonly overdue = computed(() => Number(this.data()?.receivable?.overdue_balance ?? 0));
   readonly credit = computed(() => Number(this.data()?.creditBalance ?? 0));
 
