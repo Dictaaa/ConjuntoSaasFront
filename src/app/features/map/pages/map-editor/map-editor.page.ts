@@ -8,26 +8,39 @@ import { isApiError } from '../../../../shared/models/api-error';
 import { LoadingComponent } from '../../../../shared/ui/loading/loading.component';
 import { PageHeaderComponent } from '../../../../shared/ui/page-header/page-header.component';
 import { MapShapeComponent } from '../../components/map-shape/map-shape.component';
-import { fitZoom, nextZoom, svgPoint } from '../../map-dom';
 import {
-  CatalogItem, ElementType, History, LINK_SOURCES, LinkKey, MapCatalog, MapElement, MapLayer, PALETTE_GROUPS,
-  bounds, catalogLabel, center, duplicate, elementsPayload, fromApi, moveTo, newElement, normalizeRotation, resizeTo, restack, sortByZ,
-  typeDef, unitGrid, unrotate,
+  Camera, fitCamera, formatArea, formatLength, panBy, rulerLabel, rulerStep, svgPoint, ticks, viewBox, wheelFactor, zoomAt,
+} from '../../map-dom';
+import {
+  CatalogItem, ELEMENT_TYPES, ElementType, History, LINK_KEYS, LINK_SOURCES, LinkKey, MapCatalog, MapElement, MapLayer, PALETTE_GROUPS, Pt,
+  absPoints, areaOf, bakeRotation, bounds, catalogLabel, center, duplicate, elementsPayload, fromApi, insertVertex, isPoly, midpoints, moveTo,
+  moveVertex, normalizeRotation, paletteItem, removeVertex, resizeTo, restack, sortByZ, toPolygon, typeDef, unitGrid, unrotate,
 } from '../../map.models';
 
 interface Drag {
-  kind: 'move' | 'resize';
+  kind: 'move' | 'resize' | 'vertex';
   key: string;
+  /** Vértice que se arrastra (kind = vertex). */
+  index?: number;
   start: [number, number];
   orig: MapElement;
   before: MapElement[];
   moved: boolean;
+  /** Ya cambió algo al empezar (se agregó un vértice o se aplicó el giro): va al historial aunque no se mueva. */
+  changed?: boolean;
 }
+
+interface Pan { x: number; y: number; from: Camera }
+
+/** Ancho de las reglas en píxeles de pantalla. */
+const RULER = 22;
 
 /**
  * Constructor visual del plano (/admin/propiedades/mapa/:id/disenar): se arrastran elementos de la paleta al lienzo, se
  * mueven, redimensionan y rotan, y cada uno se enlaza a la entidad real que representa. Se guarda todo de una vez.
  * Teclado (con el lienzo enfocado): flechas mueven (Mayús = ×10), Supr borra, Ctrl+Z / Ctrl+Y, Ctrl+D duplica, Esc suelta.
+ * Navegación: rueda = zoom hacia el cursor; clic derecho (o central) sostenido = mover la vista. Las reglas miden en metros
+ * cuando el plano tiene escala (metersPerUnit).
  */
 @Component({
   selector: 'app-map-editor',
@@ -48,7 +61,12 @@ export class MapEditorPage implements HasPendingChanges, OnDestroy {
   readonly error = signal<string | null>(null);
   readonly bgUrl = signal<string | null>(null);
   readonly selectedKey = signal<string | null>(null);
-  readonly zoom = signal(1);
+  readonly camera = signal<Camera>({ x: 0, y: 0, zoom: 1 });
+  /** Tamaño del visor en píxeles (lo mide un ResizeObserver). */
+  readonly screen = signal({ w: 800, h: 600 });
+  /** Posición del cursor sobre el lienzo (para la lectura de coordenadas). */
+  readonly cursor = signal<Pt | null>(null);
+  readonly panning = signal(false);
   readonly grid = signal(10);
   readonly snapOn = signal(true);
   readonly saving = signal(false);
@@ -57,6 +75,9 @@ export class MapEditorPage implements HasPendingChanges, OnDestroy {
   /** Fuerza a recalcular canUndo/canRedo (el historial no es una señal). */
   private readonly tick = signal(0);
   private drag: Drag | null = null;
+  private pan: Pan | null = null;
+  private resizeObs: ResizeObserver | null = null;
+  private fitted = false;
 
   // Agregar en bloque
   readonly bulkBuildingId = signal<string>('');
@@ -74,6 +95,30 @@ export class MapEditorPage implements HasPendingChanges, OnDestroy {
   readonly canRedo = computed(() => (this.tick(), this.history.canRedo));
   readonly canvas = computed(() => ({ w: this.layer()?.canvasWidth ?? 1000, h: this.layer()?.canvasHeight ?? 1000 }));
   readonly step = computed(() => (this.snapOn() ? this.grid() : 0));
+  readonly zoom = computed(() => this.camera().zoom);
+  readonly viewBox = computed(() => viewBox(this.camera(), this.screen()));
+  /** Una unidad de pantalla en unidades del lienzo (para que manijas, reglas y líneas no cambien de tamaño con el zoom). */
+  readonly px = computed(() => 1 / this.camera().zoom);
+  readonly mpu = computed(() => this.layer()?.metersPerUnit ?? null);
+  readonly unit = computed(() => (this.mpu() ? 'm' : 'u'));
+  /** Rectángulo visible del lienzo. */
+  readonly view = computed(() => { const c = this.camera(), s = this.screen(); return { x: c.x, y: c.y, w: s.w / c.zoom, h: s.h / c.zoom }; });
+  /** Reglas y cuadrícula: líneas mayores cada `major` (redondo en metros) y menores cada paso de ajuste (si caben). */
+  readonly rulers = computed(() => {
+    const v = this.view(), px = this.px(), major = rulerStep(this.zoom(), this.mpu()), mpu = this.mpu();
+    const minorBase = this.snapOn() ? this.grid() : major / 5;
+    const minor = minorBase / px >= 7 ? minorBase : 0;
+    const band = RULER * px;
+    return {
+      major, minor, band, px,
+      xs: ticks(v.x + band, v.x + v.w, major).map((u) => ({ u, label: rulerLabel(u, mpu) })),
+      ys: ticks(v.y + band, v.y + v.h, major).map((u) => ({ u, label: rulerLabel(u, mpu) })),
+    };
+  });
+  readonly cursorText = computed(() => {
+    const c = this.cursor();
+    return c ? `X ${formatLength(c[0], this.mpu())} · Y ${formatLength(c[1], this.mpu())}` : '';
+  });
   /** Entidades ya ubicadas en este plano (no se repiten). */
   readonly used = computed(() => {
     const out = new Set<string>();
@@ -98,24 +143,68 @@ export class MapEditorPage implements HasPendingChanges, OnDestroy {
     const b = this.bulkBuildingId() || l?.buildingId || '';
     return cat.units.filter((u) => (!b || u.buildingId === b) && (!l?.floorId || u.floorId === l.floorId) && !this.used().has(u.id));
   });
+  /** Manija de tamaño (esquina inferior derecha de la caja), de tamaño fijo en pantalla. */
   readonly handle = computed(() => {
     const s = this.selected();
-    if (!s || (s.geometryType !== 'rect' && s.geometryType !== 'circle')) return null;
-    const b = bounds(s), [cx, cy] = center(s);
-    return { x: b.x + b.w - 6, y: b.y + b.h - 6, transform: s.rotationDeg ? `rotate(${s.rotationDeg} ${cx} ${cy})` : null };
+    if (!s || s.geometryType === 'point') return null;
+    const b = bounds(s), [cx, cy] = center(s), size = 12 * this.px();
+    return { x: b.x + b.w - size / 2, y: b.y + b.h - size / 2, size, transform: s.rotationDeg ? `rotate(${s.rotationDeg} ${cx} ${cy})` : null };
   });
+  /** Vértices (para deformar) y puntos medios de cada lado (para agregar un vértice) del polígono o la línea seleccionada. */
+  readonly vertices = computed(() => {
+    const s = this.selected();
+    if (!s || !isPoly(s)) return null;
+    const [cx, cy] = center(s);
+    return { points: absPoints(s), mids: midpoints(s), r: 6 * this.px(), transform: s.rotationDeg ? `rotate(${s.rotationDeg} ${cx} ${cy})` : null };
+  });
+  /** Medidas del seleccionado en metros (o unidades). */
+  readonly measures = computed(() => {
+    const s = this.selected();
+    if (!s || s.geometryType === 'point') return null;
+    const b = bounds(s), mpu = this.mpu(), area = areaOf(s);
+    if (s.geometryType === 'circle') return [`Diámetro ${formatLength(b.w, mpu)}`, ...(s.style.shape === 'tree' ? [] : [`Área ${formatArea(area ?? 0, mpu)}`])];
+    if (s.geometryType === 'polyline') {
+      const pts = absPoints(s);
+      const len = pts.slice(1).reduce((a, p, i) => a + Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]), 0);
+      return [`Largo ${formatLength(len, mpu)}`];
+    }
+    return [`${formatLength(b.w, mpu)} × ${formatLength(b.h, mpu)}`, ...(area !== null ? [`Área ${formatArea(area, mpu)}`] : [])];
+  });
+  /** Posición y tamaño en la unidad de la regla (metros con escala). */
+  readonly geom = computed(() => {
+    const s = this.selected();
+    if (!s) return null;
+    const b = bounds(s), k = this.mpu() ?? 1, r = (v: number) => Math.round(v * k * 100) / 100;
+    return { x: r(s.x), y: r(s.y), w: r(b.w), h: r(b.h), r: r(s.radius ?? 0) };
+  });
+  /** "Usar como": qué representa la figura (los textos no cambian de tipo). */
+  readonly typeOptions = ELEMENT_TYPES.filter((d) => d.type !== 'label');
   readonly linkLabel = (k: LinkKey) => LINK_SOURCES[k].label;
+  readonly r2 = (v: number) => Math.round(v * 100) / 100;
+  /** <input type=color> solo acepta #rrggbb ('none' u otros formatos se muestran en gris). */
+  readonly colorValue = (c: string | undefined) => (c && /^#[0-9a-f]{6}$/i.test(c) ? c : '#9ca3af');
 
   constructor() {
     effect(() => {
       const id = this.id();
       untracked(() => this.load(id));
     });
+    // El visor aparece cuando carga el plano: se mide y, la primera vez, se encuadra el lienzo completo.
+    effect(() => {
+      const el = this.stage()?.nativeElement;
+      if (!el || this.resizeObs || typeof ResizeObserver === 'undefined') return;
+      this.resizeObs = new ResizeObserver(() => {
+        this.screen.set({ w: Math.max(100, el.clientWidth), h: Math.max(100, el.clientHeight) });
+        if (!this.fitted && this.layer()) { this.fitted = true; this.fit(); }
+      });
+      this.resizeObs.observe(el);
+    });
   }
 
   ngOnDestroy(): void {
     const u = this.bgUrl();
     if (u) URL.revokeObjectURL(u);
+    this.resizeObs?.disconnect();
   }
 
   hasPendingChanges(): boolean {
@@ -130,13 +219,14 @@ export class MapEditorPage implements HasPendingChanges, OnDestroy {
   private load(id: string): void {
     this.api.get<any>(`/map/layers/${id}`).subscribe({
       next: (l) => {
-        const layer: MapLayer = { ...l, canvasWidth: Number(l.canvasWidth), canvasHeight: Number(l.canvasHeight), elements: [] };
+        const mpu = Number(l.metersPerUnit);
+        const layer: MapLayer = { ...l, canvasWidth: Number(l.canvasWidth), canvasHeight: Number(l.canvasHeight), metersPerUnit: mpu > 0 ? mpu : null, elements: [] };
         this.layer.set(layer);
         this.reset((l.elements ?? []).map(fromApi));
         if (l.backgroundFileId) {
           this.api.blob(`/map/layers/${id}/background`).subscribe({ next: (res) => this.bgUrl.set(URL.createObjectURL(res.body ?? new Blob())) });
         }
-        queueMicrotask(() => this.fit());
+        if (this.resizeObs) queueMicrotask(() => this.fit());
       },
       error: () => this.error.set('No se pudo cargar el plano.'),
     });
@@ -162,8 +252,8 @@ export class MapEditorPage implements HasPendingChanges, OnDestroy {
 
   // ---------- Paleta ----------
 
-  dragStart(type: ElementType, ev: DragEvent): void {
-    ev.dataTransfer?.setData('text/x-map-type', type);
+  dragStart(id: string, ev: DragEvent): void {
+    ev.dataTransfer?.setData('text/x-map-type', id);
     if (ev.dataTransfer) ev.dataTransfer.effectAllowed = 'copy';
   }
 
@@ -175,25 +265,26 @@ export class MapEditorPage implements HasPendingChanges, OnDestroy {
   }
 
   drop(ev: DragEvent): void {
-    const type = ev.dataTransfer?.getData('text/x-map-type') as ElementType | undefined;
+    const id = ev.dataTransfer?.getData('text/x-map-type');
     const svg = this.svg()?.nativeElement;
-    if (!type || !svg) return;
+    if (!id || !svg) return;
     ev.preventDefault();
-    this.add(type, svgPoint(svg, ev));
+    this.add(id, svgPoint(svg, ev));
   }
 
   /** Clic en la paleta: lo agrega en el centro de lo que se ve. */
-  addVisible(type: ElementType): void {
-    const st = this.stage()?.nativeElement, z = this.zoom(), c = this.canvas();
-    const cx = st ? (st.scrollLeft + st.clientWidth / 2) / z : c.w / 2;
-    const cy = st ? (st.scrollTop + st.clientHeight / 2) / z : c.h / 2;
-    this.add(type, [Math.min(cx, c.w - 20), Math.min(cy, c.h - 20)]);
+  addVisible(id: string): void {
+    const v = this.view(), c = this.canvas();
+    const cx = Math.min(Math.max(v.x + v.w / 2, 20), c.w - 20), cy = Math.min(Math.max(v.y + v.h / 2, 20), c.h - 20);
+    this.add(id, [cx, cy]);
   }
 
-  private add(type: ElementType, [x, y]: [number, number]): void {
+  private add(id: string, [x, y]: [number, number]): void {
+    const item = paletteItem(id);
+    if (!item) return;
     this.record();
-    const z = type === 'boundary' ? Math.min(0, ...this.elements().map((e) => e.zIndex)) - 1 : Math.max(0, ...this.elements().map((e) => e.zIndex)) + 1;
-    const fresh = newElement(type, x, y, this.step(), z);
+    const z = id === 'boundary' ? Math.min(0, ...this.elements().map((e) => e.zIndex)) - 1 : Math.max(0, ...this.elements().map((e) => e.zIndex)) + 1;
+    const fresh = item.create(x, y, this.step(), z);
     const el = moveTo(fresh, fresh.x, fresh.y, this.canvas(), 0); // dentro del lienzo
     this.elements.update((list) => [...list, el]);
     this.selectedKey.set(el.key);
@@ -202,42 +293,96 @@ export class MapEditorPage implements HasPendingChanges, OnDestroy {
 
   // ---------- Mover y redimensionar ----------
 
-  pointerDown(e: MapElement, ev: PointerEvent, kind: 'move' | 'resize' = 'move'): void {
+  /** Botón izquierdo sobre un elemento o manija: mover, redimensionar o arrastrar un vértice. Los demás botones mueven la vista. */
+  pointerDown(e: MapElement, ev: PointerEvent, kind: Drag['kind'] = 'move', index?: number): void {
     const svg = this.svg()?.nativeElement;
     if (!svg || ev.button !== 0) return;
     ev.stopPropagation();
     ev.preventDefault();
     this.selectedKey.set(e.key);
     svg.setPointerCapture?.(ev.pointerId);
-    this.drag = { kind, key: e.key, start: svgPoint(svg, ev), orig: e, before: this.elements(), moved: false };
+    const before = this.elements();
+    let orig = e, changed = false;
+    if (kind === 'vertex' && e.rotationDeg) {
+      // Se aplica el giro a los vértices para editarlos donde se ven
+      orig = bakeRotation(e);
+      this.replace(e.key, () => orig);
+      changed = true;
+    }
+    this.drag = { kind, key: e.key, index, start: svgPoint(svg, ev), orig, before, moved: false, changed };
     this.focusCanvas();
   }
 
+  /** Clic en el punto medio de un lado: agrega ahí un vértice y empieza a arrastrarlo. */
+  midpointDown(e: MapElement, side: number, ev: PointerEvent): void {
+    if (ev.button !== 0) return;
+    const before = this.elements();
+    const next = insertVertex(bakeRotation(e), side);
+    this.replace(e.key, () => next);
+    this.pointerDown(next, ev, 'vertex', side + 1);
+    if (this.drag) { this.drag.before = before; this.drag.changed = true; }
+  }
+
+  /** Doble clic en un vértice: lo quita. */
+  vertexRemove(e: MapElement, i: number, ev: MouseEvent): void {
+    ev.stopPropagation();
+    const next = removeVertex(bakeRotation(e), i);
+    if (next === e) return;
+    this.record();
+    this.replace(e.key, () => next);
+  }
+
   pointerMove(ev: PointerEvent): void {
-    const d = this.drag, svg = this.svg()?.nativeElement;
-    if (!d || !svg) return;
+    const svg = this.svg()?.nativeElement;
+    if (!svg) return;
+    if (this.pan) {
+      this.camera.set(panBy(this.pan.from, ev.clientX - this.pan.x, ev.clientY - this.pan.y));
+      return;
+    }
     const p = svgPoint(svg, ev);
-    if (!d.moved && Math.hypot(p[0] - d.start[0], p[1] - d.start[1]) < 2) return;
+    this.cursor.set(p);
+    const d = this.drag;
+    if (!d) return;
+    if (!d.moved && Math.hypot(p[0] - d.start[0], p[1] - d.start[1]) < 2 * this.px()) return;
     d.moved = true;
     if (d.kind === 'move') {
       this.replace(d.key, () => moveTo(d.orig, d.orig.x + p[0] - d.start[0], d.orig.y + p[1] - d.start[1], this.canvas(), this.step()));
+    } else if (d.kind === 'vertex') {
+      this.replace(d.key, () => moveVertex(d.orig, d.index!, p, this.step()));
     } else {
       this.replace(d.key, () => resizeTo(d.orig, ...unrotate(p, center(d.orig), d.orig.rotationDeg), this.step()));
     }
   }
 
   pointerUp(): void {
+    if (this.pan) { this.pan = null; this.panning.set(false); return; }
     const d = this.drag;
     this.drag = null;
-    if (d?.moved) {
+    if (d?.moved || d?.changed) {
       this.history.push(d.before);
       this.tick.update((t) => t + 1);
     }
   }
 
   canvasDown(ev: PointerEvent): void {
+    // Clic derecho o central sostenido: mover la vista (también sobre un elemento)
+    if (ev.button === 1 || ev.button === 2) {
+      ev.preventDefault();
+      this.pan = { x: ev.clientX, y: ev.clientY, from: this.camera() };
+      this.panning.set(true);
+      this.svg()?.nativeElement.setPointerCapture?.(ev.pointerId);
+      return;
+    }
     if (ev.target === ev.currentTarget || (ev.target as Element).classList?.contains('bg')) this.selectedKey.set(null);
     this.focusCanvas();
+  }
+
+  /** Rueda: zoom hacia el punto del cursor. */
+  wheel(ev: WheelEvent): void {
+    const svg = this.svg()?.nativeElement;
+    if (!svg) return;
+    ev.preventDefault();
+    this.camera.update((c) => zoomAt(c, wheelFactor(ev.deltaY, ev.deltaMode), svgPoint(svg, ev)));
   }
 
   private focusCanvas(): void {
@@ -256,10 +401,42 @@ export class MapEditorPage implements HasPendingChanges, OnDestroy {
     if (k) this.replace(k, (e) => ({ ...e, ...changes }));
   }
 
-  patchNumber(key: 'x' | 'y' | 'width' | 'height' | 'radius' | 'rotationDeg', v: unknown): void {
+  patchNumber(key: 'rotationDeg', v: unknown): void {
     const n = Number(v);
     if (v === '' || Number.isNaN(n)) return;
-    this.patch({ [key]: key === 'rotationDeg' ? normalizeRotation(n) : Math.max(key === 'x' || key === 'y' ? -100000 : 1, n) } as Partial<MapElement>);
+    this.patch({ [key]: normalizeRotation(n) } as Partial<MapElement>);
+  }
+
+  /** Posición y tamaño escritos en la unidad de la regla (metros con escala). */
+  patchGeom(key: 'x' | 'y' | 'w' | 'h' | 'r', v: unknown): void {
+    const s = this.selected(), n = Number(v);
+    if (!s || v === '' || v === null || Number.isNaN(n)) return;
+    const u = n / (this.mpu() ?? 1);
+    if (key === 'x' || key === 'y') { this.patch({ [key]: u }); return; }
+    const size = Math.max(1, u);
+    if (key === 'r') { this.patch({ radius: size }); return; }
+    if (s.geometryType === 'rect') { this.patch(key === 'w' ? { width: size } : { height: size }); return; }
+    if (isPoly(s)) {
+      const b = bounds(s);
+      this.replace(s.key, (e) => resizeTo(e, key === 'w' ? b.x + size : b.x + b.w, key === 'h' ? b.y + size : b.y + b.h, 0));
+    }
+  }
+
+  /** Rectángulo → polígono: cada esquina se puede arrastrar por separado. */
+  makeEditable(): void {
+    const s = this.selected();
+    if (!s || s.geometryType !== 'rect') return;
+    this.record();
+    this.replace(s.key, toPolygon);
+  }
+
+  /** Cambia lo que representa la figura (p. ej. un triángulo que es una zona verde). Suelta el enlace anterior. */
+  changeType(type: ElementType): void {
+    const s = this.selected();
+    if (!s || s.elementType === type) return;
+    this.record();
+    const links = Object.fromEntries(LINK_KEYS.map((k) => [k, null]));
+    this.patch({ ...links, elementType: type, entity: null, isClickable: typeDef(type).link ? true : s.isClickable } as Partial<MapElement>);
   }
 
   patchStyle(key: 'fill' | 'stroke' | 'icon' | 'fontSize', v: unknown): void {
@@ -340,11 +517,15 @@ export class MapEditorPage implements HasPendingChanges, OnDestroy {
     if (next) { this.elements.set(next); this.tick.update((t) => t + 1); }
   }
 
+  /** Encuadra todo el lienzo. */
   fit(): void {
-    const el = this.stage()?.nativeElement;
-    if (el) this.zoom.set(fitZoom(el.clientWidth - 16, this.canvas().w));
+    this.camera.set(fitCamera(this.canvas(), this.screen()));
   }
-  zoomBy(dir: 1 | -1): void { this.zoom.update((z) => nextZoom(z, dir)); }
+  /** Botones de zoom: hacia el centro de lo que se ve. */
+  zoomBy(dir: 1 | -1): void {
+    const v = this.view();
+    this.camera.update((c) => zoomAt(c, dir > 0 ? 1.25 : 0.8, [v.x + v.w / 2, v.y + v.h / 2]));
+  }
 
   keydown(ev: KeyboardEvent): void {
     const ctrl = ev.ctrlKey || ev.metaKey;

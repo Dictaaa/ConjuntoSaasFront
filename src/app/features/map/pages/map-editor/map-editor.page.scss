@@ -31,3 +31,21 @@
 .actions { display: flex; flex-wrap: wrap; gap: var(--space-1); border-top: 1px solid var(--c-line); }
 .danger { color: var(--c-danger); }
 .tips { display: grid; gap: var(--space-2); margin: 0; padding-left: 1.5rem; font-size: var(--text-sm); color: var(--c-muted); }
+
+/* Visor con cámara: el <svg> llena el recuadro; la rueda acerca y el clic derecho mueve la vista. */
+.stage.camera { height: 72vh; max-height: none; padding: 0; overflow: hidden; }
+.stage.camera svg { width: 100%; height: 100%; background: #efece4; box-shadow: none; cursor: crosshair; }
+.stage.camera.panning svg { cursor: grabbing; }
+.rulers .ruler { fill: rgba(255, 255, 255, .92); stroke: #d6d0c2; stroke-width: 0; }
+.rulers .corner { fill: #f4f1ea; }
+.rulers line { stroke: #8a8172; }
+.rulers line.cursor { stroke: var(--c-primary, #1f6f5c); }
+.rulers text { fill: #5b5446; font-family: var(--font-sans, system-ui, sans-serif); dominant-baseline: central; user-select: none; }
+.rulers .unit { font-weight: 700; }
+.vertex { fill: #fff; stroke: var(--c-primary, #1f6f5c); cursor: grab; }
+.mid { fill: var(--c-primary, #1f6f5c); fill-opacity: .35; stroke: #fff; cursor: copy; }
+.preview { width: 1.5rem; height: 1.5rem; flex: none; }
+.statusbar { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); font-size: var(--text-sm); color: var(--c-muted); font-variant-numeric: tabular-nums; }
+.statusbar .hint { margin-left: auto; }
+.measures { display: flex; align-items: center; gap: var(--space-1); margin: 0; font-size: var(--text-sm); font-weight: 600; }
+.small { font-size: var(--text-sm); }

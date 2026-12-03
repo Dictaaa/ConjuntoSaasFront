@@ -18,10 +18,27 @@
       @for (g of palette; track g.group) {
         <h3>{{ g.group }}</h3>
         <ul>
-          @for (t of g.items; track t.type) {
+          @for (t of g.items; track t.id) {
             <li>
-              <button type="button" class="tool" draggable="true" (dragstart)="dragStart(t.type, $event)" (click)="addVisible(t.type)" [title]="t.hint ?? 'Arrástralo al lienzo o haz clic'">
-                <span class="material-symbols-outlined" aria-hidden="true" [style.color]="t.stroke === 'none' ? null : t.stroke">{{ t.icon }}</span>{{ t.label }}
+              <button type="button" class="tool" draggable="true" (dragstart)="dragStart(t.id, $event)" (click)="addVisible(t.id)" [title]="t.hint ?? 'Arrástralo al lienzo o haz clic'">
+                @if (t.preview; as pv) {
+                  <svg class="preview" viewBox="0 0 24 24" aria-hidden="true">
+                    @switch (pv.kind) {
+                      @case ('ellipse') { <ellipse cx="12" cy="12" rx="9" ry="9" [attr.fill]="t.fill" [attr.stroke]="t.color" stroke-width="1.5" /> }
+                      @case ('tree') {
+                        @for (b of [[12, 12, 5], [7, 9, 4.5], [17, 9, 4.5], [7, 15, 4.5], [17, 15, 4.5], [12, 6, 4.5], [12, 18, 4.5]]; track $index) {
+                          <circle [attr.cx]="b[0]" [attr.cy]="b[1]" [attr.r]="b[2]" [attr.fill]="t.fill" [attr.stroke]="t.color" stroke-width="1" />
+                        }
+                        <circle cx="12" cy="12" r="6.5" [attr.fill]="t.fill" />
+                      }
+                      @case ('polyline') { <polyline [attr.points]="pv.points" fill="none" [attr.stroke]="t.color" stroke-width="3" stroke-linecap="round" /> }
+                      @default { <polygon [attr.points]="pv.points" [attr.fill]="t.fill" [attr.stroke]="t.color" stroke-width="1.5" stroke-linejoin="round" /> }
+                    }
+                  </svg>
+                } @else {
+                  <span class="material-symbols-outlined" aria-hidden="true" [style.color]="t.color === 'none' ? null : t.color">{{ t.icon }}</span>
+                }
+                {{ t.label }}
               </button>
             </li>
           }
@@ -44,36 +61,89 @@
           <button type="button" class="btn btn-ghost btn-icon" aria-label="Alejar" (click)="zoomBy(-1)"><span class="material-symbols-outlined">zoom_out</span></button>
           <span class="pct">{{ (zoom() * 100).toFixed(0) }} %</span>
           <button type="button" class="btn btn-ghost btn-icon" aria-label="Acercar" (click)="zoomBy(1)"><span class="material-symbols-outlined">zoom_in</span></button>
-          <button type="button" class="btn btn-ghost btn-icon" aria-label="Ajustar al ancho" (click)="fit()"><span class="material-symbols-outlined">fit_screen</span></button>
+          <button type="button" class="btn btn-ghost btn-icon" aria-label="Ver todo el plano" title="Ver todo el plano" (click)="fit()"><span class="material-symbols-outlined">fit_screen</span></button>
         </div>
       </div>
 
-      <div class="stage card" #stage (dragover)="dragOver($event)" (drop)="drop($event)">
-        <svg #svg tabindex="0" [attr.viewBox]="'0 0 ' + canvas().w + ' ' + canvas().h" [attr.width]="canvas().w * zoom()" [attr.height]="canvas().h * zoom()"
-          role="application" aria-label="Lienzo del plano. Flechas para mover, Supr para borrar."
-          (pointerdown)="canvasDown($event)" (pointermove)="pointerMove($event)" (pointerup)="pointerUp()" (pointercancel)="pointerUp()" (keydown)="keydown($event)">
+      <div class="stage camera card" #stage [class.panning]="panning()" (dragover)="dragOver($event)" (drop)="drop($event)">
+        <svg #svg tabindex="0" width="100%" height="100%" [attr.viewBox]="viewBox()"
+          role="application" aria-label="Lienzo del plano. Rueda para acercar, clic derecho sostenido para moverte, flechas para mover el elemento, Supr para borrar."
+          (pointerdown)="canvasDown($event)" (pointermove)="pointerMove($event)" (pointerup)="pointerUp()" (pointercancel)="pointerUp()"
+          (pointerleave)="cursor.set(null)" (wheel)="wheel($event)" (contextmenu)="$event.preventDefault()" (keydown)="keydown($event)">
           <defs>
-            <pattern id="map-grid" [attr.width]="snapOn() ? grid() : 10" [attr.height]="snapOn() ? grid() : 10" patternUnits="userSpaceOnUse">
-              <path [attr.d]="'M ' + (snapOn() ? grid() : 10) + ' 0 L 0 0 0 ' + (snapOn() ? grid() : 10)" fill="none" stroke="#e7e3da" stroke-width="0.6" />
+            <pattern id="map-grid-minor" [attr.width]="rulers().minor || 1" [attr.height]="rulers().minor || 1" patternUnits="userSpaceOnUse">
+              <path [attr.d]="'M ' + rulers().minor + ' 0 L 0 0 0 ' + rulers().minor" fill="none" stroke="#ebe7de" [attr.stroke-width]="rulers().px" />
+            </pattern>
+            <pattern id="map-grid-major" [attr.width]="rulers().major" [attr.height]="rulers().major" patternUnits="userSpaceOnUse">
+              <path [attr.d]="'M ' + rulers().major + ' 0 L 0 0 0 ' + rulers().major" fill="none" stroke="#d6d0c2" [attr.stroke-width]="rulers().px * 1.2" />
             </pattern>
           </defs>
           <rect class="bg" x="0" y="0" [attr.width]="canvas().w" [attr.height]="canvas().h" fill="#fbfaf7" />
           @if (bgUrl()) {
             <image class="bg" [attr.href]="bgUrl()" x="0" y="0" [attr.width]="canvas().w" [attr.height]="canvas().h" preserveAspectRatio="xMidYMid meet" opacity=".55" />
           }
-          <rect class="bg" x="0" y="0" [attr.width]="canvas().w" [attr.height]="canvas().h" fill="url(#map-grid)" />
+          @if (rulers().minor) { <rect class="bg" x="0" y="0" [attr.width]="canvas().w" [attr.height]="canvas().h" fill="url(#map-grid-minor)" /> }
+          <rect class="bg" x="0" y="0" [attr.width]="canvas().w" [attr.height]="canvas().h" fill="url(#map-grid-major)" />
+          <rect x="0" y="0" [attr.width]="canvas().w" [attr.height]="canvas().h" fill="none" stroke="#b9b09c" [attr.stroke-width]="rulers().px * 1.5" pointer-events="none" />
+
           @for (e of sorted(); track e.key) {
             <g [appMapShape]="e" [selected]="e.key === selectedKey()" [dim]="!e.isVisible" class="editable" (pointerdown)="pointerDown(e, $event)"></g>
           }
-          @if (handle(); as h) {
-            <g [attr.transform]="h.transform">
-              <rect class="handle" [attr.x]="h.x" [attr.y]="h.y" width="12" height="12" (pointerdown)="pointerDown(selected()!, $event, 'resize')" />
+
+          @if (vertices(); as v) {
+            <g [attr.transform]="v.transform">
+              @for (m of v.mids; track $index) {
+                <circle class="mid" [attr.cx]="m[0]" [attr.cy]="m[1]" [attr.r]="v.r * 0.7" [attr.stroke-width]="rulers().px * 1.5" (pointerdown)="midpointDown(selected()!, $index, $event)">
+                  <title>Arrastra para agregar un vértice</title>
+                </circle>
+              }
+              @for (p of v.points; track $index) {
+                <circle class="vertex" [attr.cx]="p[0]" [attr.cy]="p[1]" [attr.r]="v.r" [attr.stroke-width]="rulers().px * 2"
+                  (pointerdown)="pointerDown(selected()!, $event, 'vertex', $index)" (dblclick)="vertexRemove(selected()!, $index, $event)">
+                  <title>Arrastra para deformar · doble clic para quitarlo</title>
+                </circle>
+              }
             </g>
           }
+          @if (handle(); as h) {
+            <g [attr.transform]="h.transform">
+              <rect class="handle" [attr.x]="h.x" [attr.y]="h.y" [attr.width]="h.size" [attr.height]="h.size" [attr.stroke-width]="rulers().px * 2"
+                (pointerdown)="pointerDown(selected()!, $event, 'resize')" />
+            </g>
+          }
+
+          <!-- Reglas pegadas al borde de la vista (medidas en metros si el plano tiene escala) -->
+          <g class="rulers" pointer-events="none" [attr.font-size]="10 * rulers().px">
+            <rect [attr.x]="view().x" [attr.y]="view().y" [attr.width]="view().w" [attr.height]="rulers().band" class="ruler" />
+            <rect [attr.x]="view().x" [attr.y]="view().y" [attr.width]="rulers().band" [attr.height]="view().h" class="ruler" />
+            @for (t of rulers().xs; track t.u) {
+              <line [attr.x1]="t.u" [attr.x2]="t.u" [attr.y1]="view().y + rulers().band * 0.55" [attr.y2]="view().y + rulers().band" [attr.stroke-width]="rulers().px" />
+              <text [attr.x]="t.u + 3 * rulers().px" [attr.y]="view().y + rulers().band * 0.5">{{ t.label }}</text>
+            }
+            @for (t of rulers().ys; track t.u) {
+              <line [attr.y1]="t.u" [attr.y2]="t.u" [attr.x1]="view().x + rulers().band * 0.55" [attr.x2]="view().x + rulers().band" [attr.stroke-width]="rulers().px" />
+              <text [attr.x]="view().x + rulers().band * 0.45" [attr.y]="t.u" text-anchor="middle" [attr.transform]="'rotate(-90 ' + (view().x + rulers().band * 0.45) + ' ' + t.u + ')'" dy="-0.3em">{{ t.label }}</text>
+            }
+            @if (cursor(); as c) {
+              <line class="cursor" [attr.x1]="c[0]" [attr.x2]="c[0]" [attr.y1]="view().y" [attr.y2]="view().y + rulers().band" [attr.stroke-width]="rulers().px" />
+              <line class="cursor" [attr.y1]="c[1]" [attr.y2]="c[1]" [attr.x1]="view().x" [attr.x2]="view().x + rulers().band" [attr.stroke-width]="rulers().px" />
+            }
+            <rect [attr.x]="view().x" [attr.y]="view().y" [attr.width]="rulers().band" [attr.height]="rulers().band" class="corner" />
+            <text [attr.x]="view().x + rulers().band / 2" [attr.y]="view().y + rulers().band / 2" text-anchor="middle" dominant-baseline="central" class="unit">{{ unit() }}</text>
+          </g>
         </svg>
         @if (!elements().length) {
           <p class="muted overlay">Arrastra elementos desde la paleta. Empieza por el lindero, las vías y las torres.</p>
         }
+      </div>
+      <div class="statusbar">
+        <span>{{ cursorText() }}</span>
+        @if (mpu()) {
+          <span>Escala: 1 unidad = {{ mpu() }} m · cuadro mayor = {{ r2(rulers().major * mpu()!) }} m</span>
+        } @else {
+          <span>Sin escala: <a [routerLink]="['/admin/propiedades/mapa', layer()!.id, 'editar']">define los metros por unidad</a> para medir en metros</span>
+        }
+        <span class="hint">Rueda: zoom · Clic derecho sostenido: moverte</span>
       </div>
     </section>
 
@@ -83,6 +153,14 @@
         <section class="card">
           <header class="card-header"><h2>{{ selectedDef()!.label }}</h2></header>
           <div class="card-body form">
+            @if (s.elementType !== 'label') {
+              <label class="full">
+                <span class="label">Usar como</span>
+                <select class="form-control" [ngModel]="s.elementType" (ngModelChange)="changeType($event)">
+                  @for (t of typeOptions; track t.type) { <option [value]="t.type">{{ t.type === 'other' ? 'Figura libre' : t.label }}</option> }
+                </select>
+              </label>
+            }
             @if (selectedDef()!.link; as lk) {
               <label class="full">
                 <span class="label">{{ linkLabel(lk) }} que representa</span>
@@ -97,16 +175,33 @@
               <input type="text" class="form-control" maxlength="120" [ngModel]="s.label ?? ''" (focus)="beginEdit()" (ngModelChange)="patch({ label: $event })"
                 [placeholder]="s.entity?.label ?? 'Texto que se ve en el plano'" />
             </label>
-            <label><span class="label">X</span><input type="number" class="form-control" [ngModel]="s.x" (focus)="beginEdit()" (ngModelChange)="patchNumber('x', $event)" /></label>
-            <label><span class="label">Y</span><input type="number" class="form-control" [ngModel]="s.y" (focus)="beginEdit()" (ngModelChange)="patchNumber('y', $event)" /></label>
-            @if (s.geometryType === 'rect') {
-              <label><span class="label">Ancho</span><input type="number" min="1" class="form-control" [ngModel]="s.width" (focus)="beginEdit()" (ngModelChange)="patchNumber('width', $event)" /></label>
-              <label><span class="label">Alto</span><input type="number" min="1" class="form-control" [ngModel]="s.height" (focus)="beginEdit()" (ngModelChange)="patchNumber('height', $event)" /></label>
+            @if (geom(); as g) {
+              <label><span class="label">X ({{ unit() }})</span><input type="number" step="any" class="form-control" [ngModel]="g.x" (focus)="beginEdit()" (ngModelChange)="patchGeom('x', $event)" /></label>
+              <label><span class="label">Y ({{ unit() }})</span><input type="number" step="any" class="form-control" [ngModel]="g.y" (focus)="beginEdit()" (ngModelChange)="patchGeom('y', $event)" /></label>
+              @if (s.geometryType === 'rect' || s.geometryType === 'polygon' || s.geometryType === 'polyline') {
+                <label><span class="label">Ancho ({{ unit() }})</span><input type="number" min="0" step="any" class="form-control" [ngModel]="g.w" (focus)="beginEdit()" (ngModelChange)="patchGeom('w', $event)" /></label>
+                @if (s.geometryType !== 'polyline') {
+                  <label><span class="label">Alto ({{ unit() }})</span><input type="number" min="0" step="any" class="form-control" [ngModel]="g.h" (focus)="beginEdit()" (ngModelChange)="patchGeom('h', $event)" /></label>
+                }
+              }
+              @if (s.geometryType === 'circle') {
+                <label><span class="label">Radio ({{ unit() }})</span><input type="number" min="0" step="any" class="form-control" [ngModel]="g.r" (focus)="beginEdit()" (ngModelChange)="patchGeom('r', $event)" /></label>
+              }
             }
-            @if (s.geometryType === 'circle') {
-              <label><span class="label">Radio</span><input type="number" min="1" class="form-control" [ngModel]="s.radius" (focus)="beginEdit()" (ngModelChange)="patchNumber('radius', $event)" /></label>
+            @if (measures(); as m) {
+              <p class="full measures"><span class="material-symbols-outlined" aria-hidden="true">straighten</span>{{ m.join(' · ') }}</p>
             }
-            @if (s.geometryType === 'rect' || s.geometryType === 'polygon') {
+            @if (s.geometryType === 'rect' && s.style.shape !== 'ellipse') {
+              <div class="full">
+                <button type="button" class="btn btn-outline btn-sm" (click)="makeEditable()" title="Convierte el rectángulo en una figura de 4 esquinas que se mueven por separado">
+                  <span class="material-symbols-outlined" aria-hidden="true">polyline</span>Deformar (mover esquinas)
+                </button>
+              </div>
+            }
+            @if (s.geometryType === 'polygon' || s.geometryType === 'polyline') {
+              <p class="full muted small">Arrastra los puntos para deformar; los puntos pequeños agregan un vértice; doble clic en un punto lo quita.</p>
+            }
+            @if (s.geometryType === 'rect' || s.geometryType === 'polygon' || s.geometryType === 'polyline') {
               <div class="full rotate">
                 <span class="label">Rotación</span>
                 <button type="button" class="btn btn-ghost btn-icon" aria-label="Girar 15° a la izquierda" (click)="rotate(-15)"><span class="material-symbols-outlined">rotate_left</span></button>
@@ -114,9 +209,13 @@
                 <button type="button" class="btn btn-ghost btn-icon" aria-label="Girar 15° a la derecha" (click)="rotate(15)"><span class="material-symbols-outlined">rotate_right</span></button>
               </div>
             }
-            @if (!selectedDef()!.outline) {
+            @if (!selectedDef()!.outline && s.geometryType !== 'polyline') {
               <label><span class="label">{{ s.elementType === 'label' ? 'Color del texto' : 'Relleno' }}</span>
-                <input type="color" class="color" [ngModel]="s.style.fill || selectedDef()!.fill" (focus)="beginEdit()" (ngModelChange)="patchStyle('fill', $event)" /></label>
+                <input type="color" class="color" [ngModel]="colorValue(s.style.fill || selectedDef()!.fill)" (focus)="beginEdit()" (ngModelChange)="patchStyle('fill', $event)" /></label>
+            }
+            @if (s.elementType !== 'label') {
+              <label><span class="label">{{ s.geometryType === 'polyline' ? 'Color de la línea' : 'Borde' }}</span>
+                <input type="color" class="color" [ngModel]="colorValue(s.style.stroke || selectedDef()!.stroke)" (focus)="beginEdit()" (ngModelChange)="patchStyle('stroke', $event)" /></label>
             }
             <label><span class="label">Tamaño de letra</span>
               <input type="number" min="4" max="200" class="form-control" placeholder="Auto" [ngModel]="s.style.fontSize ?? ''" (focus)="beginEdit()" (ngModelChange)="patchStyle('fontSize', $event)" /></label>
@@ -136,6 +235,8 @@
           <ul class="card-body tips">
             <li>Arrastra un elemento de la paleta al lienzo (o haz clic para ponerlo en el centro).</li>
             <li>Muévelo arrastrándolo; cambia su tamaño con el cuadro de la esquina.</li>
+            <li>Las figuras se deforman arrastrando sus puntos; un rectángulo se vuelve deformable con «Deformar».</li>
+            <li>Rueda del mouse: zoom donde está el cursor. Clic derecho sostenido: moverte por el plano.</li>
             <li>Selecciónalo para enlazarlo al inmueble, torre, zona o portería que representa.</li>
             <li>Teclado: flechas para mover (Mayús ×10), Supr para borrar, Ctrl+D duplica, Ctrl+Z deshace.</li>
           </ul>

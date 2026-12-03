@@ -1,9 +1,10 @@
 import { PORTAL_NAV } from '../../layout/navigation';
 import { labelSize } from './components/map-shape/map-shape.component';
-import { fitZoom, nextZoom } from './map-dom';
+import { fitCamera, fitZoom, formatArea, formatLength, nextZoom, niceStep, panBy, rulerStep, ticks, zoomAt } from './map-dom';
 import {
-  ELEMENT_TYPES, History, MapElement, bounds, center, duplicate, elementsPayload, entityFacts, entityLink, fromApi, moveTo, newElement,
-  normalizeRotation, resizeTo, restack, snap, typeDef, unitGrid, unrotate, viewFill,
+  ELEMENT_TYPES, History, MapElement, PALETTE, PALETTE_GROUPS, SHAPES, absPoints, areaOf, bakeRotation, bounds, center, duplicate, elementsPayload,
+  entityFacts, entityLink, fromApi, insertVertex, midpoints, moveTo, moveVertex, newElement, newShape, normalizeRotation, paletteItem, removeVertex,
+  resizeTo, restack, snap, toPolygon, treeBlobs, typeDef, unitGrid, unrotate, viewFill,
 } from './map.models';
 import { MAP_LAYERS_RESOURCE, PORTAL_MAP_ROUTES, layerPayload, mapAdminRoutes } from './map.resources';
 
@@ -156,5 +157,106 @@ describe('Mapa: planos y rutas', () => {
     expect(PORTAL_MAP_ROUTES.every((r) => r.data!['area'] === 'portal')).toBeTrue();
     expect(MAP_LAYERS_RESOURCE.feature).toBe('map_builder');
     expect(PORTAL_NAV.map((i) => i.link)).toContain('/portal/mapa');
+  });
+});
+
+describe('Mapa: figuras y deformación', () => {
+  const shape = (id: string) => newShape(SHAPES.find((d) => d.id === id)!, 100, 100);
+  const n = (v: string) => v.replace(/[\u00a0\u202f]/g, ' ');
+
+  it('la paleta trae las figuras con ids únicos y cada una crea su geometría', () => {
+    expect(new Set(PALETTE.map((p) => p.id)).size).toBe(PALETTE.length);
+    expect(PALETTE_GROUPS.find((g) => g.group === 'Figuras')!.items.length).toBe(SHAPES.length);
+    const tri = shape('shape-triangle');
+    expect(tri.geometryType).toBe('polygon');
+    expect(tri.geometry!.points).toEqual([[45, 0], [90, 80], [0, 80]]);
+    expect([tri.x, tri.y]).toEqual([55, 60]);
+    expect(shape('shape-rhombus').geometry!.points.length).toBe(4);
+    expect(shape('shape-hexagon').geometry!.points.length).toBe(6);
+    expect(shape('shape-star').geometry!.points.length).toBe(10);
+    expect(shape('shape-line').geometryType).toBe('polyline');
+    const el = shape('shape-ellipse');
+    expect([el.geometryType, el.style.shape, el.width]).toEqual(['rect', 'ellipse', 80]);
+    const tree = shape('shape-tree');
+    expect([tree.geometryType, tree.style.shape, tree.radius, tree.elementType]).toEqual(['circle', 'tree', 22, 'green_area']);
+    expect(paletteItem('building')!.create(50, 50, 0, 0).elementType).toBe('building');
+    expect(paletteItem('nada')).toBeNull();
+  });
+
+  it('cuerpo para guardar: el polígono lleva sus puntos y el estilo su variante', () => {
+    const { elements } = elementsPayload([shape('shape-triangle'), shape('shape-tree')]);
+    expect(elements[0]['geometry']).toEqual({ points: [[45, 0], [90, 80], [0, 80]] });
+    expect(elements[1]['style']).toEqual({ shape: 'tree', fill: '#5fb760', stroke: '#2e7d32' });
+  });
+
+  it('mover un vértice deforma la figura y recalcula su caja', () => {
+    const sq = shape('shape-rect'); // 100 × 70 en (50, 65)
+    const t = moveVertex(sq, 1, [200, 40]); // esquina superior derecha más afuera y arriba
+    expect(absPoints(t)).toEqual([[50, 65], [200, 40], [150, 135], [50, 135]]);
+    expect([t.x, t.y]).toEqual([50, 40]);
+    expect(bounds(t)).toEqual({ x: 50, y: 40, w: 150, h: 95 });
+    expect(moveVertex(sq, 0, [33, 47], 10).geometry!.points[0]).toEqual([0, 0]); // se ajusta a la cuadrícula: (30, 50)
+  });
+
+  it('agregar y quitar vértices (el polígono conserva 3; la línea 2)', () => {
+    const tri = shape('shape-triangle');
+    expect(midpoints(tri).length).toBe(3);
+    const four = insertVertex(tri, 0);
+    expect(absPoints(four)[1]).toEqual([122.5, 100]);
+    expect(removeVertex(four, 1).geometry!.points).toEqual(tri.geometry!.points);
+    expect(removeVertex(tri, 0)).toBe(tri);
+    const line = shape('shape-line');
+    expect(midpoints(line).length).toBe(1);
+    expect(removeVertex(line, 0)).toBe(line);
+  });
+
+  it('deformar un rectángulo y aplicar el giro a los vértices', () => {
+    const r = toPolygon(unit({ x: 10, y: 20, width: 60, height: 40, rotationDeg: 90 }));
+    expect(r.geometryType).toBe('polygon');
+    expect(absPoints(r)).toEqual([[10, 20], [70, 20], [70, 60], [10, 60]]);
+    const baked = bakeRotation(r);
+    expect(baked.rotationDeg).toBe(0);
+    expect(bounds(baked)).toEqual({ x: 20, y: 10, w: 40, h: 60 }); // girado 90° alrededor de su centro (40, 40)
+    expect(center(baked)).toEqual([40, 40]);
+  });
+
+  it('redimensionar escala los vértices; el círculo no salta al tomar la esquina', () => {
+    const tri = shape('shape-triangle'); // caja 90 × 80 en (55, 60)
+    const big = resizeTo(tri, 55 + 180, 60 + 40);
+    expect(big.geometry!.points).toEqual([[90, 0], [180, 40], [0, 40]]);
+    const tree = shape('shape-tree');
+    const b = bounds(tree);
+    expect(resizeTo(tree, b.x + b.w, b.y + b.h).radius).toBe(22);
+  });
+
+  it('áreas y copa del árbol', () => {
+    expect(areaOf(shape('shape-rect'))).toBe(7000);
+    expect(areaOf(shape('shape-triangle'))).toBe(3600);
+    expect(Math.round(areaOf(shape('shape-ellipse'))!)).toBe(5027);
+    expect(areaOf(shape('shape-line'))).toBeNull();
+    const blobs = treeBlobs(20);
+    expect(blobs.length).toBe(8);
+    expect(blobs.every((p) => Math.hypot(p.x, p.y) + p.r <= 20.01)).toBeTrue(); // no se sale de su radio
+  });
+
+  it('cámara: encuadre, zoom hacia el cursor y desplazamiento', () => {
+    const c = fitCamera({ w: 1000, h: 500 }, { w: 564, h: 400 }, 32);
+    expect(c.zoom).toBe(0.5);
+    expect([c.x, c.y]).toEqual([-64, -150]);
+    const z = zoomAt({ x: 0, y: 0, zoom: 1 }, 2, [100, 50]);
+    expect(z).toEqual({ x: 50, y: 25, zoom: 2 }); // el punto (100, 50) queda en el mismo lugar de la pantalla
+    expect(zoomAt({ x: 0, y: 0, zoom: 9 }, 10, [0, 0]).zoom).toBe(10);
+    expect(panBy({ x: 10, y: 10, zoom: 2 }, 40, -20)).toEqual({ x: -10, y: 20, zoom: 2 });
+  });
+
+  it('reglas: pasos redondos en metros y medidas legibles', () => {
+    expect([niceStep(0.7), niceStep(3), niceStep(7), niceStep(64)]).toEqual([1, 5, 10, 100]);
+    expect(ticks(-15, 30, 10)).toEqual([-10, 0, 10, 20, 30]);
+    expect(rulerStep(1, 0.1)).toBe(100); // 64 px = 6,4 m → paso de 10 m = 100 unidades
+    expect(rulerStep(1, null)).toBe(100);
+    expect(n(formatLength(125, 0.1))).toBe('12,5 m');
+    expect(n(formatLength(20000, 0.1))).toBe('2 km');
+    expect(formatLength(40, null)).toBe('40 u');
+    expect(n(formatArea(7000, 0.1))).toBe('70 m²');
   });
 });

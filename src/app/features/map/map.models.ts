@@ -12,7 +12,11 @@ export type GeometryType = 'rect' | 'circle' | 'point' | 'polygon' | 'polyline';
 export type LinkKey = 'unitId' | 'buildingId' | 'commonAreaId' | 'parkingSpaceId' | 'accessPointId' | 'assetId';
 export const LINK_KEYS: LinkKey[] = ['unitId', 'buildingId', 'commonAreaId', 'parkingSpaceId', 'accessPointId', 'assetId'];
 
+/** Variante de dibujo sobre la geometría: elipse (sobre un rect) o árbol (sobre un círculo). */
+export type ShapeKind = 'ellipse' | 'tree';
+
 export interface MapStyle {
+  shape?: ShapeKind;
   fill?: string;
   stroke?: string;
   icon?: string;
@@ -58,6 +62,8 @@ export interface MapLayer {
   backgroundFileId: string | null;
   canvasWidth: number;
   canvasHeight: number;
+  /** Escala: metros que mide una unidad del lienzo (null = sin escala, se mide en unidades). */
+  metersPerUnit?: number | null;
   isActive: boolean;
   canEdit?: boolean;
   building?: { id: string; code: string; name: string } | null;
@@ -111,7 +117,6 @@ export const ELEMENT_TYPES: ElementTypeDef[] = [
   { type: 'other', label: 'Otro', icon: 'category', group: 'Exterior', geometry: 'rect', size: [80, 60], fill: '#f3f4f6', stroke: '#9ca3af' },
 ];
 export const typeDef = (t: ElementType | string): ElementTypeDef => ELEMENT_TYPES.find((d) => d.type === t) ?? ELEMENT_TYPES[ELEMENT_TYPES.length - 1];
-export const PALETTE_GROUPS = ['Estructura', 'Inmuebles', 'Servicios', 'Exterior'].map((g) => ({ group: g, items: ELEMENT_TYPES.filter((d) => d.group === g) }));
 
 /** Entidad enlazada en el catálogo del editor. */
 export const LINK_SOURCES: Record<LinkKey, { catalog: keyof Omit<MapCatalog, 'placed'>; label: string }> = {
@@ -163,10 +168,7 @@ export function newElement(type: ElementType, cx: number, cy: number, grid = 0, 
 /** Centro del elemento (para rotar y para ubicar la etiqueta). */
 export function center(e: MapElement): [number, number] {
   if (e.geometryType === 'rect') return [e.x + num(e.width) / 2, e.y + num(e.height) / 2];
-  if ((e.geometryType === 'polygon' || e.geometryType === 'polyline') && e.geometry?.points?.length) {
-    const pts = e.geometry.points;
-    return [e.x + pts.reduce((a, p) => a + p[0], 0) / pts.length, e.y + pts.reduce((a, p) => a + p[1], 0) / pts.length];
-  }
+  if (isPoly(e)) { const b = bounds(e); return [b.x + b.w / 2, b.y + b.h / 2]; }
   return [e.x, e.y];
 }
 
@@ -190,11 +192,98 @@ export function moveTo(e: MapElement, x: number, y: number, canvas: { w: number;
   return { ...e, x: round(nx), y: round(ny) };
 }
 
-/** Cambia el tamaño desde la esquina inferior derecha (rect) o el radio (círculo). Mínimo 4 unidades. */
+/**
+ * Cambia el tamaño desde la esquina inferior derecha: el rect su ancho y alto, el círculo su radio (la esquina de su caja
+ * queda bajo el puntero) y el polígono escala sus vértices dentro de la nueva caja. Mínimo 4 unidades.
+ */
 export function resizeTo(e: MapElement, px: number, py: number, grid = 0): MapElement {
   if (e.geometryType === 'rect') return { ...e, width: Math.max(4, snap(px - e.x, grid)), height: Math.max(4, snap(py - e.y, grid)) };
-  if (e.geometryType === 'circle') return { ...e, radius: Math.max(4, round(Math.hypot(px - e.x, py - e.y))) };
+  if (e.geometryType === 'circle') return { ...e, radius: Math.max(4, round(Math.max(Math.abs(px - e.x), Math.abs(py - e.y)))) };
+  if (isPoly(e)) {
+    const b = bounds(e);
+    const w = Math.max(4, snap(px - b.x, grid)), h = Math.max(4, snap(py - b.y, grid));
+    const sx = b.w ? w / b.w : 1, sy = b.h ? h / b.h : 1;
+    return withAbsPoints(e, absPoints(e).map(([x, y]) => [b.x + (x - b.x) * sx, b.y + (y - b.y) * sy]));
+  }
   return e;
+}
+
+// ------------------------------------------------------------------------------------------------
+// Polígonos: vértices editables (deformar una figura)
+// ------------------------------------------------------------------------------------------------
+
+export type Pt = [number, number];
+export const isPoly = (e: MapElement) => (e.geometryType === 'polygon' || e.geometryType === 'polyline') && !!e.geometry?.points?.length;
+
+/** Vértices en coordenadas del lienzo (los guardados son relativos a x, y), sin rotación. */
+export const absPoints = (e: MapElement): Pt[] => (e.geometry?.points ?? []).map(([px, py]) => [e.x + px, e.y + py]);
+
+/** Fija los vértices (absolutos): x, y pasa a ser la esquina de su caja y los puntos quedan relativos a ella. */
+export function withAbsPoints(e: MapElement, pts: Pt[]): MapElement {
+  const minX = Math.min(...pts.map((p) => p[0])), minY = Math.min(...pts.map((p) => p[1]));
+  return { ...e, x: round(minX), y: round(minY), width: null, height: null, radius: null, geometry: { points: pts.map(([x, y]) => [round(x - minX), round(y - minY)]) } };
+}
+
+const rotatePt = ([px, py]: Pt, [cx, cy]: Pt, deg: number): Pt => {
+  const a = (deg * Math.PI) / 180, dx = px - cx, dy = py - cy;
+  return [cx + dx * Math.cos(a) - dy * Math.sin(a), cy + dx * Math.sin(a) + dy * Math.cos(a)];
+};
+
+/** Aplica la rotación a los vértices (queda en 0°): así se edita cada vértice donde se ve. */
+export function bakeRotation(e: MapElement): MapElement {
+  if (!isPoly(e) || !e.rotationDeg) return e;
+  const c = center(e);
+  return { ...withAbsPoints(e, absPoints(e).map((p) => rotatePt(p, c, e.rotationDeg))), rotationDeg: 0 };
+}
+
+/** Rectángulo → polígono de 4 vértices (misma posición y giro) para poder deformarlo. */
+export function toPolygon(e: MapElement): MapElement {
+  if (e.geometryType !== 'rect') return e;
+  const w = num(e.width), h = num(e.height);
+  return { ...e, geometryType: 'polygon', width: null, height: null, geometry: { points: [[0, 0], [w, 0], [w, h], [0, h]] } };
+}
+
+export function moveVertex(e: MapElement, i: number, [px, py]: Pt, grid = 0): MapElement {
+  const pts = absPoints(e);
+  pts[i] = [snap(px, grid), snap(py, grid)];
+  return withAbsPoints(e, pts);
+}
+
+/** Puntos medios de cada lado (para agregar un vértice). El polígono es cerrado; la línea no. */
+export function midpoints(e: MapElement): Pt[] {
+  const pts = absPoints(e), closed = e.geometryType === 'polygon';
+  const n = closed ? pts.length : pts.length - 1;
+  return Array.from({ length: Math.max(0, n) }, (_, i) => { const a = pts[i], b = pts[(i + 1) % pts.length]; return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] as Pt; });
+}
+
+/** Agrega un vértice en el punto medio del lado i (queda en la posición i + 1). */
+export function insertVertex(e: MapElement, side: number): MapElement {
+  const pts = absPoints(e);
+  pts.splice(side + 1, 0, midpoints(e)[side]);
+  return withAbsPoints(e, pts);
+}
+
+/** Quita un vértice (el polígono conserva al menos 3; la línea, 2). */
+export function removeVertex(e: MapElement, i: number): MapElement {
+  const pts = absPoints(e);
+  if (pts.length <= (e.geometryType === 'polygon' ? 3 : 2)) return e;
+  pts.splice(i, 1);
+  return withAbsPoints(e, pts);
+}
+
+/** Área (fórmula del zapatero) en unidades² del lienzo. */
+export function polygonArea(pts: Pt[]): number {
+  let a = 0;
+  for (let i = 0; i < pts.length; i++) { const [x1, y1] = pts[i], [x2, y2] = pts[(i + 1) % pts.length]; a += x1 * y2 - x2 * y1; }
+  return Math.abs(a) / 2;
+}
+
+/** Área del elemento en unidades² (null si no tiene: textos y líneas). */
+export function areaOf(e: MapElement): number | null {
+  if (e.geometryType === 'rect') return e.style?.shape === 'ellipse' ? (Math.PI * num(e.width) * num(e.height)) / 4 : num(e.width) * num(e.height);
+  if (e.geometryType === 'circle') return Math.PI * num(e.radius) ** 2;
+  if (e.geometryType === 'polygon' && isPoly(e)) return polygonArea(absPoints(e));
+  return null;
 }
 
 /** Punto en el sistema sin rotar del elemento (para redimensionar uno rotado). */
@@ -253,6 +342,98 @@ export function elementsPayload(list: MapElement[]) {
   };
 }
 const cleanStyle = (s: MapStyle) => Object.fromEntries(Object.entries(s ?? {}).filter(([, v]) => v !== undefined && v !== null && v !== ''));
+
+// ------------------------------------------------------------------------------------------------
+// Figuras: polígonos que se pueden deformar, elipse y árbol (dibujos libres, sin entidad por defecto)
+// ------------------------------------------------------------------------------------------------
+
+type Gen = (w: number, h: number) => [number, number][];
+const regular = (n: number, rot = -90): Gen => (w, h) =>
+  Array.from({ length: n }, (_, i) => { const a = ((rot + (360 / n) * i) * Math.PI) / 180; return [w / 2 + (w / 2) * Math.cos(a), h / 2 + (h / 2) * Math.sin(a)]; });
+const star = (n: number, inner: number): Gen => (w, h) =>
+  Array.from({ length: n * 2 }, (_, i) => {
+    const a = ((-90 + (180 / n) * i) * Math.PI) / 180, k = i % 2 ? inner : 1;
+    return [w / 2 + (w / 2) * k * Math.cos(a), h / 2 + (h / 2) * k * Math.sin(a)];
+  });
+
+export interface ShapeDef {
+  id: string;
+  label: string;
+  /** Qué representa al crearla (se puede cambiar luego con "Usar como"). */
+  elementType: ElementType;
+  size: [number, number];
+  fill: string;
+  stroke: string;
+  /** Vértices dentro de una caja w × h (polígonos y líneas). */
+  points?: Gen;
+  kind?: ShapeKind | 'line';
+  hint?: string;
+}
+
+export const SHAPES: ShapeDef[] = [
+  { id: 'shape-rect', label: 'Rectángulo', elementType: 'other', size: [100, 70], fill: '#e0e7ff', stroke: '#6366f1', points: (w, h) => [[0, 0], [w, 0], [w, h], [0, h]], hint: 'Arrastra sus esquinas para deformarlo' },
+  { id: 'shape-triangle', label: 'Triángulo', elementType: 'other', size: [90, 80], fill: '#fef3c7', stroke: '#d97706', points: (w, h) => [[w / 2, 0], [w, h], [0, h]] },
+  { id: 'shape-right-triangle', label: 'Triángulo recto', elementType: 'other', size: [90, 80], fill: '#fef3c7', stroke: '#d97706', points: (w, h) => [[0, 0], [w, h], [0, h]] },
+  { id: 'shape-rhombus', label: 'Rombo', elementType: 'other', size: [90, 90], fill: '#fce7f3', stroke: '#db2777', points: (w, h) => [[w / 2, 0], [w, h / 2], [w / 2, h], [0, h / 2]] },
+  { id: 'shape-trapezoid', label: 'Trapecio', elementType: 'other', size: [120, 70], fill: '#e0f2fe', stroke: '#0284c7', points: (w, h) => [[w * 0.2, 0], [w * 0.8, 0], [w, h], [0, h]] },
+  { id: 'shape-pentagon', label: 'Pentágono', elementType: 'other', size: [90, 90], fill: '#ede9fe', stroke: '#7c3aed', points: regular(5) },
+  { id: 'shape-hexagon', label: 'Hexágono', elementType: 'other', size: [100, 90], fill: '#ccfbf1', stroke: '#0d9488', points: regular(6, 0) },
+  { id: 'shape-star', label: 'Estrella', elementType: 'other', size: [90, 90], fill: '#fef9c3', stroke: '#ca8a04', points: star(5, 0.45) },
+  { id: 'shape-l', label: 'Forma en L', elementType: 'other', size: [120, 100], fill: '#f5f3ee', stroke: '#8a7f6a', points: (w, h) => [[0, 0], [w * 0.45, 0], [w * 0.45, h * 0.55], [w, h * 0.55], [w, h], [0, h]] },
+  { id: 'shape-ellipse', label: 'Círculo o elipse', elementType: 'other', size: [80, 80], fill: '#dcfce7', stroke: '#16a34a', kind: 'ellipse', hint: 'Estíralo desde la esquina para volverlo elipse' },
+  { id: 'shape-line', label: 'Línea o sendero', elementType: 'other', size: [160, 0], fill: 'none', stroke: '#78716c', kind: 'line', points: (w) => [[0, 0], [w, 0]], hint: 'Agrega puntos desde el medio de cada tramo' },
+  { id: 'shape-tree', label: 'Árbol', elementType: 'green_area', size: [22, 22], fill: '#5fb760', stroke: '#2e7d32', kind: 'tree', hint: 'Agrándalo o achícalo desde la esquina' },
+];
+
+/** Figura nueva centrada en (cx, cy). */
+export function newShape(def: ShapeDef, cx: number, cy: number, grid = 0, z = 0): MapElement {
+  const [w, h] = def.size;
+  const base: MapElement = {
+    key: localKey(), elementType: def.elementType, geometryType: 'rect', label: null, x: 0, y: 0, width: null, height: null, radius: null,
+    rotationDeg: 0, zIndex: z, style: { fill: def.fill, stroke: def.stroke }, isVisible: true, isClickable: false,
+  };
+  if (def.kind === 'tree') return { ...base, geometryType: 'circle', x: snap(cx, grid), y: snap(cy, grid), radius: w, style: { ...base.style, shape: 'tree' } };
+  if (def.kind === 'ellipse') return { ...base, x: snap(cx - w / 2, grid), y: snap(cy - h / 2, grid), width: w, height: h, style: { ...base.style, shape: 'ellipse' } };
+  const pts = def.points!(w, h).map(([x, y]) => [x + snap(cx - w / 2, grid), y + snap(cy - h / 2, grid)] as Pt);
+  return withAbsPoints({ ...base, geometryType: def.kind === 'line' ? 'polyline' : 'polygon' }, pts);
+}
+
+/** Copa de un árbol visto desde arriba: círculos alrededor del centro (relativos al centro, en radios). */
+export function treeBlobs(r: number): { x: number; y: number; r: number }[] {
+  const out = [{ x: 0, y: 0, r: r * 0.55 }];
+  for (let i = 0; i < 7; i++) {
+    const a = (i * 2 * Math.PI) / 7 + 0.4;
+    out.push({ x: round(Math.cos(a) * r * 0.5), y: round(Math.sin(a) * r * 0.5), r: round(r * (i % 2 ? 0.42 : 0.5)) });
+  }
+  return out;
+}
+
+/** Paleta del editor: los elementos del conjunto (enlazables) y las figuras libres. Lo que se arrastra es su id. */
+export interface PaletteItem {
+  id: string;
+  label: string;
+  group: string;
+  hint?: string;
+  /** Ícono (elementos) o vista previa de la figura. */
+  icon?: string;
+  color: string;
+  fill?: string;
+  preview?: { kind: 'polygon' | 'polyline' | 'ellipse' | 'tree'; points?: string };
+  create: (cx: number, cy: number, grid: number, z: number) => MapElement;
+}
+
+const previewOf = (d: ShapeDef): PaletteItem['preview'] => {
+  if (d.kind === 'ellipse' || d.kind === 'tree') return { kind: d.kind };
+  const [w, h] = d.size, k = 18 / Math.max(w, h || 1);
+  return { kind: d.kind === 'line' ? 'polyline' : 'polygon', points: d.points!(w, h).map(([x, y]) => `${round(3 + x * k)},${round(3 + y * k + (d.kind === 'line' ? 9 : (18 - h * k) / 2))}`).join(' ') };
+};
+
+export const PALETTE: PaletteItem[] = [
+  ...ELEMENT_TYPES.map((d): PaletteItem => ({ id: d.type, label: d.label, group: d.group, hint: d.hint, icon: d.icon, color: d.stroke, create: (cx, cy, g, z) => newElement(d.type, cx, cy, g, z) })),
+  ...SHAPES.map((d): PaletteItem => ({ id: d.id, label: d.label, group: 'Figuras', hint: d.hint, color: d.stroke, fill: d.fill, preview: previewOf(d), create: (cx, cy, g, z) => newShape(d, cx, cy, g, z) })),
+];
+export const paletteItem = (id: string) => PALETTE.find((p) => p.id === id) ?? null;
+export const PALETTE_GROUPS = ['Estructura', 'Inmuebles', 'Servicios', 'Exterior', 'Figuras'].map((g) => ({ group: g, items: PALETTE.filter((d) => d.group === g) }));
 
 // ------------------------------------------------------------------------------------------------
 // Historial (deshacer / rehacer)
