@@ -83,6 +83,8 @@ export class DashboardViewComponent implements OnInit {
   readonly emptyMessage = input('Aún no hay información para mostrarte aquí.');
   /** Texto bajo el saludo según la respuesta (ej. "Tienes 2 viviendas"). */
   readonly introFn = input<((r: DashboardResponse) => string | null) | null>(null, { alias: 'intro' });
+  /** Subtítulo fijo (ej. "Plataforma"); por defecto, el conjunto activo. */
+  readonly subtitleText = input<string | null>(null, { alias: 'subtitle' });
 
   readonly data = signal<DashboardResponse | null>(null);
   readonly loading = signal(true);
@@ -97,7 +99,7 @@ export class DashboardViewComponent implements OnInit {
     const hello = h < 12 ? 'Buenos días' : h < 19 ? 'Buenas tardes' : 'Buenas noches';
     return name ? `${hello}, ${name}` : hello;
   });
-  readonly subtitle = computed(() => this.ctx.active()?.complex?.name ?? null);
+  readonly subtitle = computed(() => this.subtitleText() ?? this.ctx.active()?.complex?.name ?? null);
   readonly intro = computed(() => {
     const d = this.data(), f = this.introFn();
     return d && f ? f(d) : null;

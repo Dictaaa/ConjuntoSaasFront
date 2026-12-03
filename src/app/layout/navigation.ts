@@ -86,6 +86,7 @@ export const PLATFORM_NAV: NavSection[] = [
   {
     items: [
       { label: 'Resumen', icon: 'space_dashboard', link: '/platform', exact: true },
+      { label: 'Empresas', icon: 'business', link: '/platform/empresas' },
       { label: 'Conjuntos', icon: 'apartment', link: '/platform/conjuntos' },
       { label: 'Suscripciones', icon: 'workspace_premium', link: '/platform/suscripciones' },
       { label: 'Usuarios', icon: 'manage_accounts', link: '/platform/usuarios' },

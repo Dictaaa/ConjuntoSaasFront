@@ -1,6 +1,6 @@
 @for (a of actions(); track a.key) {
   @if (a.link) {
-    <a class="btn" [class.btn-primary]="a.tone === 'primary'" [class.btn-outline]="a.tone !== 'primary'" [class.btn-sm]="inline()" [routerLink]="a.link(row())">
+    <a class="btn" [class.btn-primary]="a.tone === 'primary'" [class.btn-outline]="a.tone !== 'primary'" [class.btn-sm]="inline()" [routerLink]="a.link(row())" [queryParams]="a.linkParams?.(row()) ?? null">
       @if (a.icon) { <span class="material-symbols-outlined" aria-hidden="true">{{ a.icon }}</span> }
       {{ a.label }}
     </a>

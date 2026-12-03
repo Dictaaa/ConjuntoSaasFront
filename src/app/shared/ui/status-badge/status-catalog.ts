@@ -219,6 +219,18 @@ const DOMAIN_STATUS: Record<string, StatusDef> = {
   'member.suspended': { label: 'Suspendido', tone: 'warning' },
   'member.revoked': { label: 'Sin acceso', tone: 'neutral' },
   'member.expired': { label: 'Vencido', tone: 'neutral' },
+  // Suscripciones de la plataforma (femenino)
+  'sub.trialing': { label: 'En prueba', tone: 'info' },
+  'sub.active': { label: 'Activa', tone: 'success' },
+  'sub.past_due': { label: 'En mora', tone: 'warning' },
+  'sub.suspended': { label: 'Suspendida', tone: 'danger' },
+  'sub.canceled': { label: 'Cancelada', tone: 'neutral' },
+  'sub.expired': { label: 'Vencida', tone: 'neutral' },
+  // Cuentas de usuario de la plataforma
+  'user.pending': { label: 'Sin activar', tone: 'warning' },
+  'user.active': { label: 'Activo', tone: 'success' },
+  'user.blocked': { label: 'Bloqueado', tone: 'danger' },
+  'user.disabled': { label: 'Deshabilitado', tone: 'neutral' },
   // Empleados
   'employee.active': { label: 'Activo', tone: 'success' },
   'employee.on_vacation': { label: 'En vacaciones', tone: 'info' },

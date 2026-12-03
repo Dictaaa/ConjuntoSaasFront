@@ -185,6 +185,8 @@ export interface ResourceAction<T = any> {
   request?: (row: T, body: Record<string, unknown>, ctx?: ActionContext) => ActionRequest;
   /** Acción que solo navega (ej. "Ver acta"): se dibuja como enlace y no escribe. */
   link?: (row: T) => string | unknown[];
+  /** Query params del enlace (ej. { companyId } para prellenar el formulario de creación al que lleva). */
+  linkParams?: (row: T) => Record<string, string>;
   successMessage?: (result: any, row: T) => string;
   /** Si se define, muestra el resultado en un modal en lugar de solo un aviso. */
   result?: (result: any, row: T) => ActionResult;
