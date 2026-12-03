@@ -1,5 +1,6 @@
 import { ASSEMBLY_STATUSES, OCCUPANCY_STATUSES } from '../../shared/catalogs/labels';
 import { formatDate, formatMoney, formatNumber } from '../../shared/format/format';
+import { PlanUsage, planUsageRows } from '../../shared/models/plan-usage';
 import { DashShortcut, DashboardWidget } from './dashboard.models';
 
 const money = (v: unknown) => formatMoney(v);
@@ -120,6 +121,15 @@ export const ADMIN_WIDGETS: DashboardWidget[] = [
     })),
     empty: 'Sin actividad registrada.',
   },
+  {
+    // Consumo del plan contratado por la empresa (suma de todos sus conjuntos)
+    key: 'plan', title: 'Mi plan', icon: 'workspace_premium',
+    stats: (b: PlanUsage) => planUsageRows(b).filter((r) => r.key !== 'complexes' || r.limit !== '1').map((r) => ({
+      label: r.label, value: r.limit === 'Ilimitado' ? r.used : `${r.used} / ${r.limit}`, tone: r.tone,
+      hint: r.tone === 'danger' ? 'Llegaste al límite del plan' : r.tone === 'warning' ? 'Cerca del límite del plan' : r.limit === 'Ilimitado' ? 'Sin límite' : `${r.percent} % usado`,
+    })),
+    items: (b: PlanUsage) => [{ title: b.plan ? `Plan ${b.plan.name}` : 'Sin plan vigente', meta: 'Los límites cuentan para toda la empresa administradora' }],
+  }
 ];
 
 export const ADMIN_SHORTCUTS: DashShortcut[] = [

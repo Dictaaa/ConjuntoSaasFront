@@ -1,4 +1,5 @@
 import { ACTIVE_FILTER, FieldDef, RelationSource, ResourceAction, ResourceConfig, ResourceTab, optionsOf } from '../../shared/crud/resource.models';
+import { planUsageRows } from '../../shared/models/plan-usage';
 import { DOCUMENT_TYPES, activeStatus } from '../../shared/catalogs/labels';
 import { formatMoney } from '../../shared/format/format';
 import { PlanFeaturesPanelComponent } from './components/plan-features-panel/plan-features-panel.component';
@@ -9,6 +10,9 @@ import { PlatformAdminsPanelComponent } from './components/platform-admins-panel
  * suscripciones y usuarios de todo el SaaS. Solo superadministradores (platformGuard); el backend usa platformOnly.
  * Los permisos 'platform.*' de estas configuraciones siempre se cumplen para un superadministrador.
  */
+/** Estado del consumo de cada recurso del plan. */
+const USAGE_STATES: Record<string, string> = { success: 'Holgado', warning: 'Cerca del límite', danger: 'Al límite', neutral: 'Sin límite' };
+
 export const PLATFORM_BASE = '/platform';
 export const COMPANIES_BASE = `${PLATFORM_BASE}/empresas`;
 export const COMPLEXES_BASE = `${PLATFORM_BASE}/conjuntos`;
@@ -199,6 +203,17 @@ export const COMPANIES_RESOURCE: ResourceConfig = {
     },
   ],
   detailTables: [
+    {
+      title: 'Consumo del plan',
+      rows: (c) => planUsageRows(c.usage),
+      emptyMessage: 'Sin datos de consumo.',
+      columns: [
+        { key: 'label', header: 'Recurso' },
+        { key: 'used', header: 'Usado' },
+        { key: 'limit', header: 'Límite del plan' },
+        { key: 'tone', header: 'Estado', labels: USAGE_STATES },
+      ],
+    },
     {
       title: 'Conjuntos',
       rows: (c) => c.complexes,
