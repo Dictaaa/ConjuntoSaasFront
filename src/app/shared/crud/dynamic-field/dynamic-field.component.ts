@@ -2,6 +2,7 @@ import { Component, computed, input } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { FormErrorComponent } from '../../forms/form-error/form-error.component';
 import { shouldShowError } from '../../forms/form-errors';
+import { FileUploadComponent } from '../file-upload/file-upload.component';
 import { RelationSelectComponent } from '../relation-select/relation-select.component';
 import { FieldDef } from '../resource.models';
 
@@ -14,7 +15,7 @@ let seq = 0;
 @Component({
   selector: 'app-dynamic-field',
   standalone: true,
-  imports: [ReactiveFormsModule, FormErrorComponent, RelationSelectComponent],
+  imports: [ReactiveFormsModule, FormErrorComponent, RelationSelectComponent, FileUploadComponent],
   templateUrl: './dynamic-field.component.html',
   styleUrl: './dynamic-field.component.scss',
   host: { '[class.full]': 'field().full || field().type === "textarea"', '[class.invalid]': 'invalid' },

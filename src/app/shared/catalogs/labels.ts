@@ -843,3 +843,39 @@ export const EXPENSE_PAYMENT_METHODS: Record<string, string> = {
   credit_card: 'Tarjeta crédito',
   other: 'Otro',
 };
+
+/** Tipos de documento (documents.doc_type). */
+export const DOCUMENT_TYPES_LABELS: Record<string, string> = {
+  regulation: 'Reglamento',
+  coexistence_manual: 'Manual de convivencia',
+  assembly_minutes: 'Acta de asamblea',
+  council_minutes: 'Acta del consejo',
+  contract: 'Contrato',
+  insurance_policy: 'Póliza de seguro',
+  certificate: 'Certificado',
+  legal: 'Legal',
+  financial: 'Financiero',
+  invoice: 'Factura',
+  receipt: 'Recibo',
+  plan_drawing: 'Plano',
+  employee_document: 'Documento de empleado',
+  owner_document: 'Documento de propietario',
+  provider_document: 'Documento de proveedor',
+  other: 'Otro',
+};
+
+/** Quién ve un documento. */
+export const DOCUMENT_VISIBILITY: Record<string, string> = {
+  all_residents: 'Todos los residentes',
+  owners_only: 'Solo propietarios',
+  council: 'Consejo de administración',
+  admin_only: 'Solo la administración',
+  restricted: 'Restringido (roles escogidos)',
+};
+
+export const DOCUMENT_STATUSES: Record<string, string> = {
+  active: 'Vigente',
+  expired: 'Vencido',
+  archived: 'Archivado',
+  superseded: 'Reemplazado',
+};

@@ -58,6 +58,7 @@ export const ADMIN_NAV: NavSection[] = [
       { label: 'Mantenimiento', icon: 'build', link: '/admin/mantenimiento', permission: 'maintenance.view', exact: true },
       { label: 'Órdenes de trabajo', icon: 'assignment', link: '/admin/mantenimiento/ordenes', permission: 'work_orders.view' },
       { label: 'Asambleas', icon: 'gavel', link: '/admin/asambleas', permission: 'assemblies.view', feature: 'assemblies' },
+      { label: 'Documentos', icon: 'folder', link: '/admin/documentos', permission: 'documents.view' },
     ],
   },
   {

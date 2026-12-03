@@ -28,6 +28,7 @@ const ENTITY_LINKS: Record<InboxArea, Record<string, (id: string) => string>> = 
     pqrs_requests: (id) => `/admin/pqrs/${id}`,
     invoices: (id) => `/admin/finanzas/facturas/${id}`,
     expenses: (id) => `/admin/finanzas/gastos/${id}`,
+    documents: (id) => `/admin/documentos/${id}`,
     reservations: (id) => `/admin/zonas-comunes/reservas/${id}`,
     visits: (id) => `/admin/porteria/visitas/${id}`,
     work_orders: (id) => `/admin/mantenimiento/ordenes/${id}`,
@@ -45,6 +46,7 @@ const ENTITY_LINKS: Record<InboxArea, Record<string, (id: string) => string>> = 
     visits: () => '/portal/visitantes',
     assemblies: (id) => `/portal/asambleas/${id}`,
     votings: (id) => `/portal/asambleas/votaciones/${id}`,
+    documents: (id) => `/portal/documentos/${id}`,
   },
 };
 

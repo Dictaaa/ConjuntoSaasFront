@@ -20,6 +20,9 @@
           @for (o of field().options ?? []; track o.value) { <option [ngValue]="o.value">{{ o.label }}</option> }
         </select>
       }
+      @case ('file') {
+        <app-file-upload [formControl]="control()" [inputId]="id" [accept]="field().accept ?? ''" [maxSizeMb]="field().maxSizeMb ?? 20" />
+      }
       @case ('relation') {
         <app-relation-select [formControl]="control()" [source]="field().relation!" [inputId]="id" [exclude]="exclude()"
                              [placeholder]="field().placeholder ?? 'Buscar…'" />

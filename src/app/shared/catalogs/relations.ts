@@ -153,3 +153,10 @@ export const BANK_ACCOUNTS_SOURCE: RelationSource = {
   params: { isActive: true },
   mode: 'select',
 };
+
+export const DOCUMENT_CATEGORIES_SOURCE: RelationSource = {
+  endpoint: '/document-categories',
+  label: (c) => c.name,
+  params: { isActive: true },
+  mode: 'select',
+};

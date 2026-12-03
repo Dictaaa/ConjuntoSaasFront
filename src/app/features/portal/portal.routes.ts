@@ -4,6 +4,8 @@ import { resourceRoutes } from '../../shared/crud/resource-routes';
 import { residentVariant } from '../../shared/crud/resource-variants';
 import { accessResources } from '../access/access.resources';
 import { RESERVATIONS_RESOURCE } from '../common-areas/common-areas.resources';
+import { PORTAL_DOCUMENTS_BASE } from '../documents/documents.constants';
+import { documentRoutes } from '../documents/documents.routes';
 import { assemblyRoutes } from '../assemblies/assemblies.routes';
 import { communicationsResources } from '../communications/communications.resources';
 import { pqrsResources } from '../pqrs/pqrs.resources';
@@ -32,5 +34,5 @@ export const PORTAL_ROUTES: Routes = [
   // Asambleas: convocatorias, quórum, poderes, voto en línea y actas del propietario (misma configuración de la administración).
   { path: 'asambleas', data: { permission: 'assemblies.view', feature: 'assemblies' }, children: assemblyRoutes('/portal/asambleas') },
   { path: 'notificaciones', title: 'Notificaciones', data: { area: 'portal' }, loadComponent: () => import('../communications/pages/notifications-inbox/notifications-inbox.page').then((m) => m.NotificationsInboxPage) },
-  { path: 'documentos', title: 'Documentos', data: { permission: 'documents.view' }, loadComponent: () => import('./pages/my-documents/my-documents.component').then((m) => m.MyDocumentsComponent) },
+  { path: 'documentos', data: { permission: 'documents.view' }, children: documentRoutes(PORTAL_DOCUMENTS_BASE) },
 ];

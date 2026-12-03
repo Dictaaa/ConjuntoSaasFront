@@ -200,6 +200,12 @@ const DOMAIN_STATUS: Record<string, StatusDef> = {
   'wo.completed': { label: 'Completada', tone: 'success' },
   'wo.verified': { label: 'Verificada', tone: 'success' },
   'wo.cancelled': { label: 'Cancelada', tone: 'neutral' },
+  // Documentos
+  'doc.active': { label: 'Vigente', tone: 'success' },
+  'doc.expiring': { label: 'Por vencer', tone: 'warning' },
+  'doc.expired': { label: 'Vencido', tone: 'danger' },
+  'doc.archived': { label: 'Archivado', tone: 'neutral' },
+  'doc.superseded': { label: 'Reemplazado', tone: 'neutral' },
   // Gastos (cuentas por pagar)
   'expense.draft': { label: 'Borrador', tone: 'neutral' },
   'expense.approved': { label: 'Por pagar', tone: 'warning' },

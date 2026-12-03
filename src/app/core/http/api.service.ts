@@ -53,6 +53,11 @@ export class ApiService {
   upload<T>(path: string, form: FormData): Observable<T> {
     return this.http.post<unknown>(this.base + path, form).pipe(map((b) => unwrap<T>(b)));
   }
+  /** Sube un archivo como cuerpo binario (POST /files): tipo en Content-Type y nombre en X-File-Name. */
+  uploadFile<T>(path: string, file: File): Observable<T> {
+    const headers = { 'Content-Type': file.type || 'application/octet-stream', 'X-File-Name': encodeURIComponent(file.name) };
+    return this.http.post<unknown>(this.base + path, file, { headers }).pipe(map((b) => unwrap<T>(b)));
+  }
   /** GET binario (PDF, Excel, CSV) con los headers, para leer el nombre del archivo. */
   blob(path: string, params?: Params): Observable<HttpResponse<Blob>> {
     return this.http.get(this.base + path, { params: this.toParams(params), responseType: 'blob', observe: 'response' });

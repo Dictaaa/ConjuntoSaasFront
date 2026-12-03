@@ -42,7 +42,9 @@ export type FieldType =
   | 'select' | 'relation'
   | 'boolean'
   /** Lista repetible de sub-campos (ej. ítems de una factura). Valor: arreglo de objetos. */
-  | 'array';
+  | 'array'
+  /** Archivo: se sube al elegirlo (POST /files) y el campo guarda su id. */
+  | 'file';
 
 /** Valores actuales del formulario, para reglas que dependen de otros campos. */
 export type FormValues = Record<string, any>;
@@ -78,6 +80,12 @@ export interface FieldDef {
   messages?: Record<string, string>;
   /** Solo se muestra (y envía) si el usuario tiene este permiso (ej. autoConfirm → payments.confirm). */
   permission?: string;
+
+  // type 'file'
+  /** Tipos aceptados por el selector (atributo accept), ej. '.pdf,image/*'. */
+  accept?: string;
+  /** Tamaño máximo en MB (se valida antes de subir; el backend también lo limita). */
+  maxSizeMb?: number;
 
   // type 'array'
   itemFields?: FieldDef[];
