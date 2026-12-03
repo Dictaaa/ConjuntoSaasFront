@@ -1,0 +1,1 @@
+import{b as o}from"./chunk-4ZJJWKG3.js";import{da as i}from"./chunk-NEB2V4SO.js";var a=(()=>{class r{transform(e,t=0){return o(e,t)}static{this.\u0275fac=function(t){return new(t||r)}}static{this.\u0275pipe=i({name:"cop",type:r,pure:!0,standalone:!0})}}return r})();export{a};

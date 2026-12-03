@@ -1,0 +1,1 @@
+var n=s=>{let t=String(s.value??"");return t?t.length>=10&&t.length<=128&&/[a-z]/.test(t)&&/[A-Z]/.test(t)&&/\d/.test(t)?null:{strongPassword:!0}:null},o="M\xEDnimo 10 caracteres, con may\xFAsculas, min\xFAsculas y n\xFAmeros",r=s=>s.get("newPassword")?.value===s.get("confirm")?.value?null:{mismatch:!0};export{n as a,o as b,r as c};

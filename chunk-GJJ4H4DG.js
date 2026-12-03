@@ -1,0 +1,1 @@
+var s=(e,t)=>e.permissions?.[t]??`${e.permission}.${t}`,n=(e,t,o=!0)=>e===void 0?o:typeof e=="function"?t?e(t):!0:e,i=e=>Object.entries(e).map(([t,o])=>({value:t,label:o})),p={key:"isActive",label:"Estado",type:"boolean",options:[{value:!0,label:"Activos"},{value:!1,label:"Inactivos"}]};export{s as a,n as b,i as c,p as d};
