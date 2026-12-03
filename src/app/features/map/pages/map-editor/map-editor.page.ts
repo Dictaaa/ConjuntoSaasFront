@@ -8,9 +8,8 @@ import { isApiError } from '../../../../shared/models/api-error';
 import { LoadingComponent } from '../../../../shared/ui/loading/loading.component';
 import { PageHeaderComponent } from '../../../../shared/ui/page-header/page-header.component';
 import { MapShapeComponent } from '../../components/map-shape/map-shape.component';
-import {
-  Camera, fitCamera, formatArea, formatLength, panBy, rulerLabel, rulerStep, svgPoint, ticks, viewBox, wheelFactor, zoomAt,
-} from '../../map-dom';
+import { formatArea, formatLength, rulerLabel, rulerStep, svgPoint, ticks } from '../../map-dom';
+import { MapViewport } from '../../map-viewport';
 import {
   CatalogItem, ELEMENT_TYPES, ElementType, History, LINK_KEYS, LINK_SOURCES, LinkKey, MapCatalog, MapElement, MapLayer, PALETTE_GROUPS, Pt,
   absPoints, areaOf, bakeRotation, bounds, catalogLabel, center, duplicate, elementsPayload, fromApi, insertVertex, isPoly, midpoints, moveTo,
@@ -29,8 +28,6 @@ interface Drag {
   /** Ya cambió algo al empezar (se agregó un vértice o se aplicó el giro): va al historial aunque no se mueva. */
   changed?: boolean;
 }
-
-interface Pan { x: number; y: number; from: Camera }
 
 /** Ancho de las reglas en píxeles de pantalla. */
 const RULER = 22;
@@ -61,12 +58,10 @@ export class MapEditorPage implements HasPendingChanges, OnDestroy {
   readonly error = signal<string | null>(null);
   readonly bgUrl = signal<string | null>(null);
   readonly selectedKey = signal<string | null>(null);
-  readonly camera = signal<Camera>({ x: 0, y: 0, zoom: 1 });
-  /** Tamaño del visor en píxeles (lo mide un ResizeObserver). */
-  readonly screen = signal({ w: 800, h: 600 });
+  /** Cámara del lienzo: rueda = zoom, clic derecho o central sostenido = mover la vista. */
+  readonly vp = new MapViewport(() => (this.layer() ? this.canvas() : null));
   /** Posición del cursor sobre el lienzo (para la lectura de coordenadas). */
   readonly cursor = signal<Pt | null>(null);
-  readonly panning = signal(false);
   readonly grid = signal(10);
   readonly snapOn = signal(true);
   readonly saving = signal(false);
@@ -75,9 +70,6 @@ export class MapEditorPage implements HasPendingChanges, OnDestroy {
   /** Fuerza a recalcular canUndo/canRedo (el historial no es una señal). */
   private readonly tick = signal(0);
   private drag: Drag | null = null;
-  private pan: Pan | null = null;
-  private resizeObs: ResizeObserver | null = null;
-  private fitted = false;
 
   // Agregar en bloque
   readonly bulkBuildingId = signal<string>('');
@@ -95,14 +87,12 @@ export class MapEditorPage implements HasPendingChanges, OnDestroy {
   readonly canRedo = computed(() => (this.tick(), this.history.canRedo));
   readonly canvas = computed(() => ({ w: this.layer()?.canvasWidth ?? 1000, h: this.layer()?.canvasHeight ?? 1000 }));
   readonly step = computed(() => (this.snapOn() ? this.grid() : 0));
-  readonly zoom = computed(() => this.camera().zoom);
-  readonly viewBox = computed(() => viewBox(this.camera(), this.screen()));
+  readonly zoom = this.vp.zoom;
+  readonly view = this.vp.view;
   /** Una unidad de pantalla en unidades del lienzo (para que manijas, reglas y líneas no cambien de tamaño con el zoom). */
-  readonly px = computed(() => 1 / this.camera().zoom);
+  readonly px = computed(() => 1 / this.vp.zoom());
   readonly mpu = computed(() => this.layer()?.metersPerUnit ?? null);
   readonly unit = computed(() => (this.mpu() ? 'm' : 'u'));
-  /** Rectángulo visible del lienzo. */
-  readonly view = computed(() => { const c = this.camera(), s = this.screen(); return { x: c.x, y: c.y, w: s.w / c.zoom, h: s.h / c.zoom }; });
   /** Reglas y cuadrícula: líneas mayores cada `major` (redondo en metros) y menores cada paso de ajuste (si caben). */
   readonly rulers = computed(() => {
     const v = this.view(), px = this.px(), major = rulerStep(this.zoom(), this.mpu()), mpu = this.mpu();
@@ -189,22 +179,17 @@ export class MapEditorPage implements HasPendingChanges, OnDestroy {
       const id = this.id();
       untracked(() => this.load(id));
     });
-    // El visor aparece cuando carga el plano: se mide y, la primera vez, se encuadra el lienzo completo.
+    // El visor aparece cuando carga el plano: se mide y se encuadra el lienzo completo.
     effect(() => {
       const el = this.stage()?.nativeElement;
-      if (!el || this.resizeObs || typeof ResizeObserver === 'undefined') return;
-      this.resizeObs = new ResizeObserver(() => {
-        this.screen.set({ w: Math.max(100, el.clientWidth), h: Math.max(100, el.clientHeight) });
-        if (!this.fitted && this.layer()) { this.fitted = true; this.fit(); }
-      });
-      this.resizeObs.observe(el);
+      if (el) this.vp.attach(el);
     });
   }
 
   ngOnDestroy(): void {
     const u = this.bgUrl();
     if (u) URL.revokeObjectURL(u);
-    this.resizeObs?.disconnect();
+    this.vp.detach();
   }
 
   hasPendingChanges(): boolean {
@@ -226,7 +211,7 @@ export class MapEditorPage implements HasPendingChanges, OnDestroy {
         if (l.backgroundFileId) {
           this.api.blob(`/map/layers/${id}/background`).subscribe({ next: (res) => this.bgUrl.set(URL.createObjectURL(res.body ?? new Blob())) });
         }
-        if (this.resizeObs) queueMicrotask(() => this.fit());
+        this.vp.requestFit();
       },
       error: () => this.error.set('No se pudo cargar el plano.'),
     });
@@ -335,10 +320,7 @@ export class MapEditorPage implements HasPendingChanges, OnDestroy {
   pointerMove(ev: PointerEvent): void {
     const svg = this.svg()?.nativeElement;
     if (!svg) return;
-    if (this.pan) {
-      this.camera.set(panBy(this.pan.from, ev.clientX - this.pan.x, ev.clientY - this.pan.y));
-      return;
-    }
+    if (this.vp.panMove(ev)) return;
     const p = svgPoint(svg, ev);
     this.cursor.set(p);
     const d = this.drag;
@@ -355,7 +337,7 @@ export class MapEditorPage implements HasPendingChanges, OnDestroy {
   }
 
   pointerUp(): void {
-    if (this.pan) { this.pan = null; this.panning.set(false); return; }
+    if (this.vp.panEnd()) return;
     const d = this.drag;
     this.drag = null;
     if (d?.moved || d?.changed) {
@@ -366,13 +348,8 @@ export class MapEditorPage implements HasPendingChanges, OnDestroy {
 
   canvasDown(ev: PointerEvent): void {
     // Clic derecho o central sostenido: mover la vista (también sobre un elemento)
-    if (ev.button === 1 || ev.button === 2) {
-      ev.preventDefault();
-      this.pan = { x: ev.clientX, y: ev.clientY, from: this.camera() };
-      this.panning.set(true);
-      this.svg()?.nativeElement.setPointerCapture?.(ev.pointerId);
-      return;
-    }
+    const svg = this.svg()?.nativeElement;
+    if (svg && this.vp.panStart(ev, svg)) return;
     if (ev.target === ev.currentTarget || (ev.target as Element).classList?.contains('bg')) this.selectedKey.set(null);
     this.focusCanvas();
   }
@@ -380,9 +357,7 @@ export class MapEditorPage implements HasPendingChanges, OnDestroy {
   /** Rueda: zoom hacia el punto del cursor. */
   wheel(ev: WheelEvent): void {
     const svg = this.svg()?.nativeElement;
-    if (!svg) return;
-    ev.preventDefault();
-    this.camera.update((c) => zoomAt(c, wheelFactor(ev.deltaY, ev.deltaMode), svgPoint(svg, ev)));
+    if (svg) this.vp.wheel(ev, svg);
   }
 
   private focusCanvas(): void {
@@ -517,15 +492,8 @@ export class MapEditorPage implements HasPendingChanges, OnDestroy {
     if (next) { this.elements.set(next); this.tick.update((t) => t + 1); }
   }
 
-  /** Encuadra todo el lienzo. */
-  fit(): void {
-    this.camera.set(fitCamera(this.canvas(), this.screen()));
-  }
-  /** Botones de zoom: hacia el centro de lo que se ve. */
-  zoomBy(dir: 1 | -1): void {
-    const v = this.view();
-    this.camera.update((c) => zoomAt(c, dir > 0 ? 1.25 : 0.8, [v.x + v.w / 2, v.y + v.h / 2]));
-  }
+  fit(): void { this.vp.fit(); }
+  zoomBy(dir: 1 | -1): void { this.vp.zoomBy(dir); }
 
   keydown(ev: KeyboardEvent): void {
     const ctrl = ev.ctrlKey || ev.metaKey;

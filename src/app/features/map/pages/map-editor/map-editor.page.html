@@ -65,8 +65,8 @@
         </div>
       </div>
 
-      <div class="stage camera card" #stage [class.panning]="panning()" (dragover)="dragOver($event)" (drop)="drop($event)">
-        <svg #svg tabindex="0" width="100%" height="100%" [attr.viewBox]="viewBox()"
+      <div class="stage camera card" #stage [class.panning]="vp.panning()" (dragover)="dragOver($event)" (drop)="drop($event)">
+        <svg #svg tabindex="0" width="100%" height="100%" [attr.viewBox]="vp.viewBox()"
           role="application" aria-label="Lienzo del plano. Rueda para acercar, clic derecho sostenido para moverte, flechas para mover el elemento, Supr para borrar."
           (pointerdown)="canvasDown($event)" (pointermove)="pointerMove($event)" (pointerup)="pointerUp()" (pointercancel)="pointerUp()"
           (pointerleave)="cursor.set(null)" (wheel)="wheel($event)" (contextmenu)="$event.preventDefault()" (keydown)="keydown($event)">

@@ -23,3 +23,9 @@ h2 { margin: 0; font-family: var(--font-sans); font-size: var(--text-base); lett
 .legend li { display: flex; align-items: center; gap: var(--space-2); }
 .swatch { width: 1rem; height: 1rem; border: 1px solid var(--c-line); border-radius: 3px; }
 .card-header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-2); }
+
+/* Visor con cámara (MapViewport): el <svg> llena el recuadro; rueda = zoom, arrastrar = mover la vista. */
+.stage.camera { height: 72vh; max-height: none; padding: 0; overflow: hidden; }
+.stage.camera svg { width: 100%; height: 100%; background: #efece4; box-shadow: none; cursor: grab; user-select: none; }
+.stage.camera.panning svg { cursor: grabbing; }
+.stage.camera image { pointer-events: none; }

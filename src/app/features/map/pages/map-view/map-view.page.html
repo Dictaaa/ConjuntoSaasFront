@@ -36,7 +36,7 @@
       <button type="button" class="btn btn-ghost btn-icon" aria-label="Alejar" (click)="zoomBy(-1)"><span class="material-symbols-outlined">zoom_out</span></button>
       <span class="pct">{{ (zoom() * 100).toFixed(0) }} %</span>
       <button type="button" class="btn btn-ghost btn-icon" aria-label="Acercar" (click)="zoomBy(1)"><span class="material-symbols-outlined">zoom_in</span></button>
-      <button type="button" class="btn btn-ghost btn-icon" aria-label="Ajustar al ancho" (click)="fit()"><span class="material-symbols-outlined">fit_screen</span></button>
+      <button type="button" class="btn btn-ghost btn-icon" aria-label="Ver todo el plano" title="Ver todo el plano" (click)="fit()"><span class="material-symbols-outlined">fit_screen</span></button>
     </div>
   </div>
 
@@ -46,10 +46,11 @@
     <app-loading />
   } @else {
     <div class="layout">
-      <div class="stage card" #stage>
-        <svg [attr.viewBox]="'0 0 ' + layer()!.canvasWidth + ' ' + layer()!.canvasHeight"
-          [attr.width]="layer()!.canvasWidth * zoom()" [attr.height]="layer()!.canvasHeight * zoom()"
-          role="img" [attr.aria-label]="'Plano ' + layer()!.name" (click)="selectedKey.set(null)">
+      <div class="stage camera card" #stage [class.panning]="vp.panning()">
+        <svg #svg width="100%" height="100%" [attr.viewBox]="vp.viewBox()"
+          role="img" [attr.aria-label]="'Plano ' + layer()!.name + '. Rueda para acercar, arrastra para moverte.'"
+          (pointerdown)="pointerDown($event)" (pointermove)="vp.panMove($event)" (pointerup)="vp.panEnd()" (pointercancel)="vp.panEnd()"
+          (wheel)="wheel($event)" (contextmenu)="$event.preventDefault()" (click)="backgroundClick()">
           <rect x="0" y="0" [attr.width]="layer()!.canvasWidth" [attr.height]="layer()!.canvasHeight" fill="#fbfaf7" />
           @if (bgUrl()) {
             <image [attr.href]="bgUrl()" x="0" y="0" [attr.width]="layer()!.canvasWidth" [attr.height]="layer()!.canvasHeight" preserveAspectRatio="xMidYMid meet" opacity=".6" />

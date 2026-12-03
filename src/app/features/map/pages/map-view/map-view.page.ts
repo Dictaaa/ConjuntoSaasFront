@@ -7,7 +7,7 @@ import { EmptyStateComponent } from '../../../../shared/ui/empty-state/empty-sta
 import { LoadingComponent } from '../../../../shared/ui/loading/loading.component';
 import { PageHeaderComponent } from '../../../../shared/ui/page-header/page-header.component';
 import { MapShapeComponent } from '../../components/map-shape/map-shape.component';
-import { fitZoom, nextZoom } from '../../map-dom';
+import { MapViewport } from '../../map-viewport';
 import { LAYER_TYPES, MapElement, MapLayer, VIEW_MODES, ViewMode, displayLabel, entityFacts, entityLink, fromApi, legend, sortByZ, typeDef, viewFill } from '../../map.models';
 
 /**
@@ -36,11 +36,14 @@ export class MapViewPage implements OnDestroy {
   readonly error = signal<string | null>(null);
   readonly bgUrl = signal<string | null>(null);
   readonly selectedKey = signal<string | null>(null);
-  readonly zoom = signal(1);
   readonly search = signal('');
   readonly mode = signal<ViewMode>('occupancy');
 
   private readonly stage = viewChild<ElementRef<HTMLElement>>('stage');
+  private readonly svg = viewChild<ElementRef<SVGSVGElement>>('svg');
+  /** Rueda = zoom hacia el cursor; arrastrar (con cualquier botón) = mover el plano. Un clic sin arrastre selecciona. */
+  readonly vp = new MapViewport(() => { const l = this.layer(); return l ? { w: l.canvasWidth, h: l.canvasHeight } : null; }, [0, 1, 2]);
+  readonly zoom = this.vp.zoom;
 
   readonly base = computed(() => (this.area() === 'portal' ? '/portal/mapa' : '/admin/propiedades/mapa'));
   readonly staff = computed(() => this.area() === 'admin');
@@ -76,10 +79,15 @@ export class MapViewPage implements OnDestroy {
       const id = this.id();
       untracked(() => (id ? this.load(id) : null));
     });
+    effect(() => {
+      const el = this.stage()?.nativeElement;
+      if (el) this.vp.attach(el);
+    });
   }
 
   ngOnDestroy(): void {
     this.revokeBg();
+    this.vp.detach();
   }
 
   private loadLayers(): void {
@@ -102,7 +110,7 @@ export class MapViewPage implements OnDestroy {
         const layer: MapLayer = { ...l, canvasWidth: Number(l.canvasWidth), canvasHeight: Number(l.canvasHeight), elements: (l.elements ?? []).map(fromApi) };
         this.layer.set(layer);
         this.loadBackground(layer);
-        queueMicrotask(() => this.fit());
+        this.vp.requestFit();
       },
       error: () => this.error.set('No se pudo cargar el plano.'),
     });
@@ -120,14 +128,26 @@ export class MapViewPage implements OnDestroy {
     this.bgUrl.set(null);
   }
 
-  fit(): void {
-    const l = this.layer(), el = this.stage()?.nativeElement;
-    if (l && el) this.zoom.set(fitZoom(el.clientWidth - 16, l.canvasWidth));
+  fit(): void { this.vp.fit(); }
+  zoomBy(dir: 1 | -1): void { this.vp.zoomBy(dir); }
+
+  pointerDown(ev: PointerEvent): void {
+    const svg = this.svg()?.nativeElement;
+    if (svg) this.vp.panStart(ev, svg);
   }
-  zoomBy(dir: 1 | -1): void { this.zoom.update((z) => nextZoom(z, dir)); }
+  wheel(ev: WheelEvent): void {
+    const svg = this.svg()?.nativeElement;
+    if (svg) this.vp.wheel(ev, svg);
+  }
+
+  /** Clic en el fondo: suelta la selección (salvo que haya sido el final de un arrastre). */
+  backgroundClick(): void {
+    if (!this.vp.dragged) this.selectedKey.set(null);
+  }
 
   select(e: MapElement, ev?: Event): void {
     ev?.stopPropagation();
+    if (this.vp.dragged && ev?.type === 'click') return;
     if (e.isClickable) this.selectedKey.set(e.key);
   }
 
