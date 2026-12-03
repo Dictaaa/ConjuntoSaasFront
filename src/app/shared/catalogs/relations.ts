@@ -137,3 +137,19 @@ export const ROLES_SOURCE: RelationSource = {
   params: { isActive: true },
   mode: 'select',
 };
+
+export const EXPENSE_CATEGORIES_SOURCE: RelationSource = {
+  endpoint: '/expense-categories',
+  label: (c) => c.name,
+  description: (c) => c.code,
+  params: { isActive: true },
+  mode: 'select',
+};
+
+/** Cuentas bancarias y cajas activas del conjunto. */
+export const BANK_ACCOUNTS_SOURCE: RelationSource = {
+  endpoint: '/bank-accounts',
+  label: (b) => [b.bankName, b.accountNumber].filter(Boolean).join(' · '),
+  params: { isActive: true },
+  mode: 'select',
+};

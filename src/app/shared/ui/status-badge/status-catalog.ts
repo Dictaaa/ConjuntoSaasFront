@@ -200,6 +200,12 @@ const DOMAIN_STATUS: Record<string, StatusDef> = {
   'wo.completed': { label: 'Completada', tone: 'success' },
   'wo.verified': { label: 'Verificada', tone: 'success' },
   'wo.cancelled': { label: 'Cancelada', tone: 'neutral' },
+  // Gastos (cuentas por pagar)
+  'expense.draft': { label: 'Borrador', tone: 'neutral' },
+  'expense.approved': { label: 'Por pagar', tone: 'warning' },
+  'expense.partially_paid': { label: 'Abonado', tone: 'warning' },
+  'expense.paid': { label: 'Pagado', tone: 'success' },
+  'expense.void': { label: 'Anulado', tone: 'neutral' },
   // Usuarios del conjunto (membresías); 'pending' = invitado que aún no crea su contraseña
   'member.pending': { label: 'Sin activar', tone: 'warning' },
   'member.invited': { label: 'Invitado', tone: 'info' },

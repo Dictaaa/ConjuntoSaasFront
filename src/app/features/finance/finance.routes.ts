@@ -3,8 +3,9 @@ import { pendingChangesGuard, resourceRoutes } from '../../shared/crud/resource-
 import {
   BILLING_SETTINGS, FEE_CONCEPTS_RESOURCE, FEE_SCHEDULES_RESOURCE, INVOICES_RESOURCE, PAYMENTS_RESOURCE, RECEIVABLES_RESOURCE, USURY_RATES_RESOURCE,
 } from './finance.resources';
+import { BANK_ACCOUNTS_RESOURCE, EXPENSES_RESOURCE, EXPENSE_CATEGORIES_RESOURCE, EXPENSE_PAYMENTS_RESOURCE } from './expenses.resources';
 
-/** /admin/finanzas — facturas, pagos, conceptos, tarifas, cartera y tasas salen del motor CRUD (finance.resources.ts). */
+/** /admin/finanzas — facturas, pagos, conceptos, tarifas, cartera, tasas (finance.resources.ts) y gastos (expenses.resources.ts) salen del motor CRUD. */
 export const FINANCE_ROUTES: Routes = [
   {
     path: '',
@@ -33,7 +34,16 @@ export const FINANCE_ROUTES: Routes = [
     loadComponent: () => import('../../shared/crud/settings-page/settings.page').then((m) => m.SettingsPage),
     canDeactivate: [pendingChangesGuard],
   },
-  { path: 'gastos', title: 'Gastos', data: { permission: 'expenses.view' }, loadComponent: () => import('./pages/expenses/expenses.page').then((m) => m.ExpensesPage) },
+  {
+    path: 'gastos',
+    children: [
+      // Egresos: solo listado (cada fila lleva a su gasto).
+      { path: 'egresos', children: resourceRoutes(EXPENSE_PAYMENTS_RESOURCE).slice(0, 1) },
+      { path: 'categorias', children: resourceRoutes(EXPENSE_CATEGORIES_RESOURCE) },
+      { path: 'cuentas', children: resourceRoutes(BANK_ACCOUNTS_RESOURCE) },
+      ...resourceRoutes(EXPENSES_RESOURCE),
+    ],
+  },
   // Ruta anterior de conceptos.
   { path: 'cuotas', redirectTo: 'conceptos' },
 ];

@@ -14,6 +14,10 @@
 
 <app-resource-tabs [tabs]="resource().tabs ?? []" />
 
+@for (panel of listPanels(); track $index) {
+  <ng-container *ngComponentOutlet="panel; inputs: listPanelInputs()" />
+}
+
 <app-data-table [store]="store" [columns]="columns()" [rowLink]="detailLink()" [caption]="resource().labels.plural"
                 [emptyIcon]="resource().icon" [emptyTitle]="'Aún no hay ' + resource().labels.plural.toLowerCase()"
                 [emptyMessage]="resource().emptyMessage">

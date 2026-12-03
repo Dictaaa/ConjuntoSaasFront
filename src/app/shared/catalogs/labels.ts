@@ -822,3 +822,24 @@ export const PERMISSION_ACTIONS: Record<string, string> = {
   void: 'Anular',
   vote: 'Votar',
 };
+
+/** Estados de un gasto. */
+export const EXPENSE_STATUSES: Record<string, string> = {
+  draft: 'Borrador',
+  approved: 'Por pagar',
+  partially_paid: 'Abonado',
+  paid: 'Pagado',
+  void: 'Anulado',
+};
+
+/** Medios con los que el conjunto paga a sus proveedores. */
+export const EXPENSE_PAYMENT_METHODS: Record<string, string> = {
+  bank_transfer: 'Transferencia',
+  bank_deposit: 'Consignación',
+  pse: 'PSE',
+  check: 'Cheque',
+  cash: 'Efectivo (caja menor)',
+  debit_card: 'Tarjeta débito',
+  credit_card: 'Tarjeta crédito',
+  other: 'Otro',
+};

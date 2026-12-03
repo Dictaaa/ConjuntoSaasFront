@@ -195,6 +195,15 @@ export interface DetailPanelInputs<T = any> {
   reload: () => void;
 }
 
+/**
+ * Panel sobre el listado (ej. resumen de cuentas por pagar). Recibe el recurso y las filas visibles: cambian al recargar
+ * el listado, así el panel sabe cuándo actualizarse.
+ */
+export interface ListPanelInputs<T = any> {
+  resource: ResourceConfig<T>;
+  rows: T[];
+}
+
 export interface ResourceTab {
   label: string;
   link: string;
@@ -244,6 +253,8 @@ export interface ResourceConfig<T = any> {
   exportName?: string;
   /** Link de cada fila. Por defecto el detalle; null = filas sin link (reportes). */
   rowLink?: ((row: T) => string | unknown[]) | null;
+  /** Paneles sobre la tabla del listado: reciben ListPanelInputs. */
+  listPanels?: (Type<unknown> | DetailPanelDef)[];
   /** Acciones del recurso (scope 'list') y de cada registro (scope 'row'). */
   actions?: ResourceAction<T>[];
 

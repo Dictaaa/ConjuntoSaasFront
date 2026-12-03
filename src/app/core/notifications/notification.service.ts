@@ -27,6 +27,7 @@ const ENTITY_LINKS: Record<InboxArea, Record<string, (id: string) => string>> = 
     announcements: (id) => `/admin/comunicados/${id}`,
     pqrs_requests: (id) => `/admin/pqrs/${id}`,
     invoices: (id) => `/admin/finanzas/facturas/${id}`,
+    expenses: (id) => `/admin/finanzas/gastos/${id}`,
     reservations: (id) => `/admin/zonas-comunes/reservas/${id}`,
     visits: (id) => `/admin/porteria/visitas/${id}`,
     work_orders: (id) => `/admin/mantenimiento/ordenes/${id}`,

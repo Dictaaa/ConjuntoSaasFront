@@ -1,3 +1,4 @@
+import { NgComponentOutlet } from '@angular/common';
 import { Component, DestroyRef, OnInit, computed, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { forkJoin, map, of } from 'rxjs';
@@ -17,13 +18,13 @@ import { LookupService } from '../lookup.service';
 import { injectResourceAccess } from '../resource-access';
 import { ResourceActionsComponent } from '../resource-actions/resource-actions.component';
 import { ResourceTabsComponent } from '../resource-tabs/resource-tabs.component';
-import { FieldOption, FilterDef, ResourceConfig } from '../resource.models';
+import { DetailPanelDef, FieldOption, FilterDef, ResourceConfig } from '../resource.models';
 
 /** Listado genérico de un recurso: búsqueda, filtros, orden, paginación, exportación y acciones por fila. */
 @Component({
   selector: 'app-resource-list-page',
   standalone: true,
-  imports: [RouterLink, PageHeaderComponent, ResourceTabsComponent, DataTableComponent, CellTemplateDirective, SearchBarComponent, ResourceActionsComponent],
+  imports: [NgComponentOutlet, RouterLink, PageHeaderComponent, ResourceTabsComponent, DataTableComponent, CellTemplateDirective, SearchBarComponent, ResourceActionsComponent],
   templateUrl: './resource-list.page.html',
   styleUrl: './resource-list.page.scss',
 })
@@ -43,6 +44,15 @@ export class ResourceListPage implements OnInit {
   /** Opciones de cada filtro (las de relación se cargan del backend). */
   readonly filterOptions = signal<Partial<Record<string, FieldOption[]>>>({});
   readonly deleting = signal<string | null>(null);
+
+  /** Paneles sobre la tabla permitidos para este usuario. */
+  readonly listPanels = computed(() =>
+    (this.resource().listPanels ?? [])
+      .map((p): DetailPanelDef => ('component' in p ? p : { component: p }))
+      .filter((p) => this.access.allowed(p.permission))
+      .map((p) => p.component),
+  );
+  readonly listPanelInputs = computed(() => ({ resource: this.resource(), rows: this.store.rows() }));
 
   /** Filtros que el usuario puede usar (algunos solo para el personal). */
   readonly filters = computed(() => (this.resource().filters ?? []).filter((f) => this.access.allowed(f.permission)));
