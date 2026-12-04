@@ -8,7 +8,8 @@
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "typecheck": "ngc -p tsconfig.check.json",
-    "lint": "ng lint"
+    "lint": "ng lint",
+    "deploy": "ng build --base-href / && npx angular-cli-ghpages --dir=dist/saas-conjuntos-web/browser --cname=habirah.com --no-silent"
   },
   "private": true,
   "dependencies": {
