@@ -1,6 +1,6 @@
 export const environment = {
   production: true,
-  // Relativa: asume que el front y la API se sirven bajo el mismo dominio (reverse proxy).
-  // Si la API vive en otro dominio, pon aquí la URL completa, ej. 'https://api.tudominio.com/api/v1'.
-  apiUrl: '/api/v1',
+  // Producción (habirah.com en GitHub Pages): la API vive en otro dominio (Render), así que va la URL completa.
+  // Ese dominio debe estar en CORS_ORIGINS de la API. En local se usa environment.development.ts con el proxy.
+  apiUrl: 'https://conjuntosaasback.onrender.com/api/v1',
 };
