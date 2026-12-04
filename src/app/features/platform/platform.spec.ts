@@ -102,7 +102,7 @@ describe('Plataforma: usuarios, rutas y resumen', () => {
 
   it('planes va antes del detalle de la suscripción y las páginas provisionales ya no existen', () => {
     const paths = PLATFORM_ROUTES.map((r) => r.path);
-    expect(paths).toEqual(['', 'empresas', 'conjuntos', 'suscripciones/planes', 'suscripciones', 'usuarios']);
+    expect(paths).toEqual(['', 'empresas', 'conjuntos', 'planes', 'suscripciones', 'suscripciones/planes', 'usuarios']);
   });
 
   it('el resumen dibuja ingresos, clientes y lo que requiere atención', () => {

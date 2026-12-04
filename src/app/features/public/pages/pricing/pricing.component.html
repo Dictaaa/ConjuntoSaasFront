@@ -8,128 +8,122 @@
     <h1>Un plan para cada tamaño de conjunto.</h1>
 
     <p class="hero-description">
-      Precio por conjunto, sin sorpresas.
-      Elige facturación mensual o anual.
+      Precios claros, sin sorpresas.
+      @if (hasAnnual()) { Elige facturación mensual o anual. }
     </p>
 
-    <!-- Selector de facturación -->
-    <div class="billing-selector" role="group" aria-label="Facturación">
+    <!-- Selector de facturación (solo si algún plan tiene precio anual) -->
+    @if (hasAnnual()) {
+      <div class="billing-selector" role="group" aria-label="Facturación">
+        <button
+          type="button"
+          class="billing-option"
+          [class.active]="billing() === 'mensual'"
+          (click)="billing.set('mensual')">
+          Mensual
+        </button>
 
-      <button
-        type="button"
-        class="billing-option"
-        [class.active]="billing() === 'mensual'"
-        (click)="billing.set('mensual')">
-        Mensual
-      </button>
-
-      <button
-        type="button"
-        class="billing-option"
-        [class.active]="isAnnual()"
-        (click)="billing.set('anual')">
-
-        Anual
-
-        <span class="discount-badge">
-          2 meses gratis
-        </span>
-
-      </button>
-
-    </div>
+        <button
+          type="button"
+          class="billing-option"
+          [class.active]="isAnnual()"
+          (click)="billing.set('anual')">
+          Anual
+          @if (annualSaving()) {
+            <span class="discount-badge">Ahorra {{ annualSaving() }}%</span>
+          }
+        </button>
+      </div>
+    }
 
   </div>
 </section>
 
 
-<!-- PLANES -->
+<!-- PLANES (vienen del backend: GET /public/plans) -->
 <section class="pricing-section">
 
   <div class="container">
 
-    <div class="plans-grid">
+    @if (loading()) {
+      <div class="plans-grid" aria-busy="true" aria-label="Cargando planes">
+        @for (i of [1, 2, 3]; track i) {
+          <div class="plan-card plan-skeleton"></div>
+        }
+      </div>
+    } @else if (failed()) {
+      <div class="plans-state">
+        <span class="material-symbols-outlined">cloud_off</span>
+        <p>No pudimos cargar los planes en este momento.</p>
+        <button type="button" class="btn btn-outline plan-retry" (click)="load()">Reintentar</button>
+      </div>
+    } @else if (cards().length === 0) {
+      <div class="plans-state">
+        <span class="material-symbols-outlined">sell</span>
+        <p>Estamos actualizando nuestros planes. Escríbenos y te enviamos una propuesta.</p>
+        <a routerLink="/contacto" class="btn btn-primary plan-retry">Solicitar demo</a>
+      </div>
+    } @else {
+      <div class="plans-grid">
 
-      @for (p of plans; track p.id) {
+        @for (c of cards(); track c.plan.id) {
 
-        <article
-          class="plan-card"
-          [class.plan-featured]="p.highlight">
+          <article
+            class="plan-card"
+            [class.plan-featured]="c.highlight">
 
-          @if (p.highlight) {
-            <span class="featured-label">
-              Más elegido
-            </span>
-          }
-
-          <div class="plan-header">
-
-            <h2>{{ p.name }}</h2>
-
-            <p class="plan-description">
-              {{ p.tagline }}
-            </p>
-
-          </div>
-
-          <div class="plan-price">
-
-            <span class="price-value">
-              {{ price(p) }}
-            </span>
-
-            @if (p.monthly !== null) {
-              <span class="price-period">
-                / mes por conjunto
+            @if (c.highlight) {
+              <span class="featured-label">
+                Más elegido
               </span>
             }
 
-          </div>
+            <div class="plan-header">
+              <h2>{{ c.plan.name }}</h2>
+              @if (c.plan.description) {
+                <p class="plan-description">{{ c.plan.description }}</p>
+              }
+            </div>
 
-          @if (p.monthly !== null && isAnnual()) {
-            <p class="annual-note">
-              Facturado una vez al año.
-            </p>
-          }
+            <div class="plan-price">
+              <span class="price-value">{{ price(c) }}</span>
+              @if (!c.custom) {
+                <span class="price-period">/ mes</span>
+              }
+            </div>
 
-          <a
-            routerLink="/contacto"
-            [queryParams]="{ plan: p.id }"
-            class="btn plan-cta"
-            [class.btn-primary]="p.highlight"
-            [class.btn-outline]="!p.highlight">
-
-            {{ p.cta }}
-
-          </a>
-
-          <div class="plan-divider"></div>
-
-          <p class="features-title">
-            ¿Qué incluye?
-          </p>
-
-          <ul class="features-list">
-
-            @for (f of p.features; track f) {
-
-              <li>
-                <span class="material-symbols-outlined feature-icon">
-                  check_circle
-                </span>
-
-                <span>{{ f }}</span>
-              </li>
-
+            @if (annualNote(c); as note) {
+              <p class="annual-note">{{ note }}</p>
             }
 
-          </ul>
+            <a
+              routerLink="/contacto"
+              [queryParams]="{ plan: c.plan.code }"
+              class="btn plan-cta"
+              [class.btn-primary]="c.highlight"
+              [class.btn-outline]="!c.highlight">
+              {{ c.cta }}
+            </a>
 
-        </article>
+            <div class="plan-divider"></div>
 
-      }
+            <p class="features-title">¿Qué incluye?</p>
 
-    </div>
+            <ul class="features-list">
+              @for (f of c.bullets; track f) {
+                <li>
+                  <span class="material-symbols-outlined feature-icon">check_circle</span>
+                  <span>{{ f }}</span>
+                </li>
+              }
+            </ul>
+
+          </article>
+
+        }
+
+      </div>
+    }
 
 
     <!-- BENEFICIOS GENERALES -->

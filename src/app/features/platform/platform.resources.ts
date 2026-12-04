@@ -17,7 +17,7 @@ export const PLATFORM_BASE = '/platform';
 export const COMPANIES_BASE = `${PLATFORM_BASE}/empresas`;
 export const COMPLEXES_BASE = `${PLATFORM_BASE}/conjuntos`;
 export const SUBSCRIPTIONS_BASE = `${PLATFORM_BASE}/suscripciones`;
-export const PLANS_BASE = `${SUBSCRIPTIONS_BASE}/planes`;
+export const PLANS_BASE = `${PLATFORM_BASE}/planes`;
 export const PLATFORM_USERS_BASE = `${PLATFORM_BASE}/usuarios`;
 
 export const TENANT_STATUSES: Record<string, string> = { onboarding: 'En vinculación', active: 'Activo', inactive: 'Inactivo', suspended: 'Suspendido' };
@@ -133,7 +133,9 @@ export const COMPANIES_RESOURCE: ResourceConfig = {
     { key: 'displayName', header: 'Empresa', primary: true, sortable: true, sortField: 'legalName' },
     { key: 'taxId', header: 'Identificación', value: taxIdLabel, hideOnMobile: true },
     { key: 'complexCount', header: 'Conjuntos', type: 'number', sortable: true, align: 'end' },
-    { key: 'subscription.planName', header: 'Plan', hideOnMobile: true },
+    { key: 'subscription.planName', header: 'Plan', value: (c) => c.subscription?.planName ?? 'Sin plan', hideOnMobile: true },
+    // Lo que paga la empresa al mes (precio de su suscripción con descuento y según su ciclo de cobro)
+    { key: 'subscription.monthlyValue', header: 'Valor mensual', type: 'money', sortable: true, sortField: 'monthlyValue', align: 'end', hideOnMobile: true },
     { key: 'subscription.status', header: 'Suscripción', type: 'status', statusDomain: 'sub' },
     { key: 'status', header: 'Estado', type: 'status', sortable: true },
   ],
