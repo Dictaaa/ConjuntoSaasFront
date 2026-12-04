@@ -37,7 +37,7 @@
   --c-info-soft: #EAF1F5;
 
   /* Tipografía */
-  --font-display: "Playfair Display", Georgia, serif;
+  --font-display: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
   --font-sans: "Inter", system-ui, sans-serif;
 
   /* Tamaños */
@@ -135,7 +135,7 @@ a {
 h1, h2, h3, h4, h5, h6 {
   margin-top: 0;
   font-family: var(--font-display);
-  font-weight: 600;
+  font-weight: 800;
   line-height: 1.2;
   letter-spacing: -0.025em;
 }

@@ -1,12 +1,13 @@
 
 :host {
+  /* El sticky va en el host: si va en el <header> interno, el host mide lo mismo que él y la barra no baja con el scroll */
+  position: sticky;
+  top: 0;
+  z-index: 40;
   display: block;
 }
 
 .landing-header {
-  position: sticky;
-  top: 0;
-  z-index: 40;
   background: rgba(250, 249, 246, 0.92);
   backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--c-line);
@@ -133,9 +134,25 @@
     display: inline-flex;
   }
 
-  .header-login,
+  .header-btn {
+    min-height: 42px;
+    padding: 0.55rem 1.25rem;
+    border-radius: var(--radius-full);
+    font-weight: 700;
+    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+
+    &:hover { transform: translateY(-1px); }
+    &:active { transform: translateY(0); }
+  }
+
+  .header-login {
+    border: 1.5px solid var(--c-line-dark);
+    &:hover { border-color: var(--c-primary-dark); color: var(--c-primary-dark); background: var(--c-white); }
+  }
+
   .header-demo {
-    padding: 9px 14px;
+    box-shadow: 0 8px 20px -10px rgba(0, 0, 0, 0.45);
+    &:hover { box-shadow: 0 12px 24px -10px rgba(0, 0, 0, 0.5); }
   }
 
   .mobile-menu-button,

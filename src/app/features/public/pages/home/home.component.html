@@ -2,11 +2,26 @@
 
 <!-- ============ HERO ============ -->
 <section class="hero" appSpotlight>
+  <!-- Video de fondo: coloca tu archivo en src/assets/video/hero.mp4 -->
+  <!-- [muted] como propiedad: Angular no aplica el atributo "muted" y sin él Chrome no hace autoplay -->
+  <video
+    class="hero__video"
+    autoplay
+    muted
+    [muted]="true"
+    loop
+    playsinline
+    preload="auto"
+    aria-hidden="true"
+    tabindex="-1">
+    <source src="assets/video/hero.mp4" type="video/mp4" />
+  </video>
+  <div class="hero__veil" aria-hidden="true"></div>
   <div class="hero__bg" aria-hidden="true"><div class="hero__glow"></div></div>
 
   <div class="container hero__grid">
     <div class="hero__content">
-      <span class="hero__badge"><i class="dot"></i>Software para propiedad horizontal</span>
+      <!-- <span class="hero__badge"><i class="dot"></i>Software para propiedad horizontal</span> -->
 
       <h1 class="hero__title">
         <span class="line"><span style="--d: 0">Administra tu conjunto</span></span>
@@ -27,17 +42,17 @@
       </p>
 
       <div class="hero__actions">
-        <a routerLink="/contacto" class="btn btn-primary btn--arrow">
+        <a routerLink="/contacto" class="btn btn-primary btn--pill btn--arrow">
           Solicitar demo <span class="material-symbols-outlined">arrow_forward</span>
         </a>
-        <a routerLink="/precios" class="btn btn-outline">Ver precios</a>
+        <a routerLink="/precios" class="btn btn-outline btn--pill">Ver precios</a>
       </div>
 
-      <ul class="hero__benefits">
+      <!-- <ul class="hero__benefits">
         <li><span class="material-symbols-outlined">check</span>Datos aislados por conjunto</li>
         <li><span class="material-symbols-outlined">check</span>Pensado para Colombia</li>
         <li><span class="material-symbols-outlined">check</span>Funciona en el celular</li>
-      </ul>
+      </ul> -->
     </div>
 
     <!-- Panel ilustrativo -->
@@ -81,16 +96,23 @@
       </div>
     </div>
   </div>
+
+  <!-- Indicador de scroll -->
+  <a routerLink="/" fragment="funciones" class="scroll-cue" aria-label="Bajar a las funciones">
+    <span class="scroll-cue__mouse"><i></i></span>
+    <span class="scroll-cue__label">Desliza</span>
+    <span class="material-symbols-outlined scroll-cue__arrow">keyboard_arrow_down</span>
+  </a>
 </section>
 
 <!-- ============ CARRUSEL DE MÓDULOS ============ -->
-<div class="marquee" aria-hidden="true">
+<!-- <div class="marquee" aria-hidden="true">
   <div class="marquee__track">
     @for (c of marquee; track $index) {
       <span class="marquee__item">{{ c }}</span>
     }
   </div>
-</div>
+</div> -->
 
 <!-- ============ FUNCIONES ============ -->
 <section id="funciones" class="section">

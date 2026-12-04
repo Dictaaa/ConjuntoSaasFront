@@ -71,6 +71,118 @@
   position: relative;
   overflow: hidden;
   isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  /* Ocupa la pantalla (menos la barra) para que el indicador de scroll quede abajo al centro */
+  min-height: calc(100svh - 68px);
+}
+
+/* ---------- Video de fondo ---------- */
+.hero__video {
+  position: absolute;
+  inset: 0;
+  z-index: -3;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+/* Velo claro sobre el video para que el texto se lea bien */
+.hero__veil {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(250, 249, 246, 0.95) 0%, rgba(250, 249, 246, 0.85) 45%, rgba(250, 249, 246, 0.5) 100%),
+    linear-gradient(0deg, rgba(250, 249, 246, 0.9) 0%, transparent 30%);
+}
+
+/* ---------- Botones redondeados ---------- */
+.btn--pill {
+  min-height: 50px;
+  padding: 0.8rem 1.6rem;
+  border-radius: var(--radius-full);
+  font-size: var(--text-base);
+  font-weight: 700;
+  transition: background 0.25s var(--ease), color 0.25s var(--ease), border-color 0.25s var(--ease),
+              transform 0.25s var(--ease), box-shadow 0.25s var(--ease);
+
+  &:hover { transform: translateY(-2px); }
+  &:active { transform: translateY(0); }
+
+  &.btn-primary {
+    box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.45);
+    &:hover { box-shadow: 0 16px 30px -12px rgba(0, 0, 0, 0.5); }
+  }
+  &.btn-outline {
+    border: 1.5px solid var(--c-line-dark);
+    background: rgba(255, 255, 255, 0.75);
+    backdrop-filter: blur(6px);
+    &:hover { border-color: var(--c-primary-dark); background: #fff; color: var(--c-primary-dark); }
+  }
+}
+
+/* ---------- Indicador de scroll ---------- */
+.scroll-cue {
+  position: absolute;
+  left: 50%;
+  bottom: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--c-muted);
+  transform: translateX(-50%);
+  animation: rise 0.9s var(--ease) 1.2s both;
+  transition: color 0.2s;
+
+  &:hover { color: var(--c-primary-dark); }
+
+  &__mouse {
+    position: relative;
+    width: 26px;
+    height: 40px;
+    border: 2px solid currentColor;
+    border-radius: 14px;
+
+    i {
+      position: absolute;
+      top: 7px;
+      left: 50%;
+      width: 4px;
+      height: 8px;
+      margin-left: -2px;
+      border-radius: 2px;
+      background: currentColor;
+      animation: wheel 1.6s ease-in-out infinite;
+    }
+  }
+
+  &__label {
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+
+  &__arrow {
+    font-size: 22px;
+    margin-top: -0.35rem;
+    animation: bounce 1.6s ease-in-out infinite;
+  }
+}
+
+@keyframes wheel {
+  0% { opacity: 0; transform: translateY(0); }
+  30% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(12px); }
+}
+@keyframes bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(5px); }
 }
 
 .hero__bg {
@@ -105,7 +217,7 @@
   grid-template-columns: 1.05fr 1fr;
   align-items: center;
   gap: clamp(2.5rem, 6vw, 5rem);
-  padding-block: clamp(4rem, 9vw, 7.5rem);
+  padding-block: clamp(3rem, 7vw, 5.5rem) clamp(6.5rem, 10vw, 8rem);
 }
 
 .hero__badge {
@@ -140,7 +252,8 @@
   margin: 1.5rem 0 0;
   font-size: clamp(2.6rem, 6vw, 4.6rem);
   line-height: 1.04;
-  letter-spacing: -0.045em;
+  font-weight: 800;
+  letter-spacing: -0.035em;
 
   .line {
     display: block;
@@ -154,7 +267,7 @@
       animation-delay: calc(var(--d, 0) * 1ms + 150ms);
     }
   }
-  .line--em > span { color: var(--c-primary-dark); font-style: italic; }
+  .line--em > span { color: var(--c-primary-dark); }
 }
 @keyframes lineIn { to { transform: none; } }
 
@@ -786,6 +899,7 @@
 @media (max-width: 1024px) {
   .hero__grid { grid-template-columns: 1fr; }
   .hero__preview { width: 100%; max-width: 620px; margin-inline: auto; }
+  .hero__veil { background: rgba(250, 249, 246, 0.88); }
   .features { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .map__layout { grid-template-columns: 1fr; }
 }
