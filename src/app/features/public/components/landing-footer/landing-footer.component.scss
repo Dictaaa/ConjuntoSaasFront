@@ -57,6 +57,14 @@
 
 @media (min-width: 640px) {
   .landing-footer__content {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: 1.5fr repeat(3, 1fr);
   }
+}
+
+.footer-whatsapp {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+
+  .material-symbols-outlined { font-size: 18px; }
 }

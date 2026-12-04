@@ -1,28 +1,28 @@
 <app-page-header [title]="resource().labels.plural" [subtitle]="subtitle()">
   @if (store.rows().length) {
-    <button type="button" class="btn btn-outline" (click)="exportCsv()">
+    <button type="button" class="btn btn-outline" data-tour="export" (click)="exportCsv()">
       <span class="material-symbols-outlined" aria-hidden="true">download</span>Exportar
     </button>
   }
   <app-resource-actions [resource]="resource()" scope="list" (done)="store.reload()" />
   @if (access.canCreate()) {
-    <a class="btn btn-primary" routerLink="nuevo">
+    <a class="btn btn-primary" routerLink="nuevo" data-tour="create">
       <span class="material-symbols-outlined" aria-hidden="true">add</span>{{ resource().labels.create }}
     </a>
   }
 </app-page-header>
 
-<app-resource-tabs [tabs]="resource().tabs ?? []" />
+<app-resource-tabs [tabs]="resource().tabs ?? []" data-tour="tabs" />
 
 @for (panel of listPanels(); track $index) {
   <ng-container *ngComponentOutlet="panel; inputs: listPanelInputs()" />
 }
 
-<app-data-table [store]="store" [columns]="columns()" [rowLink]="detailLink()" [caption]="resource().labels.plural"
+<app-data-table data-tour="table" [store]="store" [columns]="columns()" [rowLink]="detailLink()" [caption]="resource().labels.plural"
                 [emptyIcon]="resource().icon" [emptyTitle]="'Aún no hay ' + resource().labels.plural.toLowerCase()"
                 [emptyMessage]="resource().emptyMessage">
   @if (resource().searchable !== false) {
-  <app-search-bar toolbar [placeholder]="resource().searchPlaceholder ?? 'Buscar…'" [value]="store.query().search ?? ''"
+  <app-search-bar toolbar data-tour="search" [placeholder]="resource().searchPlaceholder ?? 'Buscar…'" [value]="store.query().search ?? ''"
                   (search)="store.setSearch($event)" />
   }
 

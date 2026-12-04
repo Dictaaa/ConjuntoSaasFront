@@ -1,0 +1,105 @@
+<div class="page-content help">
+  <!-- Bienvenida + buscador -->
+  <section class="hero">
+    <div class="hero__text">
+      <span class="eyebrow">Centro de ayuda</span>
+      <h1>¿En qué te ayudamos hoy?</h1>
+      <p>Guías paso a paso con imágenes. En las que dicen <b>Hazlo conmigo</b>, te acompañamos en la pantalla real mientras lo haces.</p>
+      <label class="search">
+        <span class="material-symbols-outlined" aria-hidden="true">search</span>
+        <input type="search" placeholder="Ej. facturar, reservar, visita…" [value]="query()" (input)="onSearch($event)" aria-label="Buscar en las guías" />
+      </label>
+    </div>
+    <div class="hero__art" aria-hidden="true">
+      <span class="material-symbols-outlined">menu_book</span>
+      <span class="material-symbols-outlined spark">auto_awesome</span>
+    </div>
+  </section>
+
+  @if (!query()) {
+    <!-- Empieza aquí -->
+    @if (startHere().length) {
+      <section class="start card">
+        <div class="start__head">
+          <div>
+            <h2><span class="material-symbols-outlined" aria-hidden="true">flag</span>Empieza aquí</h2>
+            <p class="text-muted">
+              @if (progress().done === progress().total) { ¡Completaste todo! Ya conoces lo esencial. 🎉 }
+              @else { Sigue este orden y en poco tiempo tendrás todo listo. }
+            </p>
+          </div>
+          <div class="ring" [style.--p]="progress().pct" role="img" [attr.aria-label]="progress().done + ' de ' + progress().total + ' completadas'">
+            <span>{{ progress().done }}/{{ progress().total }}</span>
+          </div>
+        </div>
+
+        <ol class="steps">
+          @for (g of startHere(); track g.id; let i = $index) {
+            <li class="step" [class.step--done]="help.isDone(g.id)" [class.step--next]="nextUp()?.id === g.id">
+              <button type="button" class="step__check" (click)="help.toggleDone(g.id)"
+                [attr.aria-label]="help.isDone(g.id) ? 'Marcar como pendiente: ' + g.title : 'Marcar como hecha: ' + g.title">
+                @if (help.isDone(g.id)) { <span class="material-symbols-outlined">check</span> } @else { {{ i + 1 }} }
+              </button>
+              <a class="step__body" [routerLink]="[base(), g.id]">
+                <b>{{ g.title }}</b>
+                <small>{{ g.summary }}</small>
+              </a>
+              @if (nextUp()?.id === g.id) {
+                @if (help.hasTask(g.id)) {
+                  <button type="button" class="btn btn-primary btn-sm" (click)="doWithMe(g, $event)">
+                    <span class="material-symbols-outlined">play_arrow</span>Hazlo conmigo
+                  </button>
+                } @else {
+                  <a class="btn btn-primary btn-sm" [routerLink]="[base(), g.id]">Ver guía</a>
+                }
+              }
+            </li>
+          }
+        </ol>
+      </section>
+    }
+
+    <!-- Atajos -->
+    <section class="shortcuts">
+      <button type="button" class="shortcut" (click)="replayTour()">
+        <span class="material-symbols-outlined">explore</span>
+        <span><b>Recorrido rápido</b><small>Te mostramos cada parte de la pantalla</small></span>
+      </button>
+      <div class="shortcut shortcut--static">
+        <span class="material-symbols-outlined">smart_toy</span>
+        <span><b>Pregúntale al asistente</b><small>El botón redondo de abajo a la derecha</small></span>
+      </div>
+      <a class="shortcut" [href]="whatsapp" target="_blank" rel="noopener">
+        <span class="material-symbols-outlined">chat</span>
+        <span><b>Escríbenos por WhatsApp</b><small>{{ brand.whatsappLabel }}</small></span>
+      </a>
+    </section>
+  }
+
+  <!-- Todas las guías -->
+  @for (c of categories(); track c.name) {
+    <section class="cat">
+      <h2>{{ c.name }}</h2>
+      <div class="grid">
+        @for (g of c.guides; track g.id) {
+          <a class="guide card" [routerLink]="[base(), g.id]">
+            <span class="guide__icon material-symbols-outlined" aria-hidden="true">{{ g.icon }}</span>
+            <b>{{ g.title }}</b>
+            <small>{{ g.summary }}</small>
+            <span class="guide__meta">
+              <span><span class="material-symbols-outlined" aria-hidden="true">schedule</span>{{ g.minutes }} min</span>
+              @if (help.hasTask(g.id)) {
+                <span class="tag"><span class="material-symbols-outlined" aria-hidden="true">play_circle</span>Hazlo conmigo</span>
+              }
+              @if (help.isDone(g.id)) {
+                <span class="tag tag--done"><span class="material-symbols-outlined" aria-hidden="true">check_circle</span>Hecha</span>
+              }
+            </span>
+          </a>
+        }
+      </div>
+    </section>
+  } @empty {
+    <app-empty-state icon="search_off" title="No encontramos guías" [message]="'Prueba con otra palabra o pregúntale al asistente: «' + query() + '»'" />
+  }
+</div>

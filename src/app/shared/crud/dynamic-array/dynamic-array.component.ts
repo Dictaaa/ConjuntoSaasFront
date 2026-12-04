@@ -12,6 +12,7 @@ import { FieldDef } from '../resource.models';
  */
 @Component({
   selector: 'app-dynamic-array',
+  host: { '[attr.data-tour]': "'field:' + field().key" },
   standalone: true,
   imports: [FormErrorComponent, DynamicFieldComponent],
   templateUrl: './dynamic-array.component.html',

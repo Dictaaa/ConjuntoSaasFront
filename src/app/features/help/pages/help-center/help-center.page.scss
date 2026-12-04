@@ -1,0 +1,268 @@
+.help {
+  display: grid;
+  gap: 1.75rem;
+  max-width: 1100px;
+}
+
+h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  font-size: var(--text-xl);
+}
+
+// ---------- Bienvenida ----------
+.hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  padding: 2rem;
+  border-radius: var(--radius-xl);
+  background:
+    radial-gradient(circle at 90% 10%, color-mix(in srgb, var(--c-primary) 30%, transparent), transparent 55%),
+    linear-gradient(135deg, var(--c-ivory), var(--c-sand));
+  border: 1px solid var(--c-line);
+
+  h1 { margin: 0.25rem 0 0.5rem; font-size: clamp(1.5rem, 3vw, 2.1rem); }
+  p { margin: 0 0 1.25rem; max-width: 560px; color: var(--c-muted); }
+}
+
+.hero__text { flex: 1; min-width: 0; }
+
+.hero__art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: 0 0 120px;
+  height: 120px;
+  border-radius: 32px;
+  background: var(--c-white);
+  box-shadow: var(--shadow-lg);
+  transform: rotate(-6deg);
+
+  .material-symbols-outlined { font-size: 64px; color: var(--c-primary); }
+  .spark { position: absolute; top: -12px; right: -12px; font-size: 32px; color: var(--c-warning); animation: twinkle 2.4s ease-in-out infinite; }
+}
+
+.search {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: 520px;
+  padding: 0.35rem 0.5rem 0.35rem 1rem;
+  border: 1px solid var(--c-line-dark);
+  border-radius: var(--radius-full);
+  background: var(--c-white);
+  box-shadow: var(--shadow-md);
+
+  &:focus-within { border-color: var(--c-primary); }
+  .material-symbols-outlined { color: var(--c-muted); }
+
+  input {
+    flex: 1;
+    min-width: 0;
+    padding: 0.5rem 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    font: inherit;
+  }
+}
+
+// ---------- Empieza aquí ----------
+.start { padding: 1.5rem; }
+
+.start__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+
+  p { margin: 0.25rem 0 0; }
+  h2 .material-symbols-outlined { color: var(--c-primary); }
+}
+
+.ring {
+  --p: 0;
+  display: grid;
+  place-items: center;
+  flex: 0 0 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: conic-gradient(var(--c-success) calc(var(--p) * 1%), var(--c-line) 0);
+  transition: background var(--transition-normal);
+
+  span {
+    display: grid;
+    place-items: center;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: var(--c-white);
+    font-weight: 800;
+    font-size: var(--text-sm);
+  }
+}
+
+.steps {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.75rem;
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius-lg);
+  transition: border-color var(--transition-fast), background var(--transition-fast);
+
+  &--next { border-color: var(--c-primary); background: color-mix(in srgb, var(--c-primary) 6%, white); }
+  &--done .step__body b { color: var(--c-muted); text-decoration: line-through; }
+}
+
+.step__check {
+  display: grid;
+  place-items: center;
+  flex: 0 0 32px;
+  height: 32px;
+  border: 2px solid var(--c-line-dark);
+  border-radius: 50%;
+  background: var(--c-white);
+  color: var(--c-muted);
+  font-weight: 800;
+  cursor: pointer;
+
+  .step--next & { border-color: var(--c-primary); color: var(--c-primary-dark); }
+  .step--done & { border-color: var(--c-success); background: var(--c-success); color: #fff; }
+  .material-symbols-outlined { font-size: 18px; }
+}
+
+.step__body {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+
+  small { color: var(--c-muted); }
+  &:hover b { color: var(--c-primary-dark); }
+}
+
+// ---------- Atajos ----------
+.shortcuts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 0.75rem;
+}
+
+.shortcut {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem;
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius-lg);
+  background: var(--c-white);
+  color: inherit;
+  text-align: left;
+  text-decoration: none;
+  font: inherit;
+  cursor: pointer;
+  transition: border-color var(--transition-fast), transform var(--transition-fast);
+
+  &:hover:not(.shortcut--static) { border-color: var(--c-primary); transform: translateY(-1px); }
+  &--static { cursor: default; }
+
+  > .material-symbols-outlined {
+    display: grid;
+    place-items: center;
+    flex: 0 0 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: var(--c-primary-soft);
+    color: var(--c-primary-dark);
+  }
+
+  span:last-child { display: grid; }
+  small { color: var(--c-muted); }
+}
+
+// ---------- Guías ----------
+.cat h2 { margin-bottom: 0.75rem; font-size: var(--text-lg); }
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 0.75rem;
+}
+
+.guide {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 1.1rem;
+  color: inherit;
+  text-decoration: none;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast), transform var(--transition-fast);
+
+  &:hover { border-color: var(--c-primary); box-shadow: var(--shadow-md); transform: translateY(-2px); }
+  small { color: var(--c-muted); }
+}
+
+.guide__icon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  margin-bottom: 0.35rem;
+  border-radius: 12px;
+  background: var(--c-primary-soft);
+  color: var(--c-primary-dark);
+}
+
+.guide__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.75rem;
+  margin-top: auto;
+  padding-top: 0.5rem;
+  color: var(--c-muted);
+  font-size: var(--text-xs);
+
+  span { display: inline-flex; align-items: center; gap: 0.2rem; }
+  .material-symbols-outlined { font-size: 15px; }
+}
+
+.tag {
+  padding: 0.1rem 0.5rem;
+  border-radius: var(--radius-full);
+  background: var(--c-info-soft);
+  color: var(--c-info);
+  font-weight: 600;
+
+  &--done { background: var(--c-success-soft); color: var(--c-success); }
+}
+
+@keyframes twinkle {
+  0%, 100% { transform: scale(1) rotate(0); opacity: 1; }
+  50% { transform: scale(0.8) rotate(20deg); opacity: 0.6; }
+}
+
+@media (max-width: 640px) {
+  .hero { padding: 1.25rem; }
+  .hero__art { display: none; }
+  .step .btn { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spark { animation: none; }
+}

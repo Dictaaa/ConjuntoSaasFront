@@ -1,11 +1,11 @@
 @for (a of actions(); track a.key) {
   @if (a.link) {
-    <a class="btn" [class.btn-primary]="a.tone === 'primary'" [class.btn-outline]="a.tone !== 'primary'" [class.btn-sm]="inline()" [routerLink]="a.link(row())" [queryParams]="a.linkParams?.(row()) ?? null">
+    <a class="btn" [attr.data-tour]="'action:' + a.key" [class.btn-primary]="a.tone === 'primary'" [class.btn-outline]="a.tone !== 'primary'" [class.btn-sm]="inline()" [routerLink]="a.link(row())" [queryParams]="a.linkParams?.(row()) ?? null">
       @if (a.icon) { <span class="material-symbols-outlined" aria-hidden="true">{{ a.icon }}</span> }
       {{ a.label }}
     </a>
   } @else {
-  <button type="button" class="btn" [class.btn-primary]="a.tone === 'primary'" [class.btn-outline]="a.tone !== 'primary'"
+  <button type="button" class="btn" [attr.data-tour]="'action:' + a.key" [class.btn-primary]="a.tone === 'primary'" [class.btn-outline]="a.tone !== 'primary'"
           [class.danger]="a.tone === 'danger'" [class.btn-sm]="inline()" [disabled]="!!running()" (click)="run(a)">
     @if (a.icon) { <span class="material-symbols-outlined" aria-hidden="true">{{ a.icon }}</span> }
     {{ running() === a.key ? 'Procesando…' : a.label }}
@@ -15,7 +15,7 @@
 
 <app-modal [(open)]="formOpen" [heading]="current()?.formTitle ?? current()?.label" [locked]="!!running()" size="md">
   @if (form(); as df) {
-    <form id="action-form" [formGroup]="df.group" (ngSubmit)="submitForm()" novalidate class="form-grid">
+    <form id="action-form" data-tour="action-form" [formGroup]="df.group" (ngSubmit)="submitForm()" novalidate class="form-grid">
       @if (formError()) { <div class="form-alert full" role="alert">{{ formError() }}</div> }
       @for (section of df.visibleSections(); track section.title) {
         @if (section.description) { <p class="desc full">{{ section.description }}</p> }
@@ -33,7 +33,7 @@
   }
   <ng-container footer>
     <button type="button" class="btn btn-outline" (click)="formOpen.set(false)" [disabled]="!!running()">Cancelar</button>
-    <button type="submit" form="action-form" class="btn" [class.btn-danger]="current()?.tone === 'danger'"
+    <button type="submit" form="action-form" data-tour="action-submit" class="btn" [class.btn-danger]="current()?.tone === 'danger'"
             [class.btn-primary]="current()?.tone !== 'danger'" [disabled]="!!running()">
       {{ running() ? 'Procesando…' : current()?.submitLabel ?? current()?.label }}
     </button>

@@ -80,6 +80,7 @@ export const ADMIN_NAV: NavSection[] = [
       { label: 'Roles y permisos', icon: 'admin_panel_settings', link: '/admin/personas/roles', permission: 'roles.view' },
     ],
   },
+  { items: [{ label: 'Centro de ayuda', icon: 'help_center', link: '/admin/ayuda' }] },
 ];
 
 export const PLATFORM_NAV: NavSection[] = [
@@ -106,6 +107,7 @@ export const PORTAL_NAV: NavItem[] = [
   { label: 'Mi vivienda', icon: 'home_work', link: '/portal/mi-vivienda' },
   { label: 'Documentos', icon: 'folder', link: '/portal/documentos', permission: 'documents.view' },
   { label: 'Mapa', icon: 'map', link: '/portal/mapa', permission: 'map.view', feature: 'map_builder' },
+  { label: 'Centro de ayuda', icon: 'help_center', link: '/portal/ayuda' },
 ];
 
 export const GATE_ACTIONS: NavItem[] = [

@@ -145,7 +145,7 @@
     <aside class="contact-sidebar">
 
       <a
-        [href]="'https://wa.me/' + whatsapp"
+        [href]="whatsapp"
         target="_blank"
         rel="noopener noreferrer"
         class="card contact-link-card">
@@ -156,21 +156,7 @@
 
         <span>
           <b>Escríbenos por WhatsApp</b>
-          <small>Respuesta rápida</small>
-        </span>
-      </a>
-
-      <a
-        [href]="'mailto:' + contactEmail"
-        class="card contact-link-card">
-
-        <span class="contact-link-card__icon">
-          <span class="material-symbols-outlined">mail</span>
-        </span>
-
-        <span>
-          <b>Correo</b>
-          <small>{{ contactEmail }}</small>
+          <small>{{ brand.whatsappLabel }} · Respuesta rápida</small>
         </span>
       </a>
 

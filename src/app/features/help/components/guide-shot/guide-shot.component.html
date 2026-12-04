@@ -1,0 +1,123 @@
+<figure class="shot" [class.shot--phone]="phone()" [attr.aria-label]="s().note || s().title || 'Ilustración del paso'">
+  <div class="device">
+    @if (!phone()) {
+      <!-- Barra del navegador -->
+      <div class="bar" aria-hidden="true"><i></i><i></i><i></i><span class="url">app.habirah.com</span></div>
+    } @else {
+      <div class="notch" aria-hidden="true"></div>
+    }
+
+    <div class="screen" aria-hidden="true">
+      @if (!phone() && s().screen !== 'done') {
+        <!-- Menú lateral -->
+        <aside class="side">
+          <div class="logo"><b>{{ brand.initial }}</b>{{ brand.name }}</div>
+          @for (m of menu(); track m) {
+            <div class="nav" [class.nav--on]="isActive(m)" [class.hl]="is('menu') && isActive(m)">
+              <span class="material-symbols-outlined">{{ icons[m] || 'circle' }}</span>{{ m }}
+              @if (is('menu') && isActive(m)) { <ng-container *ngTemplateOutlet="pointer" /> }
+            </div>
+          }
+        </aside>
+      }
+
+      <main class="main" [class.main--dim]="s().screen === 'modal'">
+        @switch (s().screen) {
+          @case ('done') {
+            <div class="done">
+              <span class="done__icon material-symbols-outlined">check_circle</span>
+              <b>{{ s().title }}</b>
+              @if (s().note) { <small>{{ s().note }}</small> }
+              <div class="confetti"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            </div>
+          }
+          @case ('menu') {
+            <div class="head"><span class="h">{{ s().active || 'Inicio' }}</span></div>
+            <div class="cards"><div class="stat"></div><div class="stat"></div><div class="stat"></div></div>
+            <div class="lines"><i></i><i></i><i class="short"></i></div>
+          }
+          @default {
+            <!-- list / form / modal: cabecera con botón -->
+            <div class="head">
+              <span class="h">{{ s().screen === 'form' ? s().title : (s().screen === 'modal' ? (s().active || '') : s().title) }}</span>
+              @if (s().button && s().screen === 'list') {
+                <span class="btn" [class.hl]="is('button')">
+                  <span class="material-symbols-outlined">add</span>{{ s().button }}
+                  @if (is('button')) { <ng-container *ngTemplateOutlet="pointer" /> }
+                </span>
+              }
+            </div>
+
+            @if (s().screen === 'form') {
+              <ng-container *ngTemplateOutlet="formTpl" />
+            } @else {
+              <div class="table" [class.hl]="is('table')">
+                <div class="tr th"><i></i><i></i><i></i><i></i></div>
+                @for (r of rows; track r) {
+                  <div class="tr" [class.hl]="is('row') && r === 0">
+                    <i></i><i></i><i class="pill"></i>
+                    @if (is('row') && r === 0) {
+                      <span class="mini">{{ s().note || 'Abrir' }}</span>
+                      <ng-container *ngTemplateOutlet="pointer" />
+                    } @else { <i class="short"></i> }
+                  </div>
+                }
+              </div>
+            }
+          }
+        }
+      </main>
+
+      @if (s().screen === 'modal') {
+        <div class="modal">
+          <div class="modal__title">{{ s().title }}</div>
+          <ng-container *ngTemplateOutlet="formTpl" />
+        </div>
+      }
+
+      @if (phone() && s().screen !== 'done' && menu().length) {
+        <!-- Barra inferior del celular -->
+        <nav class="tabs">
+          @for (m of phoneMenu(); track m) {
+            <span class="tab" [class.tab--on]="isActive(m)" [class.hl]="is('menu') && isActive(m)">
+              <span class="material-symbols-outlined">{{ icons[m] || 'circle' }}</span>{{ m }}
+              @if (is('menu') && isActive(m)) { <ng-container *ngTemplateOutlet="pointer" /> }
+            </span>
+          }
+        </nav>
+      }
+    </div>
+  </div>
+
+  @if (s().note && s().screen !== 'done' && !is('row')) {
+    <figcaption class="note">{{ s().note }}</figcaption>
+  }
+</figure>
+
+<!-- Formulario (página o ventana) -->
+<ng-template #formTpl>
+  <div class="form">
+    @for (f of fields(); track f; let i = $index) {
+      <div class="field" [class.hl]="isField(i)">
+        <small>{{ f }}</small>
+        <div class="input">
+          @if (isField(i)) { <span class="caret"></span> <ng-container *ngTemplateOutlet="pointer" /> }
+        </div>
+      </div>
+    }
+    @if (s().save) {
+      <div class="actions">
+        <span class="ghost">Cancelar</span>
+        <span class="btn" [class.hl]="is('save')">
+          {{ s().save }}
+          @if (is('save')) { <ng-container *ngTemplateOutlet="pointer" /> }
+        </span>
+      </div>
+    }
+  </div>
+</ng-template>
+
+<!-- Cursor que "pulsa" el elemento resaltado -->
+<ng-template #pointer>
+  <span class="pointer"><span class="material-symbols-outlined">{{ phone() ? 'touch_app' : 'arrow_selector_tool' }}</span><i class="ripple"></i></span>
+</ng-template>

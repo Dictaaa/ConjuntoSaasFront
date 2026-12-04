@@ -1,0 +1,73 @@
+<div class="page-content guide">
+  @if (guide(); as g) {
+    <a class="back" [routerLink]="base()">
+      <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>Centro de ayuda
+    </a>
+
+    <header class="head">
+      <span class="head__icon material-symbols-outlined" aria-hidden="true">{{ g.icon }}</span>
+      <div class="head__text">
+        <span class="eyebrow">{{ g.category }} · {{ g.minutes }} min · {{ g.steps.length }} pasos</span>
+        <h1>{{ g.title }}</h1>
+        <p>{{ g.summary }}</p>
+      </div>
+    </header>
+
+    @if (hasTask()) {
+      <!-- Invitación al tutorial interactivo -->
+      <div class="with-me">
+        <span class="with-me__icon material-symbols-outlined" aria-hidden="true">touch_app</span>
+        <div>
+          <b>¿Prefieres hacerlo de una vez?</b>
+          <p>Te llevamos a la pantalla y te vamos señalando qué pulsar y qué escribir, paso a paso.</p>
+        </div>
+        <button type="button" class="btn btn-primary" (click)="doWithMe()">
+          <span class="material-symbols-outlined">play_arrow</span>Hazlo conmigo
+        </button>
+      </div>
+    }
+
+    <ol class="steps">
+      @for (st of g.steps; track st; let i = $index; let last = $last) {
+        <li class="step">
+          <div class="step__text">
+            <span class="step__num" [class.step__num--last]="last">
+              @if (last) { <span class="material-symbols-outlined">flag</span> } @else { {{ i + 1 }} }
+            </span>
+            <div>
+              <h2>{{ st.title }}</h2>
+              <p>{{ st.text }}</p>
+              @if (st.tip) {
+                <p class="tip"><span class="material-symbols-outlined" aria-hidden="true">lightbulb</span>{{ st.tip }}</p>
+              }
+            </div>
+          </div>
+          <app-guide-shot class="step__shot" [shot]="st.shot" />
+        </li>
+      }
+    </ol>
+
+    <!-- Cierre -->
+    <footer class="end card">
+      @if (done()) {
+        <p><span class="material-symbols-outlined ok" aria-hidden="true">check_circle</span><b>¡Bien hecho!</b> Ya marcaste esta guía como completada.</p>
+      } @else {
+        <p><b>¿Lo lograste?</b> Márcala como hecha para llevar tu avance.</p>
+        <button type="button" class="btn btn-outline" (click)="markDone()">
+          <span class="material-symbols-outlined">check</span>Ya lo hice
+        </button>
+      }
+      @if (next(); as n) {
+        <a class="next" [routerLink]="[base(), n.id]">
+          <small>Siguiente guía</small>
+          <b>{{ n.title }}</b>
+          <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+        </a>
+      }
+    </footer>
+  } @else {
+    <app-empty-state icon="menu_book" title="No encontramos esta guía" message="Puede que no tengas acceso a este módulo o que el enlace haya cambiado.">
+      <a class="btn btn-primary" [routerLink]="base()">Ir al Centro de ayuda</a>
+    </app-empty-state>
+  }
+</div>

@@ -34,6 +34,7 @@ export const PORTAL_ROUTES: Routes = [
   { path: 'comunicados', children: resourceRoutes(communicationsResources('/portal/comunicados').announcements) },
   // Asambleas: convocatorias, quórum, poderes, voto en línea y actas del propietario (misma configuración de la administración).
   { path: 'asambleas', data: { permission: 'assemblies.view', feature: 'assemblies' }, children: assemblyRoutes('/portal/asambleas') },
+  { path: 'ayuda', loadChildren: () => import('../help/help.routes').then((m) => m.helpRoutes('portal')) },
   { path: 'notificaciones', title: 'Notificaciones', data: { area: 'portal' }, loadComponent: () => import('../communications/pages/notifications-inbox/notifications-inbox.page').then((m) => m.NotificationsInboxPage) },
   { path: 'mapa', data: { permission: 'map.view', feature: 'map_builder' }, children: PORTAL_MAP_ROUTES },
   { path: 'documentos', data: { permission: 'documents.view' }, children: documentRoutes(PORTAL_DOCUMENTS_BASE) },

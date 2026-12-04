@@ -1,6 +1,6 @@
 <nav aria-label="Navegación principal">
   @for (i of items(); track i.link) {
-    <a [routerLink]="i.link" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: !!i.exact }">
+    <a [routerLink]="i.link" [attr.data-tour]="'nav:' + i.link" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: !!i.exact }">
       <span class="material-symbols-outlined">{{ i.icon }}</span>
       <span class="label">{{ i.label }}</span>
     </a>

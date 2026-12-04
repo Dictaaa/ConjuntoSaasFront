@@ -9,6 +9,7 @@ import {
 import { RouterLink } from '@angular/router';
 import { Observable } from 'rxjs';
 import { environment } from '../../../../../environments/environment';
+import { BRAND, whatsappLink } from '../../../../core/brand';
 
 @Component({
   selector: 'app-contact',
@@ -31,8 +32,8 @@ export class ContactComponent {
     'Administro varios conjuntos',
   ];
 
-  readonly contactEmail = 'contacto@tudominio.com';
-  readonly whatsapp = '573000000000';
+  readonly brand = BRAND;
+  readonly whatsapp = whatsappLink('Hola, quiero una demo de Habirah');
 
   readonly loading = signal(false);
   readonly sent = signal(false);

@@ -1,6 +1,7 @@
 
 import { Component, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
+import { BRAND } from '../../../../core/brand';
 
 @Component({
   selector: 'app-landing-header',
@@ -11,4 +12,5 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
 })
 export class LandingHeaderComponent {
   readonly open = signal(false);
+  readonly brand = BRAND;
 }

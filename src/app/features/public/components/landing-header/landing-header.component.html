@@ -2,8 +2,8 @@
 <header class="landing-header">
   <div class="landing-header__inner">
     <a routerLink="/" class="brand" (click)="open.set(false)">
-      <span class="brand__icon">M</span>
-      <span class="brand__name">MiConjunto</span>
+      <span class="brand__icon">{{ brand.initial }}</span>
+      <span class="brand__name">{{ brand.name }}</span>
     </a>
 
     <nav class="desktop-nav" aria-label="Principal">

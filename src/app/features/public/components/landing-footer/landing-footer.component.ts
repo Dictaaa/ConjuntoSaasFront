@@ -1,6 +1,7 @@
 
 import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { BRAND, whatsappLink } from '../../../../core/brand';
 
 @Component({
   selector: 'app-landing-footer',
@@ -11,4 +12,6 @@ import { RouterLink } from '@angular/router';
 })
 export class LandingFooterComponent {
   readonly year = new Date().getFullYear();
+  readonly brand = BRAND;
+  readonly whatsapp = whatsappLink('Hola, quiero información sobre Habirah');
 }

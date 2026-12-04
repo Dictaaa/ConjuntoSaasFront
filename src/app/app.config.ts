@@ -1,7 +1,8 @@
 import { ApplicationConfig, LOCALE_ID, provideZoneChangeDetection } from '@angular/core';
 import { registerLocaleData } from '@angular/common';
 import localeEsCo from '@angular/common/locales/es-CO';
-import { provideRouter, withComponentInputBinding, withHashLocation } from '@angular/router';
+import { TitleStrategy, provideRouter, withComponentInputBinding, withHashLocation } from '@angular/router';
+import { BrandTitleStrategy } from './core/brand-title.strategy';
 import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
 import { routes } from './app.routes';
 import { errorInterceptor } from './core/http/error.interceptor';
@@ -15,6 +16,8 @@ export const appConfig: ApplicationConfig = {
   providers: [
     provideZoneChangeDetection({ eventCoalescing: true }),
     { provide: LOCALE_ID, useValue: 'es-CO' },
+    // Pestaña del navegador: "<página> · Habirah"
+    { provide: TitleStrategy, useClass: BrandTitleStrategy },
     // withComponentInputBinding: params, query params y data de la ruta llegan a los input() (ej. ?plan= en /contacto)
     provideRouter(routes, withComponentInputBinding(), withHashLocation()),
     provideHttpClient(

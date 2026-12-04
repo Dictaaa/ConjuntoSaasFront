@@ -1,7 +1,7 @@
 <div class="brand">
   <span class="brand__logo material-symbols-outlined">domain</span>
   <span class="brand__text">
-    <strong>Conjuntos</strong>
+    <strong>{{ brandName }}</strong>
     @if (subtitle()) { <small>{{ subtitle() }}</small> }
   </span>
 </div>
@@ -13,6 +13,7 @@
       <a
         class="nav__link"
         [routerLink]="i.link"
+        [attr.data-tour]="'nav:' + i.link"
         routerLinkActive="is-active"
         [routerLinkActiveOptions]="{ exact: !!i.exact }"
         (click)="navigated.emit()"

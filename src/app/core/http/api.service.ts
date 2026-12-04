@@ -37,8 +37,9 @@ export class ApiService {
     const params = query && 'page' in query && 'limit' in query ? toListParams(query as ListQuery) : (query as Params | undefined);
     return this.http.get<unknown>(this.base + path, { params: this.toParams(params) }).pipe(map((b) => toPage<T>(b)));
   }
-  post<T>(path: string, body?: unknown): Observable<T> {
-    return this.http.post<unknown>(this.base + path, body ?? {}).pipe(map((b) => unwrap<T>(b)));
+  post<T>(path: string, body?: unknown, opts: { silent?: boolean } = {}): Observable<T> {
+    const context = opts.silent ? new HttpContext().set(SILENT_ERRORS, true) : undefined;
+    return this.http.post<unknown>(this.base + path, body ?? {}, { context }).pipe(map((b) => unwrap<T>(b)));
   }
   put<T>(path: string, body?: unknown): Observable<T> {
     return this.http.put<unknown>(this.base + path, body ?? {}).pipe(map((b) => unwrap<T>(b)));

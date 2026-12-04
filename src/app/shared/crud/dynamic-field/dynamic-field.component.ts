@@ -18,7 +18,8 @@ let seq = 0;
   imports: [ReactiveFormsModule, FormErrorComponent, RelationSelectComponent, FileUploadComponent],
   templateUrl: './dynamic-field.component.html',
   styleUrl: './dynamic-field.component.scss',
-  host: { '[class.full]': 'field().full || field().type === "textarea"', '[class.invalid]': 'invalid' },
+  // data-tour: los tutoriales guiados pueden señalar un campo concreto ("field:<key>")
+  host: { '[class.full]': 'field().full || field().type === "textarea"', '[class.invalid]': 'invalid', '[attr.data-tour]': "'field:' + field().key" },
 })
 export class DynamicFieldComponent {
   readonly field = input.required<FieldDef>();

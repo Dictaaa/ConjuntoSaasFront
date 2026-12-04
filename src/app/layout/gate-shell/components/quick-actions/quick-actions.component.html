@@ -1,6 +1,6 @@
 <nav class="actions" aria-label="Acciones de portería">
   @for (a of actions(); track a.link) {
-    <a [routerLink]="a.link" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: !!a.exact }">
+    <a [routerLink]="a.link" [attr.data-tour]="'nav:' + a.link" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: !!a.exact }">
       <span class="material-symbols-outlined">{{ a.icon }}</span>
       <span>{{ a.label }}</span>
     </a>

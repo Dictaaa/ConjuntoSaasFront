@@ -1,0 +1,148 @@
+@if (open()) {
+  <section class="chat" role="dialog" aria-label="Asistente virtual" aria-modal="false">
+    <header class="chat__head">
+      <span class="chat__avatar material-symbols-outlined" aria-hidden="true">smart_toy</span>
+      <div class="chat__who">
+        <strong>Asistente Habirah</strong>
+        <small>
+          @if (assistant.mode() === 'rules') { Modo básico · preguntas frecuentes } @else { Te ayudo a usar la app }
+        </small>
+      </div>
+      @if (assistant.hasConversation()) {
+        <button type="button" class="chat__icon" (click)="reset()" aria-label="Nueva conversación" title="Nueva conversación">
+          <span class="material-symbols-outlined">restart_alt</span>
+        </button>
+      }
+      <button type="button" class="chat__icon" (click)="open.set(false)" aria-label="Cerrar el asistente">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+    </header>
+
+    <div class="chat__list" #list aria-live="polite">
+      @for (m of assistant.messages(); track m; let i = $index) {
+        <div class="msg" [class.msg--user]="m.role === 'user'" [class.msg--error]="m.error">
+          <p class="msg__text">{{ m.text }}</p>
+
+          <!-- Dónde está -->
+          @if (m.guide; as g) {
+            <div class="msg__actions">
+              @if (canDo(g)) {
+                <!-- Tutorial interactivo: lo lleva a la pantalla y le va indicando qué hacer -->
+                <button type="button" class="chip chip--primary" (click)="doWithMe(g)">
+                  <span class="material-symbols-outlined" aria-hidden="true">play_arrow</span>Hazlo conmigo
+                </button>
+              } @else if (g.target) {
+                <button type="button" class="chip chip--primary" (click)="show(g)">
+                  <span class="material-symbols-outlined" aria-hidden="true">near_me</span>Mostrarme
+                </button>
+              }
+              @if (guideLink(g); as link) {
+                <button type="button" class="chip" (click)="go(link)">
+                  <span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Ver guía con imágenes
+                </button>
+              }
+              @if (g.route) {
+                <button type="button" class="chip" (click)="go(g.route)">
+                  Ir a {{ g.label }}<span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+                </button>
+              }
+            </div>
+          }
+
+          <!-- Acción propuesta: solo se ejecuta si el usuario confirma -->
+          @if (m.proposal; as p) {
+            <div class="proposal" [attr.data-state]="m.proposalState">
+              <p class="proposal__title">
+                <span class="material-symbols-outlined" aria-hidden="true">task_alt</span>{{ p.title }}
+              </p>
+              <dl class="proposal__lines">
+                @for (l of p.lines; track l.label) {
+                  <div><dt>{{ l.label }}</dt><dd>{{ l.value }}</dd></div>
+                }
+              </dl>
+              @if (p.notes) { <p class="proposal__notes">{{ p.notes }}</p> }
+
+              @switch (m.proposalState) {
+                @case ('pending') {
+                  <p class="proposal__ask">¿Autorizas que lo haga por ti?</p>
+                  <div class="proposal__buttons">
+                    <button type="button" class="btn btn-ghost proposal__btn" (click)="cancel(i)">Cancelar</button>
+                    <button type="button" class="btn btn-primary proposal__btn" (click)="confirm(i)">Confirmar</button>
+                  </div>
+                }
+                @case ('running') {
+                  <p class="proposal__status"><span class="spinner" aria-hidden="true"></span>Procesando…</p>
+                }
+                @case ('done') {
+                  <p class="proposal__status proposal__status--ok">
+                    <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>{{ m.result?.message }}
+                  </p>
+                  @if (m.result?.route; as r) {
+                    <button type="button" class="chip" (click)="go(r)">Ver<span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span></button>
+                  }
+                }
+                @case ('error') {
+                  <p class="proposal__status proposal__status--error">
+                    <span class="material-symbols-outlined" aria-hidden="true">error</span>{{ m.result?.message }}
+                  </p>
+                  <div class="proposal__buttons">
+                    <button type="button" class="btn btn-ghost proposal__btn" (click)="cancel(i)">Descartar</button>
+                  </div>
+                }
+                @case ('cancelled') {
+                  <p class="proposal__status">Cancelado. No se hizo ningún cambio.</p>
+                }
+              }
+            </div>
+          }
+
+          @if (m.startTour) {
+            <div class="msg__actions">
+              <button type="button" class="chip chip--primary" (click)="startTour()">
+                <span class="material-symbols-outlined" aria-hidden="true">explore</span>Ver la guía completa
+              </button>
+            </div>
+          }
+
+          @if (m.suggestions?.length && i === assistant.messages().length - 1) {
+            <div class="msg__actions">
+              @for (s of m.suggestions; track s) {
+                <button type="button" class="chip" (click)="ask(s)" [disabled]="assistant.loading()">{{ s }}</button>
+              }
+            </div>
+          }
+        </div>
+      }
+
+      @if (assistant.loading()) {
+        <div class="msg typing" aria-label="El asistente está escribiendo"><i></i><i></i><i></i></div>
+      }
+    </div>
+
+    <form class="chat__input" (submit)="submit($event)">
+      <textarea
+        #field
+        rows="1"
+        maxlength="2000"
+        placeholder="Escribe tu pregunta…"
+        aria-label="Mensaje para el asistente"
+        [value]="draft()"
+        (input)="draft.set($any($event.target).value)"
+        (keydown)="onKey($event)"></textarea>
+      <button type="submit" class="send" [disabled]="!draft().trim() || assistant.loading()" aria-label="Enviar">
+        <span class="material-symbols-outlined">send</span>
+      </button>
+    </form>
+    <p class="chat__legal">Las acciones solo se realizan si las confirmas.</p>
+  </section>
+}
+
+<button
+  type="button"
+  class="fab"
+  [class.is-open]="open()"
+  (click)="toggle()"
+  [attr.aria-expanded]="open()"
+  [attr.aria-label]="open() ? 'Cerrar el asistente' : 'Abrir el asistente virtual'">
+  <span class="material-symbols-outlined">{{ open() ? 'close' : 'smart_toy' }}</span>
+</button>

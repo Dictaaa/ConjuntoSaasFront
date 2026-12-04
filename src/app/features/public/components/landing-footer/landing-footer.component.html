@@ -3,8 +3,8 @@
   <div class="landing-footer__content">
     <div class="footer-brand">
       <a routerLink="/" class="brand">
-        <span class="brand__icon">M</span>
-        <span class="brand__name">MiConjunto</span>
+        <span class="brand__icon">{{ brand.initial }}</span>
+        <span class="brand__name">{{ brand.name }}</span>
       </a>
 
       <p>
@@ -28,9 +28,20 @@
         <li><a routerLink="/contacto">Contacto</a></li>
       </ul>
     </div>
+
+    <div class="footer-column">
+      <p class="eyebrow">Contacto</p>
+      <ul>
+        <li>
+          <a [href]="whatsapp" target="_blank" rel="noopener noreferrer" class="footer-whatsapp">
+            <span class="material-symbols-outlined" aria-hidden="true">chat</span>WhatsApp {{ brand.whatsappLabel }}
+          </a>
+        </li>
+      </ul>
+    </div>
   </div>
 
   <div class="landing-footer__bottom">
-    © {{ year }} MiConjunto. Todos los derechos reservados.
+    © {{ year }} {{ brand.name }}. Todos los derechos reservados.
   </div>
 </footer>

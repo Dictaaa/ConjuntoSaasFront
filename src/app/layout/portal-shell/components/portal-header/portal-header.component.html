@@ -7,14 +7,15 @@
     </span>
   </a>
   <div class="bar-end">
-    <app-notification-menu link="/portal/notificaciones" />
+    <app-tour-button area="portal" />
+    <app-notification-menu link="/portal/notificaciones" data-tour="notifications" />
     <app-user-menu />
   </div>
 </div>
 
 <nav class="tabs" aria-label="Menú del portal">
   @for (i of items(); track i.link) {
-    <a [routerLink]="i.link" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: !!i.exact }">
+    <a [routerLink]="i.link" [attr.data-tour]="'nav:' + i.link" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: !!i.exact }">
       <span class="material-symbols-outlined">{{ i.icon }}</span>{{ i.label }}
     </a>
   }

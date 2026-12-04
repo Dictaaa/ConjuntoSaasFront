@@ -2,6 +2,7 @@ import { Component, computed, input, output } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { NavSection, filterNav } from '../../../navigation';
 import { injectNavFilter } from '../../../nav-filter';
+import { BRAND } from '../../../../core/brand';
 
 @Component({
   selector: 'app-sidebar',
@@ -12,6 +13,7 @@ import { injectNavFilter } from '../../../nav-filter';
 })
 export class SidebarComponent {
   private readonly allowed = injectNavFilter();
+  readonly brandName = BRAND.name;
 
   readonly sections = input.required<NavSection[]>();
   readonly subtitle = input<string>('');

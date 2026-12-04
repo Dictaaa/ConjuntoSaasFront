@@ -1,0 +1,91 @@
+@if (tour.step(); as s) {
+  <div class="tour" [class.tour--interactive]="!!shields()">
+    <!-- Oscurece la pantalla; con un elemento resaltado, la sombra del "hueco" hace de fondo oscuro -->
+    @if (hole(); as h) {
+      <div
+        class="tour__hole"
+        [class.tour__hole--click]="s.click"
+        [style.top.px]="h.top"
+        [style.left.px]="h.left"
+        [style.width.px]="h.width"
+        [style.height.px]="h.height"
+        aria-hidden="true"></div>
+    } @else {
+      <div class="tour__backdrop" aria-hidden="true"></div>
+    }
+
+    <!-- Bloquea clics en la app; en los tutoriales de tareas deja libre lo resaltado para usarlo -->
+    @if (shields(); as parts) {
+      @for (p of parts; track $index) {
+        <div class="tour__shield" [style.top.px]="p.top" [style.left.px]="p.left" [style.width.px]="p.width" [style.height.px]="p.height" aria-hidden="true"></div>
+      }
+    } @else {
+      <div class="tour__shield tour__shield--full" aria-hidden="true"></div>
+    }
+
+    <div
+      #card
+      class="tour__card"
+      [class.is-centered]="pos().placement === 'center'"
+      [attr.data-placement]="pos().placement"
+      [style.top.px]="pos().placement === 'center' ? null : pos().top"
+      [style.left.px]="pos().placement === 'center' ? null : pos().left"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="tour-title"
+      aria-describedby="tour-text"
+      tabindex="-1">
+
+      <div class="tour__head">
+        @if (s.icon) {
+          <span class="tour__icon material-symbols-outlined" aria-hidden="true">{{ s.icon }}</span>
+        }
+        <span class="tour__count">
+          @if (tour.taskTitle(); as t) { <b>{{ t }}</b><br /> }
+          @if (tour.total() > 1) { Paso {{ tour.index() + 1 }} de {{ tour.total() }} }
+        </span>
+        <button type="button" class="tour__close" (click)="tour.finish()" aria-label="Cerrar la guía">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+
+      <h2 id="tour-title" class="tour__title">{{ s.title }}</h2>
+      <p id="tour-text" class="tour__text">{{ s.text }}</p>
+
+      @if (s.click && hole()) {
+        <p class="tour__hint">
+          <span class="material-symbols-outlined" aria-hidden="true">touch_app</span>Pulsa el elemento resaltado
+        </p>
+      } @else if (waiting()) {
+        <p class="tour__hint tour__hint--muted">
+          <span class="spinner" aria-hidden="true"></span>Buscando en la pantalla…
+        </p>
+      }
+
+      @if (tour.total() > 1) {
+        <div class="tour__progress" aria-hidden="true">
+          <span [style.width.%]="((tour.index() + 1) / tour.total()) * 100"></span>
+        </div>
+      }
+
+      @if (tour.total() === 1) {
+        <!-- Un solo paso (el asistente mostrando dónde está algo) -->
+        <div class="tour__actions tour__actions--single">
+          <button type="button" class="btn btn-primary tour__btn" (click)="tour.finish()">Entendido</button>
+        </div>
+      } @else {
+        <div class="tour__actions">
+          @if (tour.isFirst()) {
+            <button type="button" class="tour__skip" (click)="tour.finish()">{{ tour.taskTitle() ? 'Salir' : 'Saltar guía' }}</button>
+          } @else {
+            <button type="button" class="btn btn-ghost tour__btn" (click)="tour.prev()">Atrás</button>
+          }
+          <button type="button" class="btn btn-primary tour__btn" (click)="tour.next()">
+            @if (tour.isLast()) { Terminar } @else if (tour.isFirst() && !tour.taskTitle()) { Empezar } @else { Siguiente }
+            @if (!tour.isLast()) { <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span> }
+          </button>
+        </div>
+      }
+    </div>
+  </div>
+}

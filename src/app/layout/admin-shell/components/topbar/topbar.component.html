@@ -2,7 +2,7 @@
   <span class="material-symbols-outlined">menu</span>
 </button>
 
-<div class="context">
+<div class="context" data-tour="context">
   @if (area() === 'platform') {
     <strong>Consola de la plataforma</strong>
   } @else if (ctx.active()) {
@@ -14,6 +14,7 @@
 </div>
 
 <div class="actions">
-  @if (area() === 'admin') { <app-notification-menu /> }
+  <app-tour-button [area]="area()" />
+  @if (area() === 'admin') { <app-notification-menu data-tour="notifications" /> }
   <app-user-menu />
 </div>

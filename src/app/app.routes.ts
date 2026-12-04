@@ -78,6 +78,7 @@ export const routes: Routes = [
       { path: 'documentos', data: { permission: 'documents.view' }, loadChildren: () => import('./features/documents/documents.routes').then((m) => m.DOCUMENTS_ROUTES) },
       { path: 'asambleas', data: { permission: ['assemblies.view', 'votings.view'], feature: 'assemblies' }, loadChildren: () => import('./features/assemblies/assemblies.routes').then((m) => m.ASSEMBLIES_ROUTES) },
       { path: 'rrhh', data: { permission: ['employees.view', 'shifts.view', 'attendance.view', 'payroll.view', 'tasks.view'] }, loadChildren: () => import('./features/hr/hr.routes').then((m) => m.HR_ROUTES) },
+      { path: 'ayuda', loadChildren: () => import('./features/help/help.routes').then((m) => m.helpRoutes('admin')) },
       { path: 'notificaciones', title: 'Notificaciones', data: { area: 'admin' }, loadComponent: () => import('./features/communications/pages/notifications-inbox/notifications-inbox.page').then((m) => m.NotificationsInboxPage) },
     ],
   },

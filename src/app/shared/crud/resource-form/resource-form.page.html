@@ -9,7 +9,7 @@
 } @else if (!form()) {
   <div class="card"><app-loading variant="skeleton" [rows]="8" /></div>
 } @else {
-  <form [formGroup]="form()!.group" (ngSubmit)="submit()" novalidate>
+  <form [formGroup]="form()!.group" (ngSubmit)="submit()" novalidate data-tour="form">
     @if (generalErrors().length) {
       <div class="form-alert" role="alert" tabindex="-1">
         @for (m of generalErrors(); track $index) { <p>{{ m }}</p> }
@@ -38,7 +38,7 @@
 
     <div class="actions">
       <a class="btn btn-outline" [routerLink]="backLink()">Cancelar</a>
-      <button type="submit" class="btn btn-primary" [disabled]="saving()">
+      <button type="submit" class="btn btn-primary" data-tour="save" [disabled]="saving()">
         {{ saving() ? 'Guardando…' : isEdit() ? 'Guardar cambios' : 'Crear ' + resource().labels.singular }}
       </button>
     </div>
