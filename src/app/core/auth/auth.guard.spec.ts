@@ -1,3 +1,4 @@
+import { environment } from '../../../environments/environment';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
@@ -11,7 +12,7 @@ import { areaGuard, authGuard, permissionGuard, platformGuard } from './auth.gua
 import { SessionService } from './session.service';
 import { TokenService } from './token.service';
 
-const API = '/api/v1';
+const API = environment.apiUrl;
 const state = (url: string) => ({ url }) as RouterStateSnapshot;
 const route = (data: Record<string, unknown> = {}) => ({ data }) as unknown as ActivatedRouteSnapshot;
 const access = (permissions: string[], features: Record<string, boolean> = {}) => ({

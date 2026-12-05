@@ -37,3 +37,45 @@
 @media (max-width: 720px) {
   .scan { grid-template-columns: 1fr; }
 }
+
+// ---------- Modo: cámara o lector ----------
+.modes {
+  display: inline-flex;
+  gap: 0.25rem;
+  margin-bottom: var(--space-4);
+  padding: 0.25rem;
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius-full);
+  background: var(--c-white);
+}
+.mode {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 1rem;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--c-muted);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  &--on { background: var(--c-primary); color: #fff; }
+  .material-symbols-outlined { font-size: 20px; }
+}
+
+.camera {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-5);
+}
+.camera__side { display: grid; gap: var(--space-4); }
+.camera__main { min-width: 0; .result { margin-top: var(--space-3); padding: var(--space-4); } }
+.manual summary { cursor: pointer; color: var(--c-primary-dark); font-weight: 600; font-size: var(--text-sm); }
+.manual__form { display: flex; gap: 0.5rem; margin-top: 0.5rem; input { flex: 1; min-width: 0; } }
+.mono { font-family: var(--font-mono, monospace); letter-spacing: 0.03em; }
+
+@media (max-width: 860px) {
+  .camera { grid-template-columns: 1fr; }
+}

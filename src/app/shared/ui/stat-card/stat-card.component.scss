@@ -2,6 +2,9 @@
   --tone: var(--c-primary-dark);
   --tone-bg: var(--c-primary-soft);
   display: block;
+  min-width: 0; // dentro de una cuadrícula, que pueda encogerse en vez de desbordarla
+  // El tamaño del monto depende del ancho de la tarjeta (no de la pantalla): cabe aunque haya 4 tarjetas en un celular.
+  container-type: inline-size;
 }
 :host([data-tone='info']) { --tone: var(--c-info); --tone-bg: var(--c-info-soft); }
 :host([data-tone='success']) { --tone: var(--c-success); --tone-bg: var(--c-success-soft); }
@@ -17,12 +20,13 @@
   border-radius: var(--radius-xl);
   background: var(--c-white);
   box-shadow: var(--shadow-sm);
+  min-width: 0;
   transition: box-shadow var(--transition-fast), border-color var(--transition-fast);
 }
 a.card-inner:hover { border-color: var(--c-line-dark); box-shadow: var(--shadow-md); }
 
 .top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
-.label { color: var(--c-muted); font-size: var(--text-sm); font-weight: 500; }
+.label { min-width: 0; color: var(--c-muted); font-size: var(--text-sm); font-weight: 500; overflow-wrap: anywhere; }
 .icon {
   display: grid;
   place-items: center;
@@ -31,10 +35,14 @@ a.card-inner:hover { border-color: var(--c-line-dark); box-shadow: var(--shadow-
   border-radius: var(--radius-md);
   background: var(--tone-bg);
   color: var(--tone);
+  flex: 0 0 auto;
   font-size: 20px;
 }
 .value {
-  font-size: var(--text-2xl);
+  min-width: 0;
+  // Se reduce en tarjetas angostas (montos como $125.430.000) y, si aun así no cabe, parte la cifra en vez de salirse.
+  font-size: clamp(1rem, 9cqi, var(--text-2xl));
+  overflow-wrap: anywhere;
   font-weight: 700;
   line-height: 1.2;
   font-variant-numeric: tabular-nums;
@@ -47,3 +55,9 @@ a.card-inner:hover { border-color: var(--c-line-dark); box-shadow: var(--shadow-
   background: var(--c-sand);
 }
 .hint { color: var(--c-muted); font-size: var(--text-xs); }
+
+// Tarjetas angostas (2 por fila en un celular): menos relleno para dejarle espacio al monto.
+@container (max-width: 200px) {
+  .card-inner { padding: var(--space-3); gap: var(--space-1); }
+  .icon { width: 28px; height: 28px; font-size: 16px; }
+}

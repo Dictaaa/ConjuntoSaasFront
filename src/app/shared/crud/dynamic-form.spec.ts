@@ -98,3 +98,26 @@ describe('Configuraciones de recursos', () => {
     expect('birthDate' in body).toBeFalse();
   });
 });
+
+describe('Ayuda de los campos (help)', () => {
+  it('muestra el ícono (i) con la explicación solo en los campos que la tienen', async () => {
+    const { TestBed } = await import('@angular/core/testing');
+    const { FormControl } = await import('@angular/forms');
+    const { DynamicFieldComponent } = await import('./dynamic-field/dynamic-field.component');
+    const render = (field: unknown) => {
+      const f = TestBed.createComponent(DynamicFieldComponent);
+      f.componentRef.setInput('field', field);
+      f.componentRef.setInput('control', new FormControl(null));
+      f.detectChanges();
+      return f;
+    };
+    const f = render({ key: 'coefficient', label: 'Coeficiente de copropiedad', type: 'decimal', help: 'Porcentaje del inmueble sobre el conjunto' });
+    const el = f.nativeElement as HTMLElement;
+    const btn = el.querySelector<HTMLButtonElement>('app-info-tip button');
+    expect(btn).not.toBeNull();
+    btn!.click();
+    f.detectChanges();
+    expect(el.querySelector('[role="tooltip"]')?.textContent).toContain('Porcentaje del inmueble');
+    expect((render({ key: 'name', label: 'Nombre', type: 'text' }).nativeElement as HTMLElement).querySelector('app-info-tip')).toBeNull();
+  });
+});

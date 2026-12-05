@@ -75,10 +75,10 @@ export function unitRights(u: MyUnit): string[] {
     }
   `,
   styles: `
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: var(--space-4); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: var(--space-4); }
     .head { display: flex; justify-content: space-between; align-items: center; gap: var(--space-2); h2 { margin: 0; } }
     .tag { font-size: 0.8rem; padding: 0 var(--space-2); border-radius: 999px; background: var(--c-sand); }
-    .facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: var(--space-2); margin: 0 0 var(--space-3);
+    .facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(110px, 100%), 1fr)); gap: var(--space-2); margin: 0 0 var(--space-3);
       dt { font-size: 0.8rem; color: var(--c-muted); } dd { margin: 0; } }
     .muted { color: var(--c-muted); }
     .links { display: flex; flex-wrap: wrap; gap: var(--space-2); }

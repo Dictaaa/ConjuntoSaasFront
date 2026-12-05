@@ -48,7 +48,7 @@ export const PERSONS_RESOURCE: ResourceConfig = {
     {
       title: 'Identificación',
       fields: [
-        { key: 'personKind', label: 'Tipo de persona', type: 'select', options: optionsOf(PERSON_KINDS), default: 'natural', required: true },
+        { key: 'personKind', label: 'Tipo de persona', help: 'Natural: una persona. Jurídica: una empresa (por ejemplo, la dueña de un local); en ese caso se usa la razón social y el NIT.', type: 'select', options: optionsOf(PERSON_KINDS), default: 'natural', required: true },
         { key: 'documentType', label: 'Tipo de documento', type: 'select', options: optionsOf(DOCUMENT_TYPES), default: 'CC', required: true },
         { key: 'documentNumber', label: 'Número de documento', type: 'text', required: true, minLength: 3, maxLength: 30,
           pattern: /^[0-9A-Za-z.-]+$/, messages: { pattern: 'Solo números, letras, puntos y guiones' } },
@@ -67,7 +67,7 @@ export const PERSONS_RESOURCE: ResourceConfig = {
         { key: 'mobile', label: 'Celular', type: 'tel', maxLength: 30 },
         { key: 'whatsapp', label: 'WhatsApp', type: 'tel', maxLength: 30, hint: 'Si es distinto al celular' },
         { key: 'phone', label: 'Teléfono fijo', type: 'tel', maxLength: 30 },
-        { key: 'correspondenceAddress', label: 'Dirección de correspondencia', type: 'text', maxLength: 500, full: true },
+        { key: 'correspondenceAddress', label: 'Dirección de correspondencia', help: 'Dónde enviarle cartas o citaciones si es distinta del inmueble, por ejemplo propietarios que no viven en el conjunto.', type: 'text', maxLength: 500, full: true },
       ],
     },
     {

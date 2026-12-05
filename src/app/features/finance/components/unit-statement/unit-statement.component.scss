@@ -17,17 +17,17 @@ h2 {
 
 .stats {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
   gap: var(--space-4);
 }
 
 .summary {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr));
   gap: var(--space-4);
-  div { display: grid; gap: var(--space-1); }
+  div { display: grid; gap: var(--space-1); min-width: 0; }
   span { color: var(--c-muted); font-size: var(--text-sm); }
-  strong { font-variant-numeric: tabular-nums; }
+  strong { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
   .danger strong { color: var(--c-danger); }
 }
 

@@ -65,7 +65,7 @@ export function votingForm(assembly: any): FormSection[] {
         ...(agenda.length
           ? [{ key: 'agendaItemId', label: 'Punto del orden del día', type: 'select' as const, options: agenda.map((a) => ({ value: a.id, label: `${a.itemOrder}. ${a.title}` })) }]
           : []),
-        { key: 'votingType', label: 'Regla de decisión', type: 'select', options: optionsOf(VOTING_TYPES), default: 'simple_majority', required: true, full: true },
+        { key: 'votingType', label: 'Regla de decisión', help: 'Qué se necesita para aprobar este punto. La mayoría de decisiones se toman con más del 50 % de los coeficientes presentes, pero algunas exigen el 70 % de todos los coeficientes, como reformar el reglamento o ciertas cuotas extraordinarias (Ley 675 de 2001, arts. 45 y 46).', type: 'select', options: optionsOf(VOTING_TYPES), default: 'simple_majority', required: true, full: true },
         {
           key: 'requiredMajorityPct',
           label: 'Mayoría requerida',
@@ -149,7 +149,7 @@ export function assembliesResources(base: string, opts: { staff?: boolean } = {}
         { key: 'title', label: 'Título', type: 'text', required: true, minLength: 3, maxLength: 200, full: true, placeholder: 'Ej. Asamblea general ordinaria 2027' },
         { key: 'assemblyType', label: 'Tipo', type: 'select', options: optionsOf(ASSEMBLY_TYPES), default: 'ordinary', createOnly: true },
         { key: 'modality', label: 'Modalidad', type: 'select', options: optionsOf(ASSEMBLY_MODALITIES), default: 'in_person' },
-        { key: 'fiscalYear', label: 'Año del ejercicio', type: 'number', min: 2000, max: 2100 },
+        { key: 'fiscalYear', label: 'Año del ejercicio', help: 'Año cuyas cuentas y presupuesto se revisan en esta asamblea.', type: 'number', min: 2000, max: 2100 },
         { key: 'description', label: 'Descripción', type: 'textarea', maxLength: 5000, full: true },
       ],
     },
@@ -157,8 +157,8 @@ export function assembliesResources(base: string, opts: { staff?: boolean } = {}
       title: 'Convocatoria',
       description: 'Ordinaria: 15 días hábiles de antelación. Extraordinaria: 5 días calendario. Se valida al convocar.',
       fields: [
-        { key: 'firstCallAt', label: 'Primera convocatoria', type: 'datetime', required: true },
-        { key: 'secondCallAt', label: 'Segunda convocatoria', type: 'datetime', hint: 'Si no hay quórum, desde esta hora basta con dos propietarios' },
+        { key: 'firstCallAt', label: 'Primera convocatoria', help: 'Fecha y hora de la asamblea. Para decidir se necesita quórum: propietarios que sumen más del 50 % de los coeficientes.', type: 'datetime', required: true },
+        { key: 'secondCallAt', label: 'Segunda convocatoria', help: 'Si en la primera convocatoria no hay quórum, la ley permite una segunda reunión (el tercer día hábil siguiente, a las 8:00 p. m.) que decide con cualquier número de propietarios (Ley 675 de 2001, art. 41).', type: 'datetime', hint: 'Si no hay quórum, desde esta hora basta con dos propietarios' },
         {
           key: 'quorumRequiredPct',
           label: 'Quórum requerido',
@@ -352,7 +352,7 @@ export function assembliesResources(base: string, opts: { staff?: boolean } = {}
             description: 'El derecho a voto se calcula solo: un inmueble con cartera vencida tiene voz pero no voto.',
             fields: [
               { key: 'unitId', label: 'Inmueble', type: 'relation', relation: UNITS_SOURCE, required: true },
-              { key: 'attendanceType', label: 'Asiste como', type: 'select', options: optionsOf(ATTENDANCE_TYPES), default: 'owner', required: true },
+              { key: 'attendanceType', label: 'Asiste como', help: 'Propietario: el dueño en persona. Apoderado: alguien que va en su nombre con un poder firmado. Representante legal: cuando el dueño es una empresa.', type: 'select', options: optionsOf(ATTENDANCE_TYPES), default: 'owner', required: true },
               { key: 'attendeePersonId', label: 'Persona', type: 'relation', relation: PERSONS_SOURCE, required: true, hint: 'Propietario vigente, o apoderado con poder validado' },
               ...(r.modality !== 'in_person' ? [{ key: 'isVirtual', label: 'Asiste de forma virtual', type: 'boolean' as const, default: r.modality === 'virtual' }] : []),
             ],
@@ -378,7 +378,7 @@ export function assembliesResources(base: string, opts: { staff?: boolean } = {}
             fields: [
               { key: 'unitId', label: 'Inmueble', type: 'relation', relation: UNITS_SOURCE, required: true },
               { key: 'grantorPersonId', label: 'Otorga (propietario)', type: 'relation', relation: PERSONS_SOURCE, required: true },
-              { key: 'proxyPersonId', label: 'Apoderado', type: 'relation', relation: PERSONS_SOURCE, required: true },
+              { key: 'proxyPersonId', label: 'Apoderado', help: 'Persona que el propietario autoriza, con un poder, para asistir y votar en su nombre.', type: 'relation', relation: PERSONS_SOURCE, required: true },
               { key: 'validUntil', label: 'Válido hasta', type: 'date' },
             ],
           },

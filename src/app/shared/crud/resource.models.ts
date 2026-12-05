@@ -74,6 +74,8 @@ export interface FieldDef {
   default?: unknown;
   placeholder?: string;
   hint?: string;
+  /** Explicación del campo en un ícono (i) junto a la etiqueta: qué es y para qué sirve (para campos poco conocidos). */
+  help?: string;
   /** Unidad que se muestra junto al campo (m², %, $). */
   suffix?: string;
   /** Ocupa toda la fila. */

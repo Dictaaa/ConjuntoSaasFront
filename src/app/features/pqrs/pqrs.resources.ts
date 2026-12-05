@@ -292,7 +292,7 @@ export function pqrsResources(base: string, opts: { staffTabs?: boolean } = {}):
         fields: [
           { key: 'code', label: 'Código', type: 'text', required: true, maxLength: 30, placeholder: 'Ej. SEG', hint: 'Se guarda en mayúsculas' },
           { key: 'name', label: 'Nombre', type: 'text', required: true, maxLength: 150, placeholder: 'Ej. Seguridad' },
-          { key: 'defaultSlaHours', label: 'Plazo de respuesta', type: 'number', min: 1, max: 8760, suffix: 'h', hint: 'Ley 1755 de 2015: 15 días hábiles para peticiones' },
+          { key: 'defaultSlaHours', label: 'Plazo de respuesta', help: 'Tiempo máximo para responder las solicitudes de esta categoría. Las que lo superan se marcan como vencidas.', type: 'number', min: 1, max: 8760, suffix: 'h', hint: 'Ley 1755 de 2015: 15 días hábiles para peticiones' },
           { key: 'isActive', label: 'Activa', type: 'boolean', default: true },
         ],
       },
@@ -314,7 +314,7 @@ export function pqrsResources(base: string, opts: { staffTabs?: boolean } = {}):
             title: 'Categoría',
             fields: [
               { key: 'name', label: 'Nombre', type: 'text', required: true, maxLength: 150 },
-              { key: 'defaultSlaHours', label: 'Plazo de respuesta', type: 'number', min: 1, max: 8760, suffix: 'h' },
+              { key: 'defaultSlaHours', label: 'Plazo de respuesta', help: 'Tiempo máximo para responder las solicitudes de esta categoría. Las que lo superan se marcan como vencidas.', type: 'number', min: 1, max: 8760, suffix: 'h' },
               { key: 'isActive', label: 'Activa', type: 'boolean' },
             ],
           },

@@ -62,7 +62,7 @@ export const MAP_LAYERS_RESOURCE: ResourceConfig = {
       fields: [
         { key: 'canvasWidth', label: 'Ancho', type: 'number', required: true, min: 100, max: 20000, default: 1200 },
         { key: 'canvasHeight', label: 'Alto', type: 'number', required: true, min: 100, max: 20000, default: 800 },
-        { key: 'metersPerUnit', label: 'Metros por unidad', type: 'decimal', min: 0.0001, step: 0.0001, hint: 'Opcional: la escala del plano' },
+        { key: 'metersPerUnit', label: 'Metros por unidad', help: 'A cuántos metros reales equivale una unidad del plano. Sirve para que las medidas y la regla del editor coincidan con la realidad.', type: 'decimal', min: 0.0001, step: 0.0001, hint: 'Opcional: la escala del plano' },
         { key: 'backgroundFileId', label: 'Imagen de fondo', type: 'file', accept: 'image/*', maxSizeMb: 10, full: true, hint: 'JPG o PNG, hasta 10 MB' },
       ],
     },

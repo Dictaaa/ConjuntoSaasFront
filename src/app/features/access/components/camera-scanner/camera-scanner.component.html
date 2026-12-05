@@ -1,0 +1,46 @@
+<div class="cam" [class.cam--flash]="flash()" [attr.data-state]="state()">
+  <video #video class="cam__video" playsinline muted aria-label="Vista de la cámara"></video>
+
+  @switch (state()) {
+    @case ('scanning') {
+      <div class="cam__frame" aria-hidden="true"><i></i><i></i><i></i><i></i><span class="cam__laser"></span></div>
+      <p class="cam__msg">Apunta al código QR</p>
+    }
+    @case ('paused') {
+      <div class="cam__frame cam__frame--paused" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <p class="cam__msg"><span class="spinner" aria-hidden="true"></span>Validando…</p>
+    }
+    @case ('starting') {
+      <p class="cam__msg cam__msg--center"><span class="spinner" aria-hidden="true"></span>Encendiendo la cámara…</p>
+    }
+    @case ('denied') {
+      <div class="cam__msg cam__msg--center cam__msg--box" role="alert">
+        <span class="material-symbols-outlined" aria-hidden="true">no_photography</span>
+        <b>No hay permiso para usar la cámara</b>
+        <small>Toca el candado de la barra de direcciones, permite la cámara y vuelve a intentarlo.</small>
+        <button type="button" class="btn btn-primary btn-sm" (click)="start()">Reintentar</button>
+      </div>
+    }
+    @case ('unavailable') {
+      <div class="cam__msg cam__msg--center cam__msg--box" role="alert">
+        <span class="material-symbols-outlined" aria-hidden="true">videocam_off</span>
+        <b>Este equipo no tiene una cámara disponible</b>
+        <small>Usa un lector de códigos o escribe el código en el campo.</small>
+      </div>
+    }
+    @default {
+      <div class="cam__msg cam__msg--center cam__msg--box" role="alert">
+        <span class="material-symbols-outlined" aria-hidden="true">error</span>
+        <b>No se pudo abrir la cámara</b>
+        <small>Puede que otra aplicación la esté usando.</small>
+        <button type="button" class="btn btn-primary btn-sm" (click)="start()">Reintentar</button>
+      </div>
+    }
+  }
+
+  @if (torchAvailable()) {
+    <button type="button" class="cam__torch" (click)="toggleTorch()" [attr.aria-pressed]="torchOn()" aria-label="Linterna">
+      <span class="material-symbols-outlined">{{ torchOn() ? 'flashlight_off' : 'flashlight_on' }}</span>
+    </button>
+  }
+</div>

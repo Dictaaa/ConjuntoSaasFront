@@ -544,6 +544,10 @@ textarea.form-control {
   .card-body {
     padding: var(--space-4);
   }
+
+  .card-header {
+    padding: var(--space-4);
+  }
 }
 
 /* Impresión (actas, reportes): solo el contenido de la página, sin el marco de la aplicación */

@@ -1,4 +1,5 @@
 import { Component, ElementRef, computed, inject, input, signal, viewChild } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { ApiService } from '../../../../core/http/api.service';
@@ -10,6 +11,7 @@ import { ResourceTabsComponent } from '../../../../shared/crud/resource-tabs/res
 import { ResourceTab } from '../../../../shared/crud/resource.models';
 import { isApiError } from '../../../../shared/models/api-error';
 import { PageHeaderComponent } from '../../../../shared/ui/page-header/page-header.component';
+import { CameraScannerComponent } from '../../components/camera-scanner/camera-scanner.component';
 
 interface CheckedInVisit {
   id: string;
@@ -24,6 +26,10 @@ type ScanResult =
   | { ok: true; visit: CheckedInVisit }
   | { ok: false; title: string; message: string };
 
+type ScanMode = 'camera' | 'reader';
+const MODE_KEY = 'gate.scanMode';
+const HOLD_MS = 2500;
+
 const DENIED_TITLES: Record<string, string> = {
   VISITOR_BLOCKED: 'Ingreso denegado',
   VISIT_EXPIRED: 'Autorización vencida',
@@ -34,13 +40,14 @@ const DENIED_TITLES: Record<string, string> = {
 };
 
 /**
- * Ingreso con QR. Funciona con lectores USB/Bluetooth (escriben el código y Enter en el campo, que siempre
- * conserva el foco) y con digitación manual. El punto de acceso elegido se recuerda por conjunto en este equipo.
+ * Ingreso con QR. Dos modos: la cámara del equipo (celular o tableta de portería) o un lector USB/Bluetooth, que
+ * escribe el código y Enter en el campo (que conserva el foco); en ambos se puede digitar el código.
+ * El modo elegido se recuerda en este equipo. El punto de acceso elegido se recuerda por conjunto en este equipo.
  */
 @Component({
   selector: 'app-qr-check-in',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink, PageHeaderComponent, ResourceTabsComponent, RelationSelectComponent],
+  imports: [NgTemplateOutlet, ReactiveFormsModule, RouterLink, PageHeaderComponent, ResourceTabsComponent, RelationSelectComponent, CameraScannerComponent],
   templateUrl: './qr-check-in.page.html',
   styleUrl: './qr-check-in.page.scss',
 })
@@ -70,6 +77,33 @@ export class QrCheckInPage {
 
   private readonly codeInput = viewChild<ElementRef<HTMLInputElement>>('codeInput');
 
+  /** Cámara por defecto en celulares y tabletas; lector en computadores. */
+  readonly mode = signal<ScanMode>(this.storedMode());
+  /** Tras un resultado, la cámara espera un momento para que el portero lo vea antes de leer otro código. */
+  readonly hold = signal(false);
+  private holdTimer: ReturnType<typeof setTimeout> | undefined;
+
+  setMode(m: ScanMode): void {
+    this.mode.set(m);
+    this.result.set(null);
+    try { localStorage.setItem(MODE_KEY, m); } catch { /* sin storage */ }
+    if (m === 'reader') this.refocus();
+  }
+
+  onScanned(code: string): void {
+    if (this.busy() || this.hold()) return;
+    this.code.setValue(code);
+    this.submit();
+  }
+
+  private storedMode(): ScanMode {
+    try {
+      const m = localStorage.getItem(MODE_KEY);
+      if (m === 'camera' || m === 'reader') return m;
+    } catch { /* sin storage */ }
+    return window.matchMedia?.('(pointer: coarse)').matches ? 'camera' : 'reader';
+  }
+
   constructor() {
     this.accessPoint.valueChanges.subscribe((v) => this.storePoint(v));
   }
@@ -78,8 +112,7 @@ export class QrCheckInPage {
     const qrToken = this.code.value.trim();
     if (this.busy() || !qrToken) return;
     if (qrToken.length < 16) {
-      this.result.set({ ok: false, title: 'Código incompleto', message: 'El código QR tiene al menos 16 caracteres. Vuelve a escanearlo.' });
-      return this.refocus();
+      return this.finish({ ok: false, title: 'Código incompleto', message: 'El código QR tiene al menos 16 caracteres. Vuelve a escanearlo.' });
     }
     this.busy.set(true);
     this.api.post<CheckedInVisit>('/visits/check-in-by-qr', { qrToken, accessPointId: this.accessPoint.value || null }).subscribe({
@@ -96,7 +129,14 @@ export class QrCheckInPage {
     this.busy.set(false);
     this.result.set(r);
     this.code.setValue('');
-    this.refocus();
+    if (this.mode() === 'camera') {
+      clearTimeout(this.holdTimer);
+      this.hold.set(true);
+      this.holdTimer = setTimeout(() => this.hold.set(false), HOLD_MS);
+      navigator.vibrate?.(r.ok ? 120 : [80, 60, 80]);
+    } else {
+      this.refocus();
+    }
   }
 
   private refocus(): void {

@@ -149,7 +149,7 @@ export const COMPANIES_RESOURCE: ResourceConfig = {
         { key: 'tradeName', label: 'Nombre comercial', type: 'text', maxLength: 200 },
         { key: 'taxIdType', label: 'Tipo de documento', type: 'select', required: true, default: 'NIT', options: optionsOf(DOCUMENT_TYPES) },
         { key: 'taxId', label: 'Número', type: 'text', required: true, minLength: 3, maxLength: 30 },
-        { key: 'taxIdDv', label: 'Dígito de verificación', type: 'text', maxLength: 1, pattern: /^\d$/, messages: { pattern: 'Un dígito' } },
+        { key: 'taxIdDv', label: 'Dígito de verificación', help: 'El último número del NIT, el que va después del guion (en 900123456-7 es el 7).', type: 'text', maxLength: 1, pattern: /^\d$/, messages: { pattern: 'Un dígito' } },
         slugField('Para direcciones y subdominios (ej. administraciones-abc)'),
       ],
     },
@@ -306,7 +306,7 @@ export const COMPLEXES_RESOURCE: ResourceConfig = {
       fields: [
         { key: 'legalName', label: 'Razón social', type: 'text', maxLength: 200, hint: 'Ej. Conjunto Residencial Torres del Mar P.H.' },
         { key: 'taxId', label: 'NIT', type: 'text', maxLength: 30 },
-        { key: 'taxIdDv', label: 'Dígito de verificación', type: 'text', maxLength: 1, pattern: /^\d$/, messages: { pattern: 'Un dígito' } },
+        { key: 'taxIdDv', label: 'Dígito de verificación', help: 'El último número del NIT, el que va después del guion (en 900123456-7 es el 7).', type: 'text', maxLength: 1, pattern: /^\d$/, messages: { pattern: 'Un dígito' } },
       ],
     },
     { title: 'Ubicación y contacto', fields: [...contactFields, { key: 'neighborhood', label: 'Barrio', type: 'text', maxLength: 120 }] },
@@ -434,7 +434,7 @@ export const SUBSCRIPTIONS_RESOURCE: ResourceConfig = {
         { key: 'price', label: 'Precio por ciclo', type: 'decimal', required: true, min: 0, step: 0.01, suffix: '$' },
         { key: 'discountPct', label: 'Descuento', type: 'decimal', min: 0, max: 100, step: 0.01, suffix: '%' },
         { key: 'autoRenew', label: 'Renovación automática', type: 'boolean' },
-        { key: 'cancelAtPeriodEnd', label: 'Cancelar al terminar el periodo', type: 'boolean' },
+        { key: 'cancelAtPeriodEnd', label: 'Cancelar al terminar el periodo', help: 'La suscripción sigue funcionando hasta el fin del periodo pagado y después no se renueva.', type: 'boolean' },
       ],
     },
     {

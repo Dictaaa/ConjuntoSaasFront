@@ -61,7 +61,7 @@ const docForm = (create: boolean): FormSection[] => [
     fields: [
       { key: 'issueDate', label: 'Fecha de expedición', type: 'date' },
       { key: 'expiresAt', label: 'Vence', type: 'date' },
-      { key: 'reminderDays', label: 'Avisar con', type: 'number', min: 0, max: 365, suffix: 'días', default: 30, visibleWhen: (v) => !!v['expiresAt'] },
+      { key: 'reminderDays', label: 'Avisar con', help: 'Cuántos días antes del vencimiento se avisa a la administración (pólizas, contratos, certificados).', type: 'number', min: 0, max: 365, suffix: 'días', default: 30, visibleWhen: (v) => !!v['expiresAt'] },
       ...(create ? [] : [{ key: 'status', label: 'Estado', type: 'select' as const, options: optionsOf(DOCUMENT_STATUSES), required: true }]),
     ],
   },
@@ -208,7 +208,7 @@ export function documentsResources(basePath: string, opts: { staff?: boolean } =
         { key: 'code', label: 'Código', type: 'text', required: true, minLength: 2, maxLength: 40, pattern: /^[A-Za-z0-9_-]+$/, messages: { pattern: 'Letras, números, guion o guion bajo' } },
         { key: 'name', label: 'Nombre', type: 'text', required: true, minLength: 2, maxLength: 150 },
         { key: 'defaultVisibility', label: 'Visibilidad por defecto', type: 'select', options: optionsOf(DOCUMENT_VISIBILITY), default: 'admin_only', required: true },
-        { key: 'retentionYears', label: 'Conservar', type: 'number', min: 0, max: 100, suffix: 'años' },
+        { key: 'retentionYears', label: 'Conservar', help: 'Cuántos años se debe guardar el documento. Por ejemplo, los libros y soportes contables se conservan al menos 10 años. Es informativo.', type: 'number', min: 0, max: 100, suffix: 'años' },
         { key: 'sortOrder', label: 'Orden', type: 'number', min: 0, max: 1000, default: 0 },
         { key: 'isActive', label: 'Activa', type: 'boolean', default: true },
         { key: 'description', label: 'Descripción', type: 'textarea', maxLength: 1000 },

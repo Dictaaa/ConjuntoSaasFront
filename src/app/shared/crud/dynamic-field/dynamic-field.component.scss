@@ -12,6 +12,7 @@
   font-weight: 600;
 }
 .req { color: var(--c-danger); }
+.label-row { display: inline-flex; align-items: center; gap: 0.3rem; min-width: 0; }
 .hint { color: var(--c-muted); font-size: var(--text-xs); }
 
 .control { position: relative; }

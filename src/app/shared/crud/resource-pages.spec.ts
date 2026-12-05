@@ -1,3 +1,4 @@
+import { environment } from '../../../environments/environment';
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { errorInterceptor } from '../../core/http/error.interceptor';
@@ -75,7 +76,7 @@ describe('Páginas del motor CRUD', () => {
     const page = fx.componentInstance;
 
     page.submit(); // vacío: no envía
-    http.expectNone('/api/v1/things');
+    http.expectNone(`${environment.apiUrl}/things`);
     page.form()!.group.patchValue({ code: 'N-1', size: '2,5' });
     page.form()!.group.markAsDirty();
     expect(page.hasPendingChanges()).toBeTrue();

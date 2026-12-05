@@ -180,7 +180,7 @@ const contractFields = (opts: { employee: boolean; status: boolean }): FormSecti
         requiredWhen: (v) => v['contractType'] === 'fixed_term',
         visibleWhen: (v) => v['contractType'] !== 'indefinite',
       },
-      { key: 'trialPeriodEnd', label: 'Fin del periodo de prueba', type: 'date', hint: 'Máximo 2 meses (en término fijo, la quinta parte del término)' },
+      { key: 'trialPeriodEnd', label: 'Fin del periodo de prueba', help: 'Hasta cuándo va el periodo de prueba. Por ley no puede pasar de 2 meses; en contratos a término fijo de menos de un año, no puede pasar de la quinta parte del contrato.', type: 'date', hint: 'Máximo 2 meses (en término fijo, la quinta parte del término)' },
       { key: 'signedAt', label: 'Firmado el', type: 'date' },
       ...(opts.status
         ? [{ key: 'status', label: 'Estado', type: 'select' as const, options: [{ value: 'active', label: 'Vigente' }, { value: 'draft', label: 'Borrador (sin firmar)' }], default: 'active' }]
@@ -191,10 +191,10 @@ const contractFields = (opts: { employee: boolean; status: boolean }): FormSecti
     title: 'Salario y jornada',
     fields: [
       { key: 'baseSalary', label: 'Salario básico mensual', type: 'decimal', required: true, min: 0, hint: 'En un contrato vigente se cambia con "Cambio de salario" (queda en el historial)' },
-      { key: 'salaryType', label: 'Tipo de salario', type: 'select', options: optionsOf(SALARY_TYPES), default: 'ordinary' },
-      { key: 'receivesTransportAllowance', label: 'Recibe auxilio de transporte', type: 'boolean', default: true, visibleWhen: (v) => v['salaryType'] !== 'integral' },
-      { key: 'weeklyHours', label: 'Horas semanales', type: 'decimal', min: 1, max: 60, default: 44, suffix: 'h' },
-      { key: 'arlRiskClass', label: 'Clase de riesgo ARL', type: 'select', options: [1, 2, 3, 4, 5].map((n) => ({ value: String(n), label: `Clase ${n}` })), default: '1' },
+      { key: 'salaryType', label: 'Tipo de salario', help: 'Ordinario: el salario normal, con prestaciones aparte. Integral: solo para salarios de al menos 13 salarios mínimos; ya incluye las prestaciones, así que no se pagan aparte prima ni cesantías.', type: 'select', options: optionsOf(SALARY_TYPES), default: 'ordinary' },
+      { key: 'receivesTransportAllowance', label: 'Recibe auxilio de transporte', help: 'En Colombia lo reciben los trabajadores que ganan hasta 2 salarios mínimos.', type: 'boolean', default: true, visibleWhen: (v) => v['salaryType'] !== 'integral' },
+      { key: 'weeklyHours', label: 'Horas semanales', help: 'Desde julio de 2026 la jornada máxima legal es de 42 horas semanales (Ley 2101 de 2021).', type: 'decimal', min: 1, max: 60, default: 42, suffix: 'h' },
+      { key: 'arlRiskClass', label: 'Clase de riesgo ARL', help: 'Nivel de riesgo del trabajo (1 = mínimo, 5 = máximo); define cuánto se paga a la ARL. El trabajo de oficina es clase 1. Confirma la clase de cada cargo con la ARL.', type: 'select', options: [1, 2, 3, 4, 5].map((n) => ({ value: String(n), label: `Clase ${n}` })), default: '1' },
     ],
   },
 ];
@@ -207,8 +207,8 @@ const socialSecuritySection: FormSection = {
     { key: 'epsName', label: 'EPS', type: 'text', maxLength: 100 },
     { key: 'pensionFund', label: 'Fondo de pensión', type: 'text', maxLength: 100 },
     { key: 'arlName', label: 'ARL', type: 'text', maxLength: 100 },
-    { key: 'compensationFund', label: 'Caja de compensación', type: 'text', maxLength: 100 },
-    { key: 'severanceFund', label: 'Fondo de cesantías', type: 'text', maxLength: 100 },
+    { key: 'compensationFund', label: 'Caja de compensación', help: 'Caja de compensación familiar (Compensar, Comfama, Cafam…) a la que se aporta el 4 % de la nómina.', type: 'text', maxLength: 100 },
+    { key: 'severanceFund', label: 'Fondo de cesantías', help: 'Entidad donde se consignan cada año las cesantías del trabajador (antes del 14 de febrero).', type: 'text', maxLength: 100 },
     { key: 'bankName', label: 'Banco', type: 'text', maxLength: 100 },
     { key: 'bankAccountType', label: 'Tipo de cuenta', type: 'select', options: optionsOf(BANK_ACCOUNT_TYPES) },
     { key: 'bankAccountNumber', label: 'Número de cuenta', type: 'text', maxLength: 40 },
@@ -248,7 +248,7 @@ export const EMPLOYEES_RESOURCE: ResourceConfig = {
         { key: 'employeeCode', label: 'Código', type: 'text', required: true, maxLength: 30, placeholder: 'Ej. VIG-001' },
         { key: 'positionId', label: 'Cargo', type: 'relation', relation: JOB_POSITIONS_SOURCE },
         { key: 'supervisorEmployeeId', label: 'Jefe inmediato', type: 'relation', relation: EMPLOYEES_SOURCE },
-        { key: 'employmentOrigin', label: 'Vinculación', type: 'select', options: optionsOf(EMPLOYMENT_ORIGINS), default: 'direct' },
+        { key: 'employmentOrigin', label: 'Vinculación', help: 'Directa: el conjunto contrata a la persona y le paga la nómina. Tercerizada: trabaja por medio de una empresa contratista (por ejemplo, la de vigilancia), que es quien le paga.', type: 'select', options: optionsOf(EMPLOYMENT_ORIGINS), default: 'direct' },
         {
           key: 'providerId',
           label: 'Empresa contratista',
@@ -269,7 +269,7 @@ export const EMPLOYEES_RESOURCE: ResourceConfig = {
         { key: 'employeeCode', label: 'Código', type: 'text', required: true, maxLength: 30 },
         { key: 'positionId', label: 'Cargo', type: 'relation', relation: JOB_POSITIONS_SOURCE },
         { key: 'supervisorEmployeeId', label: 'Jefe inmediato', type: 'relation', relation: EMPLOYEES_SOURCE },
-        { key: 'employmentOrigin', label: 'Vinculación', type: 'select', options: optionsOf(EMPLOYMENT_ORIGINS) },
+        { key: 'employmentOrigin', label: 'Vinculación', help: 'Directa: el conjunto contrata a la persona y le paga la nómina. Tercerizada: trabaja por medio de una empresa contratista (por ejemplo, la de vigilancia), que es quien le paga.', type: 'select', options: optionsOf(EMPLOYMENT_ORIGINS) },
         {
           key: 'providerId',
           label: 'Empresa contratista',
@@ -443,7 +443,7 @@ export const EMPLOYEES_RESOURCE: ResourceConfig = {
           fields: [
             { key: 'terminationDate', label: 'Fecha de retiro', type: 'date', required: true },
             { key: 'reason', label: 'Motivo', type: 'textarea', required: true, minLength: 3, maxLength: 1000, full: true },
-            { key: 'withJustCause', label: 'Con justa causa', type: 'boolean', default: false, full: true },
+            { key: 'withJustCause', label: 'Con justa causa', help: 'Si el retiro es por una de las causas del Código Sustantivo del Trabajo (art. 62), no se paga indemnización. Si es sin justa causa, sí.', type: 'boolean', default: false, full: true },
           ],
         },
       ],
@@ -609,7 +609,7 @@ export const WORK_SHIFTS_RESOURCE: ResourceConfig = {
         { key: 'startTime', label: 'Entrada', type: 'time', required: true },
         { key: 'endTime', label: 'Salida', type: 'time', required: true, hint: 'Si es menor que la entrada, el turno termina al día siguiente' },
         { key: 'breakMinutes', label: 'Descanso', type: 'number', min: 0, max: 240, default: 0, suffix: 'min' },
-        { key: 'isNight', label: 'Turno nocturno', type: 'boolean', default: false },
+        { key: 'isNight', label: 'Turno nocturno', help: 'Las horas nocturnas se pagan con un recargo del 35 % sobre el valor de la hora ordinaria.', type: 'boolean', default: false },
         { key: 'isActive', label: 'Activo', type: 'boolean', default: true },
       ],
     },

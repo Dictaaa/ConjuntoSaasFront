@@ -326,7 +326,7 @@ export const GUIDES: Guide[] = [
       },
       {
         title: 'Comparte el QR',
-        text: 'Envíale el código QR por WhatsApp: en portería lo escanean y entra.',
+        text: 'Al guardar ves el código QR de la visita. Toca "Compartir" para enviarle la imagen por WhatsApp: en portería lo escanean con la cámara y entra.',
         shot: { screen: 'done', device: 'phone', title: 'Visita autorizada', note: 'Comparte el código QR' },
       },
     ],

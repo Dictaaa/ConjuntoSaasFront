@@ -1,4 +1,5 @@
 import { ACTIVE_FILTER, FormSection, FormValues, ResourceAction, ResourceConfig, ResourceTab, optionsOf } from '../../shared/crud/resource.models';
+import { VisitQrPanelComponent } from './components/visit-qr-panel/visit-qr-panel.component';
 import { ACCESS_POINTS_SOURCE, BUILDINGS_SOURCE, PERSONS_SOURCE, UNITS_SOURCE } from '../../shared/catalogs/relations';
 import {
   ACCESS_DIRECTIONS, ACCESS_METHODS, ACCESS_POINT_TYPES, ACCESS_SUBJECTS, ALERT_SEVERITIES, ALERT_TYPES, AUTHORIZATION_METHODS,
@@ -157,7 +158,7 @@ export function accessResources(base: string, opts: { scanner?: boolean } = {}):
           { key: 'visitType', label: 'Tipo de visita', type: 'select', options: optionsOf(VISIT_TYPES), default: 'guest', required: true },
           { key: 'purpose', label: 'Motivo', type: 'text', maxLength: 255 },
           { key: 'expectedArrival', label: 'Llegada esperada', type: 'datetime' },
-          { key: 'validUntil', label: 'Autorización válida hasta', type: 'datetime', hint: 'Por defecto, según la política del conjunto (24 h)' },
+          { key: 'validUntil', label: 'Autorización válida hasta', help: 'Después de esta fecha y hora el código QR deja de servir y portería ya no deja entrar a la visita con él.', type: 'datetime', hint: 'Por defecto, según la política del conjunto (24 h)' },
           { key: 'companionsCount', label: 'Acompañantes', type: 'number', min: 0, max: 50, default: 0 },
           { key: 'vehiclePlate', label: 'Placa del vehículo', type: 'text', maxLength: 15, pattern: PLATE, messages: { pattern: 'Placa inválida' } },
           { key: 'vehicleType', label: 'Tipo de vehículo', type: 'select', options: optionsOf(VEHICLE_TYPES) },
@@ -197,7 +198,7 @@ export function accessResources(base: string, opts: { scanner?: boolean } = {}):
         fields: [
           { key: 'purpose', label: 'Motivo', type: 'text', maxLength: 255 },
           { key: 'expectedArrival', label: 'Llegada esperada', type: 'datetime' },
-          { key: 'validUntil', label: 'Autorización válida hasta', type: 'datetime' },
+          { key: 'validUntil', label: 'Autorización válida hasta', help: 'Después de esta fecha y hora el código QR deja de servir y portería ya no deja entrar a la visita con él.', type: 'datetime' },
           { key: 'companionsCount', label: 'Acompañantes', type: 'number', min: 0, max: 50 },
           { key: 'vehiclePlate', label: 'Placa del vehículo', type: 'text', maxLength: 15, pattern: PLATE, messages: { pattern: 'Placa inválida' } },
           { key: 'vehicleType', label: 'Tipo de vehículo', type: 'select', options: optionsOf(VEHICLE_TYPES) },
@@ -230,7 +231,6 @@ export function accessResources(base: string, opts: { scanner?: boolean } = {}):
           { key: 'authorizedByPerson.fullName', header: 'Autorizó' },
           { key: 'validFrom', header: 'Válida desde', type: 'datetime' },
           { key: 'validUntil', header: 'Válida hasta', type: 'datetime' },
-          { key: 'qrToken', header: 'Código QR' },
         ],
       },
       {
@@ -247,6 +247,8 @@ export function accessResources(base: string, opts: { scanner?: boolean } = {}):
         ],
       },
     ],
+    // Imagen del QR para compartir con el visitante (el código en texto va dentro del panel).
+    detailPanels: [VisitQrPanelComponent],
     detailTables: [
       {
         title: 'Acompañantes',

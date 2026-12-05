@@ -1,0 +1,38 @@
+@if (visible()) {
+  <section class="card">
+    <header class="card-header"><h2>Código QR de ingreso</h2></header>
+    <div class="card-body qr">
+      <div class="qr__image">
+        @if (image(); as src) {
+          <img [src]="src" width="220" height="220" [alt]="'Código QR de ingreso para ' + visitor()" />
+        } @else {
+          <span class="qr__placeholder" aria-hidden="true"></span>
+        }
+      </div>
+
+      <div class="qr__info">
+        <p class="qr__lead">Envíaselo a <b>{{ visitor() }}</b>. En portería lo escanean y entra sin llamadas.</p>
+        @if (until(); as u) {
+          <p class="qr__meta"><span class="material-symbols-outlined" aria-hidden="true">schedule</span>Válido hasta el {{ u | date: 'medium' }}</p>
+        }
+        <p class="qr__meta">
+          <span class="material-symbols-outlined" aria-hidden="true">key</span>
+          <code>{{ token() }}</code>
+        </p>
+
+        <div class="qr__actions">
+          <button type="button" class="btn btn-primary" (click)="share()" [disabled]="!image()">
+            <span class="material-symbols-outlined">share</span>{{ canShareFile() ? 'Compartir' : 'Enviar por WhatsApp' }}
+          </button>
+          <button type="button" class="btn btn-outline" (click)="download()" [disabled]="!image()">
+            <span class="material-symbols-outlined">download</span>Descargar
+          </button>
+          <button type="button" class="btn btn-ghost" (click)="copy()">
+            <span class="material-symbols-outlined">content_copy</span>Copiar código
+          </button>
+        </div>
+        <small class="qr__hint">Si cancelas la visita o se vence, el código deja de servir.</small>
+      </div>
+    </div>
+  </section>
+}

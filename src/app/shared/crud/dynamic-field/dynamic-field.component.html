@@ -2,11 +2,15 @@
   <label class="check toggle">
     <input type="checkbox" [formControl]="control()" [attr.id]="id" />
     <span>{{ field().label }}</span>
+    @if (field().help) { <app-info-tip [text]="field().help!" [label]="field().label" /> }
   </label>
 } @else {
-  <label class="label" [attr.for]="id">
-    {{ field().label }}@if (required()) {<span class="req" aria-hidden="true"> *</span>}
-  </label>
+  <span class="label-row">
+    <label class="label" [attr.for]="id">
+      {{ field().label }}@if (required()) {<span class="req" aria-hidden="true"> *</span>}
+    </label>
+    @if (field().help) { <app-info-tip [text]="field().help!" [label]="field().label" /> }
+  </span>
 
   <div class="control" [class.has-suffix]="!!field().suffix">
     @switch (field().type) {

@@ -1,3 +1,4 @@
+import { environment } from '../../../environments/environment';
 import { HttpClient, provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
@@ -11,7 +12,7 @@ import { TEST_ROUTES, flushPromises, testUser } from '../testing';
 import { authInterceptor } from './auth.interceptor';
 import { complexInterceptor } from './complex.interceptor';
 
-const API = '/api/v1';
+const API = environment.apiUrl;
 const unauthorized = { status: 401, statusText: 'Unauthorized' };
 
 describe('Interceptores de autenticación y conjunto', () => {

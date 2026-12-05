@@ -27,7 +27,7 @@ export interface ExpensesSummary {
       <app-stat-card label="Borradores por aprobar" icon="edit_note" [value]="s()?.draftCount ?? null" [tone]="(s()?.draftCount ?? 0) > 0 ? 'info' : 'neutral'" [loading]="!s()" />
     </div>
   `,
-  styles: `.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: var(--space-3); margin-bottom: var(--space-4); }`,
+  styles: `.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr)); gap: var(--space-3); margin-bottom: var(--space-4); }`,
 })
 export class ExpensesSummaryPanelComponent {
   private readonly api = inject(ApiService);

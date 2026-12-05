@@ -1,27 +1,63 @@
-<app-page-header title="Ingreso con QR" subtitle="Escanea el código de la visita o escríbelo y presiona Enter">
+<app-page-header title="Ingreso con QR" subtitle="Escanea el código de la visita con la cámara o con un lector">
   <a class="btn btn-outline" [routerLink]="[visitsPath(), 'nuevo']">Registrar sin QR</a>
 </app-page-header>
 <app-resource-tabs [tabs]="tabs()" />
 
+<div class="modes" role="tablist" aria-label="Cómo leer el código">
+  <button type="button" role="tab" class="mode" [class.mode--on]="mode() === 'camera'" [attr.aria-selected]="mode() === 'camera'" (click)="setMode('camera')">
+    <span class="material-symbols-outlined" aria-hidden="true">photo_camera</span>Cámara
+  </button>
+  <button type="button" role="tab" class="mode" [class.mode--on]="mode() === 'reader'" [attr.aria-selected]="mode() === 'reader'" (click)="setMode('reader')">
+    <span class="material-symbols-outlined" aria-hidden="true">barcode_reader</span>Lector o teclado
+  </button>
+</div>
+
 <section class="card">
-  <form class="card-body scan" (ngSubmit)="submit()">
-    <label class="code">
-      <span class="label">Código QR</span>
-      <!-- eslint-disable-next-line @angular-eslint/template/no-autofocus -- el lector de QR escribe aquí apenas abre la pantalla -->
-      <input #codeInput class="form-control" [formControl]="code" autofocus autocomplete="off" spellcheck="false"
-             placeholder="Esperando lectura…" maxlength="64" aria-describedby="scan-help" />
-    </label>
-    <label class="point">
-      <span class="label">Punto de acceso</span>
-      <app-relation-select [formControl]="accessPoint" [source]="source" emptyLabel="— Sin especificar —" />
-    </label>
-    <button type="submit" class="btn btn-primary" [disabled]="busy() || !code.value.trim()">
-      {{ busy() ? 'Validando…' : 'Validar ingreso' }}
-    </button>
-    <small id="scan-help" class="hint">El lector escribe el código en el campo; este equipo recuerda el punto de acceso elegido.</small>
-  </form>
+  @if (mode() === 'camera') {
+    <div class="card-body camera">
+      <div class="camera__main">
+        <app-camera-scanner [paused]="busy() || hold()" (scanned)="onScanned($event)" />
+        <ng-container *ngTemplateOutlet="resultTpl" />
+      </div>
+      <div class="camera__side">
+        <label class="point">
+          <span class="label">Punto de acceso</span>
+          <app-relation-select [formControl]="accessPoint" [source]="source" emptyLabel="— Sin especificar —" />
+        </label>
+        <details class="manual">
+          <summary>¿No lee el código? Escríbelo</summary>
+          <form class="manual__form" (ngSubmit)="submit()">
+            <input class="form-control mono" [formControl]="code" autocomplete="off" spellcheck="false" placeholder="Código de la visita" maxlength="64" aria-label="Código QR" />
+            <button type="submit" class="btn btn-primary" [disabled]="busy() || !code.value.trim()">{{ busy() ? 'Validando…' : 'Validar' }}</button>
+          </form>
+        </details>
+        <small class="hint">Pídele al visitante que suba el brillo de su pantalla y lo ponga a unos 20 cm de la cámara.</small>
+      </div>
+    </div>
+  } @else {
+    <form class="card-body scan" (ngSubmit)="submit()">
+      <label class="code">
+        <span class="label">Código QR</span>
+        <!-- eslint-disable-next-line @angular-eslint/template/no-autofocus -- el lector de QR escribe aquí apenas abre la pantalla -->
+        <input #codeInput class="form-control" [formControl]="code" autofocus autocomplete="off" spellcheck="false"
+               placeholder="Esperando lectura…" maxlength="64" aria-describedby="scan-help" />
+      </label>
+      <label class="point">
+        <span class="label">Punto de acceso</span>
+        <app-relation-select [formControl]="accessPoint" [source]="source" emptyLabel="— Sin especificar —" />
+      </label>
+      <button type="submit" class="btn btn-primary" [disabled]="busy() || !code.value.trim()">
+        {{ busy() ? 'Validando…' : 'Validar ingreso' }}
+      </button>
+      <small id="scan-help" class="hint">El lector escribe el código en el campo; este equipo recuerda el punto de acceso elegido.</small>
+    </form>
+  }
 </section>
 
+@if (mode() === 'reader') { <ng-container *ngTemplateOutlet="resultTpl" /> }
+
+<!-- Resultado de la lectura: en modo cámara va justo debajo del video para verlo sin desplazarse -->
+<ng-template #resultTpl>
 @if (okVisit(); as v) {
   <section class="result ok" role="status" aria-live="polite">
     <span class="material-symbols-outlined icon" aria-hidden="true">check_circle</span>
@@ -51,3 +87,4 @@
     </div>
   </section>
 }
+</ng-template>

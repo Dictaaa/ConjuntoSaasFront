@@ -247,9 +247,9 @@ export const INVOICES_RESOURCE: ResourceConfig = {
           title: 'Liquidación',
           description: 'Liquida la mora de las facturas vencidas con la tasa configurada (máximo la de usura vigente). Primero simula; desmarca la simulación para generar las facturas de intereses.',
           fields: [
-            { key: 'asOf', label: 'Liquidar a la fecha', type: 'date', hint: 'Por defecto, hoy' },
+            { key: 'asOf', label: 'Liquidar a la fecha', help: 'Fecha hasta la que se calculan los intereses de mora.', type: 'date', hint: 'Por defecto, hoy' },
             { key: 'unitId', label: 'Solo un inmueble', type: 'relation', relation: UNITS_SOURCE },
-            { key: 'dueDays', label: 'Días para pagar los intereses', type: 'number', min: 0, max: 90, default: 10 },
+            { key: 'dueDays', label: 'Días para pagar los intereses', help: 'Plazo que tiene el residente para pagar la factura de intereses que se crea al liquidar la mora.', type: 'number', min: 0, max: 90, default: 10 },
             { key: 'dryRun', label: 'Solo simular (no crea facturas)', type: 'boolean', default: true, full: true },
           ],
         },
@@ -471,11 +471,11 @@ export const FEE_CONCEPTS_RESOURCE: ResourceConfig = {
     {
       title: 'Reglas',
       fields: [
-        { key: 'isRecurring', label: 'Se cobra cada mes', type: 'boolean', default: false },
-        { key: 'accruesInterest', label: 'Genera interés de mora', type: 'boolean', default: true },
-        { key: 'isTaxable', label: 'Grava IVA', type: 'boolean', default: false },
+        { key: 'isRecurring', label: 'Se cobra cada mes', help: 'Actívalo para cobros que se repiten (administración, parqueadero). Déjalo apagado para cobros de una sola vez (multas, cuotas extraordinarias).', type: 'boolean', default: false },
+        { key: 'accruesInterest', label: 'Genera interés de mora', help: 'Si está activo, cuando una factura de este concepto se vence sin pagarse, se le calculan intereses de mora.', type: 'boolean', default: true },
+        { key: 'isTaxable', label: 'Grava IVA', help: 'Normalmente la cuota de administración no lleva IVA. Actívalo solo para cobros que sí lo llevan; si tienes dudas, consulta con el contador del conjunto.', type: 'boolean', default: false },
         { key: 'taxRate', label: 'Tarifa de IVA', type: 'decimal', min: 0, max: 100, suffix: '%', default: 0, visibleWhen: (v) => !!v['isTaxable'] },
-        { key: 'paymentPriority', label: 'Prioridad de imputación', type: 'number', min: 1, max: 1000, default: 100, hint: 'Menor número = se paga primero' },
+        { key: 'paymentPriority', label: 'Prioridad de imputación', help: 'Cuando alguien paga menos de lo que debe, el dinero se aplica primero a los conceptos con número menor. Por ejemplo: 10 para intereses, 20 para administración y 100 para multas.', type: 'number', min: 1, max: 1000, default: 100, hint: 'Menor número = se paga primero' },
         { key: 'sortOrder', label: 'Orden en listados', type: 'number', default: 0 },
         { key: 'isActive', label: 'Concepto activo', type: 'boolean', default: true },
       ],
@@ -568,7 +568,7 @@ export const FEE_SCHEDULES_RESOURCE: ResourceConfig = {
         { key: 'amount', label: 'Valor por inmueble', type: 'decimal', min: 0, suffix: '$', hint: amountHint['amount'] },
         { key: 'totalAmount', label: 'Presupuesto total', type: 'decimal', min: 0, suffix: '$', hint: amountHint['totalAmount'] },
         { key: 'amountPerM2', label: 'Valor por m²', type: 'decimal', min: 0, suffix: '$', hint: amountHint['amountPerM2'] },
-        { key: 'installmentsCount', label: 'Número de cuotas', type: 'number', min: 1, max: 120, hint: 'Solo para cuotas extraordinarias diferidas' },
+        { key: 'installmentsCount', label: 'Número de cuotas', help: 'En cuántas cuotas mensuales se divide el cobro, por ejemplo una cuota extraordinaria aprobada por la asamblea para pagar en 6 meses.', type: 'number', min: 1, max: 120, hint: 'Solo para cuotas extraordinarias diferidas' },
       ],
     },
     {
@@ -708,8 +708,8 @@ export const USURY_RATES_RESOURCE: ResourceConfig = {
       fields: [
         { key: 'validFrom', label: 'Vigente desde', type: 'date', required: true },
         { key: 'validTo', label: 'Vigente hasta', type: 'date', required: true },
-        { key: 'annualEffectiveRate', label: 'Tasa de usura E.A.', type: 'decimal', required: true, min: 0.0001, max: 999, suffix: '%' },
-        { key: 'resolution', label: 'Resolución', type: 'text', maxLength: 100, placeholder: 'Ej. Res. 1234 de 2026' },
+        { key: 'annualEffectiveRate', label: 'Tasa de usura E.A.', help: 'Tasa máxima de interés que permite la ley (1,5 veces el interés bancario corriente). La certifica la Superintendencia Financiera cada mes y con ella se calculan los intereses de mora (Ley 675 de 2001, art. 30). Actualízala cuando cambie.', type: 'decimal', required: true, min: 0.0001, max: 999, suffix: '%' },
+        { key: 'resolution', label: 'Resolución', help: 'Número de la resolución de facturación de la DIAN, solo si el conjunto está obligado a facturar electrónicamente. Si no lo está, déjalo vacío.', type: 'text', maxLength: 100, placeholder: 'Ej. Res. 1234 de 2026' },
       ],
     },
   ],
@@ -765,8 +765,8 @@ export const BILLING_SETTINGS: SettingsConfig = {
     {
       title: 'Pagos',
       fields: [
-        { key: 'allowPartialPayments', label: 'Aceptar abonos parciales', type: 'boolean' },
-        { key: 'earlyPaymentDiscountPct', label: 'Descuento por pronto pago', type: 'decimal', min: 0, max: 100, suffix: '%' },
+        { key: 'allowPartialPayments', label: 'Aceptar abonos parciales', help: 'Si está activo, se puede pagar solo una parte de la factura (un abono) y el resto queda pendiente.', type: 'boolean' },
+        { key: 'earlyPaymentDiscountPct', label: 'Descuento por pronto pago', help: 'Porcentaje que se descuenta a quien paga antes del día límite que defines en "Días para el pronto pago". Déjalo vacío si el conjunto no da este descuento.', type: 'decimal', min: 0, max: 100, suffix: '%' },
         { key: 'earlyPaymentDays', label: 'Días para el pronto pago', type: 'number', min: 0, max: 31, hint: 'Desde el día de facturación' },
         { key: 'paymentInstructions', label: 'Instrucciones de pago', type: 'textarea', maxLength: 4000, full: true, hint: 'Cuentas, convenios y canales de pago que verán los residentes' },
       ],
@@ -774,8 +774,8 @@ export const BILLING_SETTINGS: SettingsConfig = {
     {
       title: 'Facturas y recibos',
       fields: [
-        { key: 'invoicePrefix', label: 'Prefijo de facturas', type: 'text', maxLength: 10, placeholder: 'Ej. FAC' },
-        { key: 'receiptPrefix', label: 'Prefijo de recibos', type: 'text', maxLength: 10, placeholder: 'Ej. RC' },
+        { key: 'invoicePrefix', label: 'Prefijo de facturas', help: 'Letras que van antes del número de cada factura, por ejemplo FAC-0001. Si el conjunto factura electrónicamente, debe coincidir con el prefijo autorizado por la DIAN.', type: 'text', maxLength: 10, placeholder: 'Ej. FAC' },
+        { key: 'receiptPrefix', label: 'Prefijo de recibos', help: 'Letras que van antes del número de cada recibo de pago, por ejemplo RC-0001.', type: 'text', maxLength: 10, placeholder: 'Ej. RC' },
         { key: 'autoGenerateInvoices', label: 'Generar la facturación del mes automáticamente', type: 'boolean' },
         { key: 'autoSendInvoices', label: 'Enviar las facturas por correo al emitirlas', type: 'boolean' },
         { key: 'invoiceFooter', label: 'Pie de página de la factura', type: 'textarea', maxLength: 2000, full: true },

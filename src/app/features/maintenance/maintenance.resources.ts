@@ -613,7 +613,7 @@ export const ASSETS_RESOURCE: ResourceConfig = {
         { key: 'installationDate', label: 'Fecha de instalación', type: 'date' },
         { key: 'purchaseValue', label: 'Valor de compra', type: 'decimal', min: 0, suffix: '$' },
         { key: 'warrantyUntil', label: 'Garantía hasta', type: 'date' },
-        { key: 'usefulLifeYears', label: 'Vida útil', type: 'number', min: 1, max: 100, suffix: 'años' },
+        { key: 'usefulLifeYears', label: 'Vida útil', help: 'Cuántos años se espera que dure el equipo. Sirve para planear su reemplazo.', type: 'number', min: 1, max: 100, suffix: 'años' },
         { key: 'notes', label: 'Notas', type: 'textarea', maxLength: 4000, full: true },
       ],
     },
@@ -735,12 +735,12 @@ export const MAINTENANCE_PLANS_RESOURCE: ResourceConfig = {
     {
       title: 'Frecuencia',
       fields: [
-        { key: 'intervalValue', label: 'Cada', type: 'number', required: true, min: 1, max: 1000, default: 1 },
+        { key: 'intervalValue', label: 'Cada', help: 'Cada cuánto se repite el mantenimiento, junto con la unidad. Por ejemplo: cada 3 meses.', type: 'number', required: true, min: 1, max: 1000, default: 1 },
         { key: 'intervalUnit', label: 'Unidad', type: 'select', options: optionsOf(INTERVAL_UNITS), default: 'month' },
         { key: 'startDate', label: 'Desde', type: 'date', hint: 'Vacío: hoy' },
         { key: 'lastDoneDate', label: 'Última vez que se hizo', type: 'date' },
         { key: 'nextDueDate', label: 'Próxima fecha', type: 'date', hint: 'Vacío: se calcula con la última vez o el inicio' },
-        { key: 'advanceNoticeDays', label: 'Generar la orden con', type: 'number', min: 0, max: 365, default: 7, suffix: 'días de anticipación' },
+        { key: 'advanceNoticeDays', label: 'Generar la orden con', help: 'Cuántos días antes de la fecha programada se crea la orden de trabajo, para alcanzar a coordinar con el proveedor.', type: 'number', min: 0, max: 365, default: 7, suffix: 'días de anticipación' },
       ],
     },
     {

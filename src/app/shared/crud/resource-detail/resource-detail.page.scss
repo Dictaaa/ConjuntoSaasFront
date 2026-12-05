@@ -21,7 +21,7 @@ h2.card-header {
 
 dl {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr));
   gap: var(--space-4) var(--space-6);
   margin: 0;
 }

@@ -59,7 +59,7 @@ const valuesSection: FormSection = {
   fields: [
     { key: 'subtotal', label: 'Subtotal', type: 'decimal', required: true, min: 0, step: 0.01, suffix: '$' },
     { key: 'taxTotal', label: 'IVA', type: 'decimal', min: 0, step: 0.01, default: 0, suffix: '$' },
-    { key: 'withholdingTotal', label: 'Retenciones', type: 'decimal', min: 0, step: 0.01, default: 0, suffix: '$', hint: 'Retefuente, ReteICA y ReteIVA' },
+    { key: 'withholdingTotal', label: 'Retenciones', help: 'Retención en la fuente, ICA u otras que el conjunto descuenta al pagarle al proveedor. Se restan del valor que se le paga.', type: 'decimal', min: 0, step: 0.01, default: 0, suffix: '$', hint: 'Retefuente, ReteICA y ReteIVA' },
   ],
 };
 
@@ -340,7 +340,7 @@ export const BANK_ACCOUNTS_RESOURCE: ResourceConfig = {
       title: 'Saldo inicial',
       description: 'Desde esta fecha se suman los recaudos y se restan los egresos de la cuenta.',
       fields: [
-        { key: 'openingBalance', label: 'Saldo inicial', type: 'decimal', step: 0.01, default: 0, suffix: '$' },
+        { key: 'openingBalance', label: 'Saldo inicial', help: 'Dinero que había en la cuenta el día que empiezas a usar Habirah. Desde ese valor se suman los recaudos y se restan los pagos.', type: 'decimal', step: 0.01, default: 0, suffix: '$' },
         { key: 'openingBalanceDate', label: 'Fecha del saldo inicial', type: 'date' },
       ],
     },

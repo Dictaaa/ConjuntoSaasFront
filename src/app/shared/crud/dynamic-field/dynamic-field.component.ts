@@ -1,4 +1,5 @@
 import { Component, computed, input } from '@angular/core';
+import { InfoTipComponent } from '../../ui/info-tip/info-tip.component';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { FormErrorComponent } from '../../forms/form-error/form-error.component';
 import { shouldShowError } from '../../forms/form-errors';
@@ -15,7 +16,7 @@ let seq = 0;
 @Component({
   selector: 'app-dynamic-field',
   standalone: true,
-  imports: [ReactiveFormsModule, FormErrorComponent, RelationSelectComponent, FileUploadComponent],
+  imports: [ReactiveFormsModule, FormErrorComponent, RelationSelectComponent, FileUploadComponent, InfoTipComponent],
   templateUrl: './dynamic-field.component.html',
   styleUrl: './dynamic-field.component.scss',
   // data-tour: los tutoriales guiados pueden señalar un campo concreto ("field:<key>")
