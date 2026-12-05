@@ -1,0 +1,1 @@
+import"./chunk-CWTPBX7D.js";var o=e=>[{path:"",title:"Centro de ayuda",data:{area:e},loadComponent:()=>import("./chunk-NWNPVBZN.js").then(t=>t.HelpCenterPage)},{path:":id",title:"Gu\xEDa",data:{area:e},loadComponent:()=>import("./chunk-GQ2JHB3M.js").then(t=>t.GuidePage)}];export{o as helpRoutes};
